@@ -136,7 +136,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},async payload=>{
         const row=payload.new as {id?:string;is_anonymous?:boolean;anonymous_review_status?:string;moderation_status?:string};
         if(!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
-        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0});
+        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
         if(error||!data)return;
         const approved=(data as FeedRow[]).find(item=>item.id===row.id);
         if(!approved)return;
