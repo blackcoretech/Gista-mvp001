@@ -83,7 +83,7 @@ export default function ProfilePage() {
     const [profileResult, statsResult, initialPostsResult, userCommentsResult] = await Promise.all([
       supabase.from("profiles").select(PROFILE_SELECT).eq("id", user.id).maybeSingle(),
       supabase.rpc("get_profile_stats", { target_profile_id: user.id }),
-      supabase.from("posts").select("id,content_type,body,media_url,category,status,created_at,voice_duration_seconds", { count: "exact" }).eq("author_id", user.id).order("created_at", { ascending: false }).limit(30),
+      supabase.from("posts").select("id,content_type,body,media_url,category,status,created_at,voice_duration_seconds", { count: "exact" }).eq("author_id", user.id).eq("is_anonymous", false).order("created_at", { ascending: false }).limit(30),
       supabase.from("responses").select("id,body,content_type,created_at,post_id,posts!inner(id,body,created_at)").eq("author_id", user.id).order("created_at", { ascending: false }).limit(50),
     ]);
     let postsResult = initialPostsResult;
@@ -91,7 +91,7 @@ export default function ProfilePage() {
     // Retry a transient empty result before treating it as a genuinely empty profile.
     if ((postsResult.data ?? []).length === 0 && !postsResult.error) {
       await new Promise((resolve) => window.setTimeout(resolve, 300));
-      const retry = await supabase.from("posts").select("id,content_type,body,media_url,category,status,created_at,voice_duration_seconds", { count: "exact" }).eq("author_id", user.id).order("created_at", { ascending: false }).limit(30);
+      const retry = await supabase.from("posts").select("id,content_type,body,media_url,category,status,created_at,voice_duration_seconds", { count: "exact" }).eq("author_id", user.id).eq("is_anonymous", false).order("created_at", { ascending: false }).limit(30);
       if (!retry.error && (retry.data ?? []).length > 0) postsResult = retry;
     }
     let data = profileResult.data as Profile | null;
@@ -159,7 +159,7 @@ export default function ProfilePage() {
     if (savesError) { setError(savesError.message); setSavedLoading(false); return; }
     const ids = (saves ?? []).map((row) => row.post_id);
     if (!ids.length) { setSavedPosts([]); setSavedLoaded(true); setSavedLoading(false); return; }
-    const { data, error: postsError } = await supabase.from("posts").select("id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", ids);
+    const { data, error: postsError } = await supabase.from("posts").select("id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", ids).eq("is_anonymous", false);
     if (postsError) { setError(postsError.message); setSavedLoading(false); return; }
     const byId = new Map((data ?? []).map((post) => [post.id, post as SavedProfilePost]));
     setSavedPosts(ids.map((id) => byId.get(id)).filter((post): post is SavedProfilePost => Boolean(post)));
