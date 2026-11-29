@@ -22,9 +22,9 @@ function formatRelativeTime(value:string){const created=new Date(value),diff=Mat
 async function attachJoinedParticipants(supabase: ReturnType<typeof createClient>, posts: Post[]): Promise<Post[]> {
   if (!posts.length) return posts;
   const regularPosts = posts.filter((post) => !post.is_anonymous);
-  const anonymousIds = new Set(posts.filter((post) => post.is_anonymous).map((post) => post.id));
-  const postIds = posts.map((post) => post.id);
-  const creatorByPost = new Map(posts.map((post) => [post.id, post.author_id]));
+  if (!regularPosts.length) return posts.map((post) => ({ ...post, participants: [], participantCount: 0 }));
+  const postIds = regularPosts.map((post) => post.id);
+  const creatorByPost = new Map(regularPosts.map((post) => [post.id, post.author_id]));
   const { data: responseRows, error } = await supabase
     .from("responses")
     .select("post_id,author_id,created_at")
