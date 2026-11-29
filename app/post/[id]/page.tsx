@@ -13,7 +13,7 @@ import { browserStorage, invalidateUserFeedCache } from "@/lib/feed-cache";
 type Profile = { id: string; display_name: string | null; username: string | null; avatar_url: string | null };
 type Reply = { id: string; body: string | null; content_type: string; media_url: string | null; voice_duration_seconds: number | null; created_at: string; author_id: string; profiles: Profile | null; isVerified?: boolean; likes: number; liked: boolean };
 type Comment = { id: string; body: string | null; content_type: string; media_url: string | null; voice_duration_seconds: number | null; created_at: string; author_id: string; profiles: Profile | null; isVerified?: boolean; replies: Reply[]; likes: number; liked: boolean };
-type Post = { id: string; author_id: string; body: string | null; content_type: string; media_url: string | null; voice_duration_seconds: number | null; category: string; status: string | null; created_at: string; profiles: Profile | null; isVerified?: boolean };
+type Post = { id: string; author_id: string | null; body: string | null; content_type: string; media_url: string | null; voice_duration_seconds: number | null; category: string; status: string | null; created_at: string; profiles: Profile | null; isVerified?: boolean; is_anonymous?: boolean; anonymous_alias?: string | null; anonymous_avatar_color?: string | null };
 
 function Avatar({ profile }: { profile: Profile | null }) { return <div className="avatar">{profile?.avatar_url ? <img src={profile.avatar_url} alt="" className="avatar-image" /> : profile?.display_name?.[0]?.toUpperCase() ?? "G"}</div>; }
 
@@ -37,8 +37,14 @@ export default function PostPage() {
       currentUserId ? supabase.from("saves").select("post_id").eq("post_id", id).eq("user_id", currentUserId).maybeSingle() : Promise.resolve({ data: null, error: null }),
     ]);
     if (sequence !== commentLoadSequence.current) return;
-    if (postResult.error) { setError(postResult.error.message); setLoading(false); return; }
-    const rawPost = postResult.data as Omit<Post, "profiles">;
+    let resolvedPost = postResult.data;
+    if (postResult.error) {
+      const anonymousResult = await supabase.rpc("get_anonymous_post_detail", { p_post_id: id });
+      const anonymousRow = Array.isArray(anonymousResult.data) ? anonymousResult.data[0] : anonymousResult.data;
+      if (anonymousResult.error || !anonymousRow) { setError(postResult.error.message); setLoading(false); return; }
+      resolvedPost = anonymousRow;
+    }
+    const rawPost = resolvedPost as Omit<Post, "profiles">;
     const rawComments = (commentsResult.data ?? []) as Array<Omit<Comment, "profiles" | "replies" | "likes" | "liked"> & { replies: Array<Omit<Reply, "profiles" | "likes" | "liked">> }>;
     if (commentsResult.error) setError(commentsResult.error.message);
     // Show the post and comment text as soon as the first data batch arrives.
@@ -47,13 +53,13 @@ export default function PostPage() {
     setComments(rawComments.map((item) => ({ ...item, profiles: null, isVerified: false, likes: 0, liked: false, replies: (item.replies ?? []).map((reply) => ({ ...reply, profiles: null, isVerified: false, likes: 0, liked: false })) })) as Comment[]);
     setLoading(false);
     const commentIds = rawComments.map((item) => item.id); const replyIds = rawComments.flatMap((item) => (item.replies ?? []).map((reply) => reply.id));
-    const authorIds = [rawPost.author_id, ...rawComments.map((item) => item.author_id), ...rawComments.flatMap((item) => (item.replies ?? []).map((reply) => reply.author_id))]; const uniqueAuthorIds = [...new Set(authorIds)];
+    const authorIds = [rawPost.author_id, ...rawComments.map((item) => item.author_id), ...rawComments.flatMap((item) => (item.replies ?? []).map((reply) => reply.author_id))].filter((value): value is string => Boolean(value)); const uniqueAuthorIds = [...new Set(authorIds)];
     const [profilesResult, commentLikesResult, replyLikesResult, myLikeResult, verificationResult, commentVerificationResult] = await Promise.all([
-      supabase.from("profiles").select("id,display_name,username,avatar_url").in("id", uniqueAuthorIds),
+      uniqueAuthorIds.length ? supabase.from("profiles").select("id,display_name,username,avatar_url").in("id", uniqueAuthorIds) : Promise.resolve({ data: [] as Profile[] }),
       commentIds.length ? supabase.from("response_likes").select("response_id,user_id").in("response_id", commentIds) : Promise.resolve({ data: [] as { response_id: string; user_id: string }[] }),
       replyIds.length ? supabase.from("reply_likes").select("reply_id,user_id").in("reply_id", replyIds) : Promise.resolve({ data: [] as { reply_id: string; user_id: string }[] }),
       currentUserId ? supabase.from("likes").select("post_id").eq("post_id", id).eq("user_id", currentUserId).maybeSingle() : Promise.resolve({ data: null, error: null }),
-      supabase.from("verified_profiles").select("profile_id").eq("profile_id", rawPost.author_id).maybeSingle(),
+      rawPost.author_id ? supabase.from("verified_profiles").select("profile_id").eq("profile_id", rawPost.author_id).maybeSingle() : Promise.resolve({ data: null }),
       uniqueAuthorIds.length ? supabase.from("verified_profiles").select("profile_id").in("profile_id", uniqueAuthorIds) : Promise.resolve({ data: [] as { profile_id: string }[] }),
     ]);
     if (sequence !== commentLoadSequence.current) return;
@@ -116,7 +122,7 @@ export default function PostPage() {
       {editing && isOwner ? <section className="post-edit-card"><div className="post-edit-header"><strong>Edit Post</strong><button type="button" onClick={cancelEditPost} disabled={editBusy}>Cancel</button></div><textarea value={editText} onChange={(event) => setEditText(event.target.value)} maxLength={5000} placeholder={post.content_type === "voice" ? "Add or edit the text accompanying your voice Post (optional)…" : "Say something worth sharing…"}/>{post.content_type === "photo" && <div className="post-edit-photo"><label htmlFor="edit-post-photo"><ImagePlus size={18}/><span>Change photo</span></label><input id="edit-post-photo" type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={(event) => { handleEditPhoto(event.target.files?.[0] ?? null); event.currentTarget.value = ""; }}/>{editPhotoPreview && <img src={editPhotoPreview} alt="Post preview"/>}</div>}<select value={editCategory} onChange={(event) => setEditCategory(event.target.value)}><option value="">No category</option>{["Music","Art","Banter","Fun","Gossip","Sports","Movies / Entertainment","Relationships","Business"].map((item) => <option key={item} value={item}>{item}</option>)}</select>{error && <div className="auth-message">{error}</div>}<button type="button" className="primary" onClick={() => void saveEditPost()} disabled={editBusy}>{editBusy ? "Saving…" : "Save Changes"}</button></section> : null}
       
       {!commentsOnly && <article className="post post-detail">
-        <div className="post-head"><Link href={post.profiles?.username ? `/profile/${post.profiles.username}` : "/profile"}><Avatar profile={post.profiles}/></Link><div className="identity"><Link href={post.profiles?.username ? `/profile/${post.profiles.username}` : "/profile"}><strong>{post.profiles?.display_name ?? "Gista User"}</strong>{post.author_id && <VerifiedBadge profileId={post.author_id} />}</Link><span>@{post.profiles?.username ?? "user"} · {new Date(post.created_at).toLocaleString()}</span></div><span className="category">{post.category}</span></div>
+        <div className="post-head">{post.is_anonymous ? <span aria-label="Anonymous post" style={{width:42,height:42,borderRadius:"50%",background:post.anonymous_avatar_color||"#7B2FFF",display:"grid",placeItems:"center",fontSize:20}}>👻</span> : <Link href={post.profiles?.username ? `/profile/${post.profiles.username}` : "/profile"}><Avatar profile={post.profiles}/></Link>}<div className="identity">{post.is_anonymous ? <strong style={{color:"#7B2FFF"}}>{post.anonymous_alias||"Anonymous"}</strong> : <><Link href={post.profiles?.username ? `/profile/${post.profiles.username}` : "/profile"}><strong>{post.profiles?.display_name ?? "Gista User"}</strong>{post.author_id && <VerifiedBadge profileId={post.author_id} />}</Link><span>@{post.profiles?.username ?? "user"}</span></>}<span>{new Date(post.created_at).toLocaleString()}</span></div><span className="category">{post.category}</span></div>
         {post.body && <p className="post-text">{post.body}</p>}
         {post.content_type === "photo" && post.media_url && <div className="post-media"><img src={post.media_url} alt="Post" className="gist-media"/></div>}
         {post.content_type === "voice" && post.media_url && <VoicePlayer src={post.media_url} />}
