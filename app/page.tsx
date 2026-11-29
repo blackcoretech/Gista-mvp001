@@ -81,7 +81,7 @@ export default function HomePage(){
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
     let active=true;
-    let timer:ReturnType<typeof window.setTimeout>|null=null;
+    let timer:ReturnType<typeof setTimeout>|null=null;
     void supabase.auth.getSession().then(({data})=>{
       if(!active)return;
       // Signed-in users should never see the opening splash when returning Home.
