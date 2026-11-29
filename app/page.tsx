@@ -131,6 +131,26 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     const channel=supabase.channel("gista-feed-response-counts")
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"responses"},payload=>{const postId=String((payload.new as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,1)})
       .on("postgres_changes",{event:"DELETE",schema:"public",table:"responses"},payload=>{const postId=String((payload.old as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,-1)})
+      // When a moderator approves an anonymous post on another device, fetch
+      // the now-public row and insert it into the current feed immediately.
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},async payload=>{
+        const row=payload.new as {id?:string;is_anonymous?:boolean;anonymous_review_status?:string;moderation_status?:string};
+        if(!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
+        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0});
+        if(error||!data)return;
+        const approved=(data as FeedRow[]).find(item=>item.id===row.id);
+        if(!approved)return;
+        const created:Post={...approved,profiles:null,likes:Number(approved.likes)||0,responses:Number(approved.responses)||0,shares:Number(approved.shares)||0,saves:Number(approved.saves)||0,participants:[],participantCount:0};
+        const hydrated=await attachJoinedParticipants(supabase,[created]);
+        setPosts(current=>{
+          if(current.some(post=>post.id===created.id))return current;
+          const next=[...hydrated,...current];
+          postsRef.current=next;
+          inMemoryFeedSnapshots.set(`${user.id}:${tab}`,next);
+          writeFeedCache(browserStorage(),user.id,tab,next);
+          return next;
+        });
+      })
       .subscribe();
     return()=>{void supabase.removeChannel(channel)};
   },[user,supabase,tab]);
