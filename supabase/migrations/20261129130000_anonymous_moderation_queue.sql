@@ -50,6 +50,14 @@ BEGIN
 END;
 $function$;
 
+-- Quarantine any earlier anonymous posts created before this review workflow.
+UPDATE public.posts
+   SET anonymous_review_status = 'pending_review',
+       moderation_status = 'removed',
+       updated_at = now()
+ WHERE is_anonymous = true
+   AND anonymous_review_status <> 'rejected';
+
 -- Moderation view deliberately contains no author/account identifiers.
 DROP VIEW IF EXISTS public.admin_posts;
 CREATE VIEW public.admin_posts WITH (security_invoker = true) AS
