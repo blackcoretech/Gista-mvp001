@@ -43,9 +43,11 @@ export default function CreatePage() {
     const createdPost = insertResult.data as { id: string; created_at: string; anonymous_alias?: string | null; anonymous_avatar_color?: string | null } | null;
     const insertError = insertResult.error;
     if (insertError || !createdPost) { if (media_url) { const storagePath = media_url.split("/storage/v1/object/public/")[1]; if (storagePath) { const [bucket, ...parts] = storagePath.split("/"); await supabase.storage.from(bucket).remove([parts.join("/")]); } } setError(insertError?.message || "Your Post was saved, but we couldn't prepare it for the feed. Please refresh Home."); } else {
-      // Hand the newly-created Post to Home before navigating. Home merges it into
-      // the existing Discover snapshot so publishing never triggers a feed reshuffle.
-      try { window.sessionStorage.setItem("gista:pending-created-post", JSON.stringify({ userId: user.id, post: { ...postValues, id: createdPost.id, created_at: createdPost.created_at, anonymous_alias: createdPost.anonymous_alias, anonymous_avatar_color: createdPost.anonymous_avatar_color, likes: 0, responses: 0, shares: 0, saves: 0, liked: false, saved: false, display_name: profile?.display_name ?? null, username: profile?.username ?? null, avatar_url: profile?.avatar_url ?? null } })); } catch {}
+      if (isAnonymous && mode !== "voice") {
+        window.alert("Your anonymous post has been submitted for review. If it follows Gista's Community Guidelines, it will appear in the Home feed. Otherwise, it will be rejected. You can track its status in Settings → My Anonymous Posts.");
+      } else {
+        try { window.sessionStorage.setItem("gista:pending-created-post", JSON.stringify({ userId: user.id, post: { ...postValues, id: createdPost.id, created_at: createdPost.created_at, likes: 0, responses: 0, shares: 0, saves: 0, liked: false, saved: false, display_name: profile?.display_name ?? null, username: profile?.username ?? null, avatar_url: profile?.avatar_url ?? null } })); } catch {}
+      }
       router.push("/");
     } setLoading(false);
   }
