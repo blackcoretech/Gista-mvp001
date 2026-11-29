@@ -80,11 +80,18 @@ export default function HomePage(){
   const[splashFinished,setSplashFinished]=useState(false);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
-    const splashKey="gista:opening-splash-complete";
-    try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
-    const timer=window.setTimeout(()=>{setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
-    return()=>window.clearTimeout(timer);
-  },[]);
+    let active=true;
+    let timer:ReturnType<typeof window.setTimeout>|null=null;
+    void supabase.auth.getSession().then(({data})=>{
+      if(!active)return;
+      // Signed-in users should never see the opening splash when returning Home.
+      if(data.session?.user){setSplashFinished(true);return;}
+      const splashKey="gista:opening-splash-complete";
+      try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
+      timer=window.setTimeout(()=>{if(!active)return;setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
+    });
+    return()=>{active=false;if(timer)window.clearTimeout(timer)};
+  },[supabase]);
   useEffect(()=>{if(splashFinished&&authChecked&&!user)router.replace("/auth?mode=login")},[splashFinished,authChecked,user,router]);
   const initialLoadDone=useRef(false); const loadedFeedKey=useRef(""); const feedRequestId=useRef(0); const postsRef=useRef<Post[]>([]);
   const feedCacheMaxAge=FEED_CACHE_MAX_AGE_MS;
