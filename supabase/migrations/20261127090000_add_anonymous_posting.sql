@@ -104,6 +104,7 @@ BEGIN
     UPDATE public.posts
        SET moderation_status = 'removed', updated_at = now()
      WHERE id = NEW.post_id
+       AND is_anonymous = true
        AND (SELECT count(*) FROM public.reports r WHERE r.post_id = NEW.post_id) >= 5;
   END IF;
   RETURN NEW;
@@ -223,3 +224,56 @@ GRANT EXECUTE ON FUNCTION public.get_fast_home_feed(text,integer,integer) TO aut
 GRANT EXECUTE ON FUNCTION public.get_fast_home_feed_refresh(text,integer,integer,bigint) TO authenticated;
 GRANT EXECUTE ON FUNCTION public.get_fast_home_feed(text,integer,integer) TO service_role;
 GRANT EXECUTE ON FUNCTION public.get_fast_home_feed_refresh(text,integer,integer,bigint) TO service_role;
+
+
+-- Profile totals must count only posts that are actually displayed on profiles.
+CREATE OR REPLACE FUNCTION public.get_profile_stats(target_profile_id uuid)
+RETURNS TABLE(gists bigint, followers bigint, following bigint)
+LANGUAGE sql
+STABLE
+SET search_path TO ''
+AS $function$
+  SELECT
+    (SELECT count(*) FROM public.posts WHERE author_id = target_profile_id AND is_anonymous = false),
+    (SELECT count(*) FROM public.follows WHERE following_id = target_profile_id),
+    (SELECT count(*) FROM public.follows WHERE follower_id = target_profile_id);
+$function$;
+
+-- Safe single-post lookup for anonymous posts. The author's account ID is never returned.
+CREATE OR REPLACE FUNCTION public.get_anonymous_post_detail(p_post_id uuid)
+RETURNS TABLE(
+  id uuid, author_id uuid, body text, content_type text, media_url text,
+  voice_duration_seconds integer, category text, status text, created_at timestamptz,
+  is_anonymous boolean, anonymous_alias text, anonymous_avatar_color text
+)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path TO ''
+AS $function$
+  SELECT p.id, NULL::uuid, p.body, p.content_type, p.media_url,
+         p.voice_duration_seconds, p.category, p.status, p.created_at,
+         true, p.anonymous_alias, p.anonymous_avatar_color
+  FROM public.posts p
+  WHERE p.id = p_post_id
+    AND p.is_anonymous = true
+    AND p.moderation_status = 'visible'
+    AND (SELECT auth.uid()) IS NOT NULL
+    AND (
+      EXISTS (SELECT 1 FROM public.profiles pr WHERE pr.id = p.author_id AND pr.is_private = false)
+      OR EXISTS (SELECT 1 FROM public.follows f WHERE f.follower_id = (SELECT auth.uid()) AND f.following_id = p.author_id)
+      OR p.author_id = (SELECT auth.uid())
+      OR (SELECT private.is_gista_admin())
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.blocks b
+      WHERE b.blocker_id = (SELECT auth.uid()) AND b.blocked_id = p.author_id
+    )
+    AND NOT EXISTS (
+      SELECT 1 FROM public.not_interested ni
+      WHERE ni.user_id = (SELECT auth.uid()) AND ni.post_id = p.id
+    )
+  LIMIT 1;
+$function$;
+REVOKE ALL ON FUNCTION public.get_anonymous_post_detail(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_anonymous_post_detail(uuid) TO authenticated;
