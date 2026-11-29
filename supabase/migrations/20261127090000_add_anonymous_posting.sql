@@ -53,7 +53,10 @@ BEGIN
     RAISE EXCEPTION 'Please wait 2 minutes between anonymous posts.';
   END IF;
 
-  IF NEW.anonymous_alias IS NULL OR NEW.anonymous_alias !~ '^(Anonymous Lion|Anonymous Eagle|Anonymous PH Boy|Anonymous Queen|Anonymous Gist Lord|Anonymous Night Owl|Anonymous Stranger) [1-9][0-9]{2}
+  IF NEW.anonymous_alias IS NULL OR NEW.anonymous_alias !~ '^(Anonymous Lion|Anonymous Eagle|Anonymous PH Boy|Anonymous Queen|Anonymous Gist Lord|Anonymous Night Owl|Anonymous Stranger) [1-9][0-9]{2}$' THEN
+    NEW.anonymous_alias := v_aliases[1 + floor(random() * array_length(v_aliases,1))::int]
+      || ' ' || (100 + floor(random() * 900)::int)::text;
+  END IF;
   NEW.anonymous_avatar_color := v_colors[1 + floor(random() * array_length(v_colors,1))::int];
   RETURN NEW;
 END;
