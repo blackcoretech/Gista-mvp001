@@ -5,7 +5,7 @@
   width: 100%;
   display: grid;
   place-items: center;
-  background: #3D0A8A !important;
+  background: linear-gradient(135deg, #BF5DFF 0%, #AB40FE 48%, #8D1CF4 100%) !important;
   overflow: hidden;
 }
 .gista-splash-logo {
