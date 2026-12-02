@@ -111,9 +111,9 @@
 
 .auth-card .auth-brand-logo {
   display: block !important;
-  width: 72px !important;
-  height: 72px !important;
-  flex: 0 0 72px !important;
+  width: 96px !important;
+  height: 96px !important;
+  flex: 0 0 96px !important;
   object-fit: contain !important;
   border-radius: 18px !important;
 }
