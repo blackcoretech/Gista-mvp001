@@ -1543,3 +1543,20 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
 .home-feed-chrome .feed-tabs{margin:0!important;}
 .content>.composer{margin-top:8px!important;}
 .feed-refresh-indicator{height:34px;display:flex;align-items:center;justify-content:center;color:#9C2BFF;font-size:12px;font-weight:700;background:var(--app-bg,#fff);}
+
+
+/* Launch polish: hidden Home chrome must not reserve a blank header-sized gap. */
+.home-feed-chrome.is-hidden {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+}
+.feed-refresh-indicator {
+  background: #ffffff !important;
+  color: #9C2BFF !important;
+}
+html[data-theme="dark"] .feed-refresh-indicator {
+  background: #17151c !important;
+  color: #B54EFF !important;
+}
