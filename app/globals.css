@@ -1581,3 +1581,28 @@ html[data-theme="dark"] .feed-refresh-indicator {
 .home-feed-chrome.is-hidden {
   visibility: hidden !important;
 }
+
+
+/* Home header: natural feed flow while scrolling down; floating overlay only
+   when scrolling upward, so it never leaves a sticky spacer behind. */
+.home-feed-chrome {
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
+  transform: translateY(0);
+  background: transparent !important;
+}
+.home-feed-chrome.is-floating {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 11000 !important;
+  width: 100% !important;
+}
+.home-feed-chrome.is-hidden {
+  position: fixed !important;
+  transform: translateY(-110%) !important;
+  visibility: visible !important;
+  pointer-events: none !important;
+}
