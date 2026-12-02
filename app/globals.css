@@ -1520,115 +1520,41 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
 }
 
 
-/* Home feed chrome follows scroll direction: hide on downward reading, reveal on upward navigation. */
+/* Home feed chrome: one scroll-direction rule set, matching BottomNav.
+   Keep the header in normal document flow; sticky only while it is in view.
+   Hiding changes only its transform, never the feed's layout dimensions. */
+.home-app-shell { padding-top: 0 !important; }
 .home-feed-chrome {
   position: sticky !important;
   top: 0 !important;
   z-index: 11000 !important;
-  width: 100%;
-  transform: translateY(0);
-  transition: transform 220ms ease;
-  will-change: transform;
-  background: var(--app-bg, #fff);
-}
-.home-feed-chrome.is-hidden { transform: translateY(-100%); pointer-events: none; }
-.home-feed-chrome .topbar, .home-feed-chrome .feed-tabs { position: relative !important; top: auto !important; }
-.bottom-nav.formal-bottom-nav { transform: translateY(0) !important; transition: transform 220ms ease !important; will-change: transform; }
-.bottom-nav.formal-bottom-nav.is-hidden { transform: translateY(110%) !important; pointer-events: none !important; }
-@media (prefers-reduced-motion: reduce) { .home-feed-chrome, .bottom-nav.formal-bottom-nav { transition: none !important; } }
-
-/* Compact Home header-to-composer spacing and native-feeling pull-to-refresh feedback. */
-.home-feed-chrome{margin:0!important;padding:0!important;}
-.home-feed-chrome .topbar{margin:0!important;}
-.home-feed-chrome .feed-tabs{margin:0!important;}
-.content>.composer{margin-top:8px!important;}
-.feed-refresh-indicator{height:34px;display:flex;align-items:center;justify-content:center;color:#9C2BFF;font-size:12px;font-weight:700;background:var(--app-bg,#fff);}
-
-
-/* Launch polish: hidden Home chrome must not reserve a blank header-sized gap. */
-.home-feed-chrome.is-hidden {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-}
-.feed-refresh-indicator {
-  background: #ffffff !important;
-  color: #9C2BFF !important;
-}
-html[data-theme="dark"] .feed-refresh-indicator {
-  background: #17151c !important;
-  color: #B54EFF !important;
-}
-
-
-/* Facebook-style Home scroll: keep the system status area visible while the
-   Home chrome moves away cleanly. Remove the artificial divider under the status
-   area so feed content can travel naturally behind it. */
-.home-feed-chrome .topbar {
-  box-sizing: border-box !important;
-  height: calc(72px + env(safe-area-inset-top, 0px)) !important;
-  padding-top: env(safe-area-inset-top, 0px) !important;
-  border-bottom: 0 !important;
-  box-shadow: none !important;
-}
-.home-feed-chrome .feed-tabs {
-  border-bottom: 0 !important;
-}
-.home-feed-chrome {
-  background: transparent !important;
-}
-.home-feed-chrome.is-hidden {
-  visibility: hidden !important;
-}
-
-
-/* Home header: natural feed flow while scrolling down; floating overlay only
-   when scrolling upward, so it never leaves a sticky spacer behind. */
-.home-feed-chrome {
-  position: relative !important;
-  top: auto !important;
-  z-index: auto !important;
-  transform: translateY(0);
-  background: transparent !important;
-}
-.home-feed-chrome.is-floating {
-  position: fixed !important;
-  top: 0 !important;
-  left: 0 !important;
-  right: 0 !important;
-  z-index: 11000 !important;
+  display: block !important;
   width: 100% !important;
-}
-.home-feed-chrome.is-hidden {
-  position: fixed !important;
-  transform: translateY(-110%) !important;
-  visibility: visible !important;
-  pointer-events: none !important;
-}
-
-
-/* Gista Home: finger-tracked collapsing header, with no independent hide/show animation. */
-.home-feed-chrome {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 11000 !important;
-  width: 100% !important;
-  margin: 0 0 calc(0px - var(--chrome-collapse, 0px)) !important;
+  margin: 0 !important;
   padding: 0 !important;
-  transform: translate3d(0, calc(0px - var(--chrome-collapse, 0px)), 0) !important;
-  transition: none !important;
-  will-change: transform, margin-bottom;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 180ms ease !important;
+  will-change: transform;
   visibility: visible !important;
-  pointer-events: auto !important;
+  pointer-events: auto;
   background: var(--app-bg, #fff) !important;
 }
+.home-feed-chrome.is-hidden {
+  transform: translate3d(0, -100%, 0) !important;
+  pointer-events: none !important;
+}
 .home-feed-chrome .topbar {
-  box-sizing: border-box !important;
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
   height: calc(58px + env(safe-area-inset-top, 0px)) !important;
   min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
-  padding-top: env(safe-area-inset-top, 0px) !important;
+  box-sizing: border-box !important;
+  padding: env(safe-area-inset-top, 0px) max(18px, calc((100vw - 720px) / 2)) 0 !important;
   margin: 0 !important;
+  transform: none !important;
   border: 0 !important;
   box-shadow: none !important;
 }
@@ -1640,36 +1566,20 @@ html[data-theme="dark"] .feed-refresh-indicator {
   margin: 0 !important;
   border: 0 !important;
 }
+.content > .composer { margin-top: 8px !important; }
+.feed-refresh-indicator {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9C2BFF;
+  font-size: 12px;
+  font-weight: 700;
+  background: var(--app-bg, #fff);
+}
 @media (prefers-reduced-motion: reduce) {
   .home-feed-chrome { transition: none !important; }
 }
-
-
-/* Final Home scroll behavior: header is ordinary document content, not sticky. */
-.home-feed-chrome {
-  position: static !important;
-  top: auto !important;
-  z-index: auto !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: none !important;
-  transition: none !important;
-  will-change: auto !important;
-  visibility: visible !important;
-  background: var(--app-bg, #fff) !important;
-}
-.home-feed-chrome .topbar {
-  position: static !important;
-  top: auto !important;
-  height: calc(58px + env(safe-area-inset-top, 0px)) !important;
-  min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
-  padding-top: env(safe-area-inset-top, 0px) !important;
-}
-.home-feed-chrome .feed-tabs {
-  position: static !important;
-  top: auto !important;
-}
-.content { scroll-margin-top: 0 !important; }
 
 /* Hide and reveal the complete five-item bottom navigation as one surface. */
 .bottom-nav.formal-bottom-nav {
@@ -1716,108 +1626,3 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
 }
 .app-shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
 
-/* Gista Home header: preserve the original brand row; hide/reveal it as one unit.
-   The logo/name stay left, Settings stays right, and Discover/Following remain below. */
-.home-feed-chrome {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 11000 !important;
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: translateY(0) !important;
-  transition: transform 180ms ease !important;
-  will-change: transform;
-  background: var(--app-bg, #fff) !important;
-}
-.home-feed-chrome.is-hidden {
-  transform: translateY(-100%) !important;
-  pointer-events: none !important;
-}
-.home-feed-chrome .topbar {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  width: 100% !important;
-}
-.home-feed-chrome .brand {
-  display: flex !important;
-  align-items: center !important;
-  justify-content: flex-start !important;
-  gap: 12px !important;
-  margin-right: auto !important;
-  visibility: visible !important;
-}
-.home-feed-chrome .brand-logo,
-.home-feed-chrome .brand span {
-  display: inline-block !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-.home-feed-chrome .icon-btn {
-  display: grid !important;
-  flex: 0 0 40px !important;
-  margin-left: auto !important;
-  visibility: visible !important;
-  opacity: 1 !important;
-}
-.home-feed-chrome .feed-tabs {
-  position: relative !important;
-  top: auto !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-feed-chrome { transition: none !important; }
-}
-
-
-/* Final Home header motion: follow the user's scroll continuously, with no snap threshold or easing delay. */
-.home-feed-chrome {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 11000 !important;
-  width: 100% !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  transform: translate3d(0, calc(0px - var(--chrome-collapse, 0px)), 0) !important;
-  transition: none !important;
-  will-change: transform;
-  background: var(--app-bg, #fff) !important;
-  visibility: visible !important;
-}
-
-/* Corrective fix: as the Home chrome tracks upward out of view, collapse
-   its layout space by the same distance so feed posts occupy that space
-   instead of scrolling underneath a reserved header-sized gap. */
-.home-feed-chrome {
-  margin-bottom: calc(0px - var(--chrome-collapse, 0px)) !important;
-}
-
-
-/* Final Home header behavior: mirror the bottom navigation's direction-based
-   hide/reveal threshold, and collapse its flow space in the same animation. */
-.home-feed-chrome {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 11000 !important;
-  width: 100% !important;
-  margin: 0 !important;
-  margin-bottom: 0 !important;
-  padding: 0 !important;
-  transform: translate3d(0, 0, 0) !important;
-  transition: transform 180ms ease, margin-bottom 180ms ease !important;
-  will-change: transform, margin-bottom;
-  visibility: visible !important;
-  pointer-events: auto;
-  background: var(--app-bg, #fff) !important;
-}
-.home-feed-chrome.is-hidden {
-  transform: translate3d(0, -100%, 0) !important;
-  margin-bottom: calc(-1 * var(--home-chrome-height, 0px)) !important;
-  pointer-events: none !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .home-feed-chrome {
-    transition: none !important;
-  }
-}
