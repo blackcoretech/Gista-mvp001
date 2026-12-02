@@ -1643,3 +1643,45 @@ html[data-theme="dark"] .feed-refresh-indicator {
 @media (prefers-reduced-motion: reduce) {
   .home-feed-chrome { transition: none !important; }
 }
+
+
+/* Final Home scroll behavior: header is ordinary document content, not sticky. */
+.home-feed-chrome {
+  position: static !important;
+  top: auto !important;
+  z-index: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
+  transition: none !important;
+  will-change: auto !important;
+  visibility: visible !important;
+  background: var(--app-bg, #fff) !important;
+}
+.home-feed-chrome .topbar {
+  position: static !important;
+  top: auto !important;
+  height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+}
+.home-feed-chrome .feed-tabs {
+  position: static !important;
+  top: auto !important;
+}
+.content { scroll-margin-top: 0 !important; }
+
+/* Hide and reveal the complete five-item bottom navigation as one surface. */
+.bottom-nav.formal-bottom-nav {
+  transition: transform 180ms ease, opacity 180ms ease !important;
+  transform: translate3d(0, 0, 0) !important;
+  opacity: 1 !important;
+}
+.bottom-nav.formal-bottom-nav.is-hidden {
+  transform: translate3d(0, calc(100% + env(safe-area-inset-bottom, 0px)), 0) !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bottom-nav.formal-bottom-nav { transition: none !important; }
+}
