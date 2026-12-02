@@ -1258,8 +1258,8 @@ main.content {
 
 
 /* Native app launch uses the exact supplied Gista logo asset. */
-.gista-splash{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#fff}
-.gista-splash-logo{display:block;width:min(72vw,256px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:22%;animation:gista-launch-in .22s ease-out both}
+.gista-splash{position:fixed;inset:0;z-index:2000;display:grid;place-items:center;background:#AB40FE!important;}
+.gista-splash-logo{display:block;width:min(78vw,320px);height:auto;aspect-ratio:1;object-fit:contain;border-radius:22%;background:#AB40FE;animation:gista-launch-in .22s ease-out both}
 @media(prefers-reduced-motion:no-preference){@keyframes gista-launch-in{from{opacity:.7;transform:scale(.94)}to{opacity:1;transform:scale(1)}}}
 
 /* Stable, mobile-first authentication layout without a nested white card. */
@@ -1278,7 +1278,7 @@ main.content {
 
 
 /* Correct auth colours: purple page background, fixed white onboarding card. */
-.auth-page{background:#6d28d9!important;}
+.auth-page{background:#AB40FE!important;}
 .auth-card{
   width:min(100%,400px)!important;
   margin:auto!important;
@@ -1313,3 +1313,9 @@ main.content {
 
 /* Give the official Gista account mark stronger visibility in the Home feed. */
 .brand-feed-avatar{width:52px!important;height:52px!important;min-width:52px!important;flex:0 0 52px!important;}
+
+
+/* Restore the official Gista mark consistently on onboarding, splash and Home. */
+.auth-brand-logo{display:block!important;width:84px!important;height:84px!important;flex:0 0 84px!important;object-fit:contain!important;border-radius:18px!important;background:#AB40FE!important;}
+.brand-logo{display:block!important;width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;}
+.gista-splash-logo{width:min(78vw,320px)!important;height:auto!important;max-height:78svh!important;object-fit:contain!important;}
