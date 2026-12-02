@@ -1785,3 +1785,10 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
   background: var(--app-bg, #fff) !important;
   visibility: visible !important;
 }
+
+/* Corrective fix: as the Home chrome tracks upward out of view, collapse
+   its layout space by the same distance so feed posts occupy that space
+   instead of scrolling underneath a reserved header-sized gap. */
+.home-feed-chrome {
+  margin-bottom: calc(0px - var(--chrome-collapse, 0px)) !important;
+}
