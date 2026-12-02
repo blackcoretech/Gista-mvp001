@@ -1,51 +1,37 @@
-/* Gista brand mark sizing: compact, consistent with mainstream social apps. */
-.gista-splash-logo {
+/* Use the original Gista PNG artwork without clipping or adding a backdrop. */
+.gista-splash-logo,
+.auth-brand-logo,
+.brand-logo,
+.gista-feed-logo {
   display: block !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+
+.gista-splash-logo {
   width: 104px !important;
   height: 104px !important;
   max-width: 30vw !important;
   max-height: 30vw !important;
-  object-fit: contain !important;
-  border: 0 !important;
-  outline: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  clip-path: inset(1.5px round 20%);
 }
+
 .auth-brand-logo {
-  display: block !important;
   width: 30px !important;
   height: 30px !important;
   flex: 0 0 30px !important;
-  object-fit: contain !important;
-  border: 0 !important;
-  outline: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
-.brand-logo {
-  display: block !important;
-  width: 28px !important;
-  height: 28px !important;
-  flex: 0 0 28px !important;
-  object-fit: contain !important;
-  border: 0 !important;
-  outline: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
+
+.brand-logo,
 .gista-feed-logo {
-  display: block !important;
   width: 28px !important;
   height: 28px !important;
   flex: 0 0 28px !important;
-  object-fit: contain !important;
-  border: 0 !important;
-  outline: 0 !important;
   border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
 }
