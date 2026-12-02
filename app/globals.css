@@ -1593,6 +1593,12 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
   height: calc(102px + env(safe-area-inset-top, 0px)) !important;
   min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
   pointer-events: none !important;
+  overflow-anchor: none !important;
+  transition: height 180ms ease, min-height 180ms ease !important;
+}
+.home-feed-chrome-spacer.is-collapsed {
+  height: 0 !important;
+  min-height: 0 !important;
 }
 .content > .composer { margin-top: 8px !important; }
 .feed-refresh-indicator {
