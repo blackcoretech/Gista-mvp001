@@ -15,7 +15,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#AB40FE",
     categories: ["social", "communication"],
     icons: [
-      { src: "/gista-icon.PNG", sizes: "180x180", type: "image/png", purpose: "any" }
+      { src: "/gista-icon.PNG", sizes: "512x512", type: "image/png", purpose: "any maskable" }
     ]
   };
 }

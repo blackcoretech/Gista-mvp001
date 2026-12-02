@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     statusBarStyle: "default",
   },
   icons: {
-    icon: [{ url: "/gista-icon.PNG", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/gista-icon.PNG", sizes: "512x512", type: "image/png" }],
     apple: [{ url: "/apple-touch-icon.PNG", sizes: "180x180", type: "image/png" }],
   },
 };
