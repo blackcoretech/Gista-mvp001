@@ -1614,9 +1614,9 @@ html[data-theme="dark"] .feed-refresh-indicator {
   top: 0 !important;
   z-index: 11000 !important;
   width: 100% !important;
-  margin: 0 0 calc(-1 * var(--chrome-collapse, 0px)) !important;
+  margin: 0 0 calc(0px - var(--chrome-collapse, 0px)) !important;
   padding: 0 !important;
-  transform: translate3d(0, calc(-1 * var(--chrome-collapse, 0px)), 0) !important;
+  transform: translate3d(0, calc(0px - var(--chrome-collapse, 0px)), 0) !important;
   transition: none !important;
   will-change: transform, margin-bottom;
   visibility: visible !important;
