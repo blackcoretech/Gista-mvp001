@@ -1520,28 +1520,46 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
 }
 
 
-/* Home feed chrome: one scroll-direction rule set, matching BottomNav.
-   Keep the header in normal document flow; sticky only while it is in view.
-   Hiding changes only its transform, never the feed's layout dimensions. */
+/* Home header overlays the scrolling feed like Facebook/X.
+   The in-flow spacer scrolls away; the fixed chrome never changes feed layout. */
 .home-app-shell { padding-top: 0 !important; }
 .home-feed-chrome {
-  position: sticky !important;
+  position: fixed !important;
   top: 0 !important;
-  z-index: 11000 !important;
-  display: block !important;
-  width: 100% !important;
+  left: 50% !important;
+  right: auto !important;
+  width: min(100%, 680px) !important;
+  height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
   margin: 0 !important;
   padding: 0 !important;
-  transform: translate3d(0, 0, 0) !important;
+  transform: translate3d(-50%, 0, 0) !important;
   transition: transform 180ms ease !important;
   will-change: transform;
+  z-index: 11000 !important;
+  display: block !important;
   visibility: visible !important;
   pointer-events: auto;
   background: var(--app-bg, #fff) !important;
 }
 .home-feed-chrome.is-hidden {
-  transform: translate3d(0, -100%, 0) !important;
+  transform: translate3d(-50%, -100%, 0) !important;
   pointer-events: none !important;
+}
+.home-feed-chrome .topbar {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  box-sizing: border-box !important;
+  padding: env(safe-area-inset-top, 0px) max(18px, calc((100vw - 720px) / 2)) 0 !important;
+  margin: 0 !important;
+  transform: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 .home-feed-chrome .brand {
   display: flex !important;
@@ -1561,21 +1579,6 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
   flex: 0 0 40px !important;
   margin-left: auto !important;
 }
-.home-feed-chrome .topbar {
-  position: relative !important;
-  top: auto !important;
-  left: auto !important;
-  right: auto !important;
-  width: 100% !important;
-  height: calc(58px + env(safe-area-inset-top, 0px)) !important;
-  min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
-  box-sizing: border-box !important;
-  padding: env(safe-area-inset-top, 0px) max(18px, calc((100vw - 720px) / 2)) 0 !important;
-  margin: 0 !important;
-  transform: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
 .home-feed-chrome .feed-tabs {
   position: relative !important;
   top: auto !important;
@@ -1583,6 +1586,13 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
   min-height: 44px !important;
   margin: 0 !important;
   border: 0 !important;
+}
+.home-feed-chrome-spacer {
+  display: block !important;
+  width: 100% !important;
+  height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  pointer-events: none !important;
 }
 .content > .composer { margin-top: 8px !important; }
 .feed-refresh-indicator {
