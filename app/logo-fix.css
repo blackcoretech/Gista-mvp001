@@ -1,0 +1,34 @@
+/* Correct the supplied icon's display size now that its outer white canvas is transparent. */
+.gista-splash-logo {
+  width: 176px !important;
+  height: 176px !important;
+  max-width: 54vw !important;
+  max-height: 54vw !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.auth-brand-logo {
+  width: 64px !important;
+  height: 64px !important;
+  flex: 0 0 64px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.brand-logo {
+  width: 36px !important;
+  height: 36px !important;
+  flex: 0 0 36px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+.gista-feed-logo {
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
