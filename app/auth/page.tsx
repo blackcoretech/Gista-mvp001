@@ -56,7 +56,7 @@ export default function AuthPage(){
   const hasReturnPost=returnTo.startsWith("/post/");
   return <main className="auth-page"><div className="auth-card">
     {hasReturnPost&&<button type="button" className="switch" onClick={()=>router.replace(returnTo)}>← Back to Post</button>}
-    <div className="brand auth-brand"><div className="brand-icon">G</div><span>Gista</span></div>
+    <div className="brand auth-brand"><img className="auth-brand-logo" src="/Gista-logo.PNG" alt="Gista" width="72" height="72" /><span>Gista</span></div>
     <h1>{mode==="login"?"Welcome back":"Create your account"}</h1>
     <p>Come talk. Express yourself. Join the conversation.</p>
     {mode==="signup"&&<div className="signup-steps" aria-label="Getting started"><span><b>1</b> Create account</span><i>→</i><span><b>2</b> Set up profile</span><i>→</i><span><b>3</b> Start talking</span></div>}
