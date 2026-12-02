@@ -1685,3 +1685,26 @@ html[data-theme="dark"] .feed-refresh-indicator {
 @media (prefers-reduced-motion: reduce) {
   .bottom-nav.formal-bottom-nav { transition: none !important; }
 }
+
+
+/* Restore fully native page flow: the bottom navigation is part of the document,
+   not a fixed bar or a direction-triggered overlay. */
+.bottom-nav.formal-bottom-nav {
+  position: static !important;
+  top: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  right: auto !important;
+  width: 100% !important;
+  height: calc(72px + env(safe-area-inset-bottom, 0px)) !important;
+  margin: 0 !important;
+  padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  transform: none !important;
+  opacity: 1 !important;
+  transition: none !important;
+  box-shadow: 0 -1px 0 #eeeaf4 !important;
+}
+html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
+  box-shadow: 0 -1px 0 #2b2732 !important;
+}
+.app-shell { padding-bottom: 12px !important; }
