@@ -78,27 +78,32 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
-  const[chromeVisible,setChromeVisible]=useState(true);const[chromeFloating,setChromeFloating]=useState(false);const[refreshing,setRefreshing]=useState(false);
+  const[refreshing,setRefreshing]=useState(false);
   useEffect(()=>{
-    let previousY=window.scrollY;
-    let accumulated=0;
+    const chrome=document.querySelector<HTMLElement>(".home-feed-chrome");
+    if(!chrome)return;
+    let previousY=Math.max(0,window.scrollY);
+    let collapsed=previousY>0?chrome.getBoundingClientRect().height:0;
+    const apply=()=>{
+      const height=chrome.getBoundingClientRect().height;
+      collapsed=Math.max(0,Math.min(height,collapsed));
+      chrome.style.setProperty("--chrome-collapse",`${collapsed}px`);
+    };
+    apply();
     const onScroll=()=>{
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
       previousY=currentY;
-      // At the top, return the header to normal document flow. It must not
-      // reserve a sticky/fixed layer while the feed is being scrolled.
-      if(currentY<=24){accumulated=0;setChromeVisible(true);setChromeFloating(false);return;}
-      if(Math.abs(delta)<2)return;
-      accumulated+=delta;
-      // Let the logo and tabs scroll naturally with the first screen of posts.
-      // Only after they have passed out of view do we switch to direction-based
-      // overlay behavior: reveal on upward scroll, tuck away on downward scroll.
-      if(accumulated>10&&currentY>140){setChromeFloating(true);setChromeVisible(false);accumulated=0;}
-      else if(accumulated< -10){setChromeFloating(true);setChromeVisible(true);accumulated=0;}
+      if(currentY<=0){collapsed=0;apply();return;}
+      if(Math.abs(delta)<0.1)return;
+      // Collapse/reveal one pixel for each pixel the user scrolls. No
+      // threshold, timer, hide animation, or independently moving header.
+      collapsed=Math.max(0,Math.min(chrome.getBoundingClientRect().height,collapsed+delta));
+      apply();
     };
     window.addEventListener("scroll",onScroll,{passive:true});
-    return()=>window.removeEventListener("scroll",onScroll);
+    window.addEventListener("resize",apply);
+    return()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",apply);};
   },[]);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
@@ -268,9 +273,9 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!authChecked || !user) return null;
 
   return <main className="app-shell">
-    <div className={`home-feed-chrome${chromeFloating?" is-floating":""}${chromeVisible?"":" is-hidden"}`} aria-hidden={!chromeVisible}>
-      <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings" tabIndex={chromeVisible?0:-1}><Settings size={20}/></Link></header>
-      <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)} tabIndex={chromeVisible?0:-1}>{x}</button>)}</div>
+    <div className="home-feed-chrome">
+      <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
+      <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
     </div>
     <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
       {refreshing&&<div className="feed-refresh-indicator" role="status">Refreshing Gista…</div>}
