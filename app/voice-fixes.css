@@ -4,7 +4,7 @@
 }
 
 .voice-track.is-playing .voice-bar.played {
-  background: #7c3aed;
+  background: #9C2BFF;
 }
 
 @keyframes gista-voice-wave {
@@ -18,5 +18,5 @@
 
 .saved-action,
 .saved-action svg {
-  color: #7c3aed !important;
+  color: #9C2BFF !important;
 }
