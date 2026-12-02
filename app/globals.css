@@ -1456,3 +1456,65 @@ html[data-theme="dark"] .feed .profile-gist-actions > :last-child span {
   color: #9C2BFF !important;
   -webkit-text-fill-color: #9C2BFF !important;
 }
+
+
+/* Final feed metric states: counts always remain grey; only active heart/bookmark icons turn purple. */
+.feed .profile-gist-actions > :nth-child(1),
+.feed .profile-gist-actions > :nth-child(1) span,
+.feed .profile-gist-actions > :nth-child(1) svg,
+.feed .profile-gist-actions > :nth-child(2),
+.feed .profile-gist-actions > :nth-child(2) span,
+.feed .profile-gist-actions > :nth-child(2) svg,
+.feed .profile-gist-actions > :nth-child(3),
+.feed .profile-gist-actions > :nth-child(3) span,
+.feed .profile-gist-actions > :nth-child(3) svg,
+.feed .profile-gist-actions > :nth-child(4),
+.feed .profile-gist-actions > :nth-child(4) span,
+.feed .profile-gist-actions > :nth-child(4) svg {
+  color: #77727f !important;
+  -webkit-text-fill-color: #77727f !important;
+}
+.feed .profile-gist-actions > :nth-child(1).liked svg,
+.feed .profile-gist-actions > :nth-child(4).saved-action svg {
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
+}
+.feed .profile-gist-actions > :nth-child(1) span,
+.feed .profile-gist-actions > :nth-child(4) span {
+  color: #77727f !important;
+  -webkit-text-fill-color: #77727f !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(1),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(1) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(1) svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2) svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3) svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) svg {
+  color: #aaa4b1 !important;
+  -webkit-text-fill-color: #aaa4b1 !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(1).liked svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4).saved-action svg {
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
+}
+/* The number next to an active icon stays neutral in both themes. */
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(1) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
+  color: #aaa4b1 !important;
+  -webkit-text-fill-color: #aaa4b1 !important;
+}
+/* Do not clip, mask, or filter the official image used in the top-left brand. */
+.topbar .brand-logo {
+  clip-path: none !important;
+  mask: none !important;
+  filter: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
