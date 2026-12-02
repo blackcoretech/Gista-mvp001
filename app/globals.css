@@ -1518,3 +1518,21 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
   object-fit: contain !important;
   object-position: center !important;
 }
+
+
+/* Home feed chrome follows scroll direction: hide on downward reading, reveal on upward navigation. */
+.home-feed-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 11000 !important;
+  width: 100%;
+  transform: translateY(0);
+  transition: transform 220ms ease;
+  will-change: transform;
+  background: var(--app-bg, #fff);
+}
+.home-feed-chrome.is-hidden { transform: translateY(-100%); pointer-events: none; }
+.home-feed-chrome .topbar, .home-feed-chrome .feed-tabs { position: relative !important; top: auto !important; }
+.bottom-nav.formal-bottom-nav { transform: translateY(0) !important; transition: transform 220ms ease !important; will-change: transform; }
+.bottom-nav.formal-bottom-nav.is-hidden { transform: translateY(110%) !important; pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { .home-feed-chrome, .bottom-nav.formal-bottom-nav { transition: none !important; } }
