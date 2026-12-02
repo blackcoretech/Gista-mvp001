@@ -185,12 +185,18 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
         approvalPollInFlight=false;
       }
     };
+    const approvalBroadcastChannel=tab==="Discover"
+      ?supabase.channel("gista-anonymous-post-approvals")
+        .on("broadcast",{event:"approved"},()=>void checkApprovedAnonymousPosts())
+        .subscribe()
+      :null;
     if(tab==="Discover"){
       void checkApprovedAnonymousPosts();
       approvalPoll=window.setInterval(()=>void checkApprovedAnonymousPosts(),4000);
     }
     return()=>{
       if(approvalPoll!==null)window.clearInterval(approvalPoll);
+      if(approvalBroadcastChannel)void supabase.removeChannel(approvalBroadcastChannel);
       void supabase.removeChannel(channel);
     };
   },[user,supabase,tab]);
