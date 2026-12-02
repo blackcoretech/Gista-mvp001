@@ -1411,8 +1411,8 @@ html[data-theme="dark"] .feed .profile-gist-actions button svg,
 html[data-theme="dark"] .feed .profile-gist-actions a svg,
 html[data-theme="dark"] .feed .profile-gist-actions button span,
 html[data-theme="dark"] .feed .profile-gist-actions a span {
-  color: #B54EFF !important;
-  -webkit-text-fill-color: #B54EFF !important;
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
 }
 /* Anonymous aliases inherit readable theme text; they are not forced white on light cards. */
 .feed .anonymous-name { color: #17151c !important; }
