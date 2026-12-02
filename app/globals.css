@@ -1562,9 +1562,22 @@ html[data-theme="dark"] .feed-refresh-indicator {
 }
 
 
-/* Align the Home header with the iPhone safe area: keep the logo row immediately below the system status area, with no extra blank spacer. */
+/* Facebook-style Home scroll: keep the system status area visible while the
+   Home chrome moves away cleanly. Remove the artificial divider under the status
+   area so feed content can travel naturally behind it. */
 .home-feed-chrome .topbar {
   box-sizing: border-box !important;
   height: calc(72px + env(safe-area-inset-top, 0px)) !important;
   padding-top: env(safe-area-inset-top, 0px) !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
+.home-feed-chrome .feed-tabs {
+  border-bottom: 0 !important;
+}
+.home-feed-chrome {
+  background: transparent !important;
+}
+.home-feed-chrome.is-hidden {
+  visibility: hidden !important;
 }
