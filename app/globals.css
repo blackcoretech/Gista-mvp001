@@ -1769,3 +1769,19 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
 @media (prefers-reduced-motion: reduce) {
   .home-feed-chrome { transition: none !important; }
 }
+
+
+/* Final Home header motion: follow the user's scroll continuously, with no snap threshold or easing delay. */
+.home-feed-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 11000 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translate3d(0, calc(0px - var(--chrome-collapse, 0px)), 0) !important;
+  transition: none !important;
+  will-change: transform;
+  background: var(--app-bg, #fff) !important;
+  visibility: visible !important;
+}
