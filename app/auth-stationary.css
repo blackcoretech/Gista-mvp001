@@ -115,5 +115,5 @@
   height: 30px !important;
   flex: 0 0 30px !important;
   object-fit: contain !important;
-  border-radius: 18px !important;
+  border-radius: 0 !important;
 }
