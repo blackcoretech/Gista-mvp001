@@ -78,7 +78,7 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
-  const[chromeVisible,setChromeVisible]=useState(true);const[refreshing,setRefreshing]=useState(false);
+  const[chromeVisible,setChromeVisible]=useState(true);const[chromeFloating,setChromeFloating]=useState(false);const[refreshing,setRefreshing]=useState(false);
   useEffect(()=>{
     let previousY=window.scrollY;
     let accumulated=0;
@@ -86,11 +86,16 @@ export default function HomePage(){
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
       previousY=currentY;
-      if(currentY<=24){accumulated=0;setChromeVisible(true);return;}
+      // At the top, return the header to normal document flow. It must not
+      // reserve a sticky/fixed layer while the feed is being scrolled.
+      if(currentY<=24){accumulated=0;setChromeVisible(true);setChromeFloating(false);return;}
       if(Math.abs(delta)<2)return;
       accumulated+=delta;
-      if(accumulated>10){setChromeVisible(false);accumulated=0;}
-      else if(accumulated< -10){setChromeVisible(true);accumulated=0;}
+      // Let the logo and tabs scroll naturally with the first screen of posts.
+      // Only after they have passed out of view do we switch to direction-based
+      // overlay behavior: reveal on upward scroll, tuck away on downward scroll.
+      if(accumulated>10&&currentY>140){setChromeFloating(true);setChromeVisible(false);accumulated=0;}
+      else if(accumulated< -10){setChromeFloating(true);setChromeVisible(true);accumulated=0;}
     };
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
@@ -263,7 +268,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!authChecked || !user) return null;
 
   return <main className="app-shell">
-    <div className={`home-feed-chrome${chromeVisible?"":" is-hidden"}`} aria-hidden={!chromeVisible}>
+    <div className={`home-feed-chrome${chromeFloating?" is-floating":""}${chromeVisible?"":" is-hidden"}`} aria-hidden={!chromeVisible}>
       <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings" tabIndex={chromeVisible?0:-1}><Settings size={20}/></Link></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)} tabIndex={chromeVisible?0:-1}>{x}</button>)}</div>
     </div>
