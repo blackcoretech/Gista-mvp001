@@ -1560,3 +1560,11 @@ html[data-theme="dark"] .feed-refresh-indicator {
   background: #17151c !important;
   color: #B54EFF !important;
 }
+
+
+/* Align the Home header with the iPhone safe area: keep the logo row immediately below the system status area, with no extra blank spacer. */
+.home-feed-chrome .topbar {
+  box-sizing: border-box !important;
+  height: calc(72px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+}
