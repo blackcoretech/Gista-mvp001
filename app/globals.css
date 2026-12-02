@@ -1417,3 +1417,42 @@ html[data-theme="dark"] .feed .profile-gist-actions a span {
 /* Anonymous aliases inherit readable theme text; they are not forced white on light cards. */
 .feed .anonymous-name { color: #17151c !important; }
 html[data-theme="dark"] .feed .anonymous-name { color: #ffffff !important; }
+
+
+/* Feed engagement colours: only Like and Save use Gista purple. Comment and Share stay neutral grey, including their counts. */
+.feed .profile-gist-actions > :nth-child(2),
+.feed .profile-gist-actions > :nth-child(2) svg,
+.feed .profile-gist-actions > :nth-child(2) span,
+.feed .profile-gist-actions > :nth-child(3),
+.feed .profile-gist-actions > :nth-child(3) svg,
+.feed .profile-gist-actions > :nth-child(3) span {
+  color: #77727f !important;
+  -webkit-text-fill-color: #77727f !important;
+}
+.feed .profile-gist-actions > :first-child,
+.feed .profile-gist-actions > :first-child svg,
+.feed .profile-gist-actions > :first-child span,
+.feed .profile-gist-actions > :last-child,
+.feed .profile-gist-actions > :last-child svg,
+.feed .profile-gist-actions > :last-child span {
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2) svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(2) span,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3),
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3) svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(3) span {
+  color: #aaa4b1 !important;
+  -webkit-text-fill-color: #aaa4b1 !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions > :first-child,
+html[data-theme="dark"] .feed .profile-gist-actions > :first-child svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :first-child span,
+html[data-theme="dark"] .feed .profile-gist-actions > :last-child,
+html[data-theme="dark"] .feed .profile-gist-actions > :last-child svg,
+html[data-theme="dark"] .feed .profile-gist-actions > :last-child span {
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
+}
