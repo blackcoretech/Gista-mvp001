@@ -42,9 +42,8 @@ export default function AuthPage(){
       if(result.error)setMessage(result.error.message);else{setMessage("Signed in.");goBack();}
     }else{
       const cleanUsername=username.trim().replace(/^@+/,"").toLowerCase();
-      const {data:existing,error:lookupError}=await supabase.from("profiles").select("id").ilike("username",cleanUsername).limit(1);
-      if(lookupError){setMessage("We couldn’t check that username right now. Please try again.");setLoading(false);return;}
-      if(existing?.length){setMessage("That username is already taken. Try another one.");setLoading(false);return;}
+      // Let the database's unique username constraint be authoritative.
+      // Avoid a separate round-trip before signUp to reduce registration latency.
       const emailRedirectTo=`${window.location.origin}/auth/confirm?next=${encodeURIComponent(safeInternalPath(returnTo))}`;
       const acceptedAt=new Date().toISOString();
       const result=await supabase.auth.signUp({email,password,options:{emailRedirectTo,data:{username:cleanUsername,display_name:cleanUsername,gista_terms_accepted_at:acceptedAt,gista_terms_version:TERMS_VERSION,gista_privacy_acknowledged_at:acceptedAt,gista_privacy_version:PRIVACY_VERSION}}});
