@@ -1319,3 +1319,30 @@ main.content {
 .auth-brand-logo{display:block!important;width:84px!important;height:84px!important;flex:0 0 84px!important;object-fit:contain!important;border-radius:18px!important;background:#9C2BFF!important;}
 .brand-logo{display:block!important;width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;}
 .gista-splash-logo{width:min(78vw,320px)!important;height:auto!important;max-height:78svh!important;object-fit:contain!important;}
+
+
+/* Keep the Home navigation fixed above the scrolling feed at all times. */
+.bottom-nav.formal-bottom-nav {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 9999 !important;
+  isolation: isolate !important;
+  background: #fff !important;
+  opacity: 1 !important;
+  transform: translateZ(0);
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(72px + env(safe-area-inset-bottom)) !important;
+}
+.app-shell {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom)) !important;
+}
+.bottom-nav.formal-bottom-nav > * {
+  position: relative;
+  z-index: 1;
+}
+/* Anonymous aliases such as "Some Stranger" and "Laptop" stay white. */
+.feed .anonymous-name {
+  color: #fff !important;
+}
