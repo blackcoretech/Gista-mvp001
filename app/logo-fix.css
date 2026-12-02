@@ -1,34 +1,57 @@
-/* Correct the supplied icon's display size now that its outer white canvas is transparent. */
+/* Gista brand mark sizing: compact, consistent with mainstream social apps. */
 .gista-splash-logo {
-  width: 176px !important;
-  height: 176px !important;
-  max-width: 54vw !important;
-  max-height: 54vw !important;
+  display: block !important;
+  width: 104px !important;
+  height: 104px !important;
+  max-width: 30vw !important;
+  max-height: 30vw !important;
   object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  box-shadow: none !important;
 }
 .auth-brand-logo {
-  width: 64px !important;
-  height: 64px !important;
-  flex: 0 0 64px !important;
+  display: block !important;
+  width: 40px !important;
+  height: 40px !important;
+  flex: 0 0 40px !important;
   object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  box-shadow: none !important;
 }
 .brand-logo {
-  width: 36px !important;
-  height: 36px !important;
-  flex: 0 0 36px !important;
+  display: block !important;
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
   object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  box-shadow: none !important;
 }
 .gista-feed-logo {
-  width: 34px !important;
-  height: 34px !important;
-  flex: 0 0 34px !important;
+  display: block !important;
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
   object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
+  box-shadow: none !important;
+}
+/* Keep the Gista brand mark from inheriting avatar sizing. */
+.brand-feed-avatar {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  flex: 0 0 36px !important;
 }
