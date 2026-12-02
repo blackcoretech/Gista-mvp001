@@ -79,32 +79,7 @@ export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
-  useEffect(()=>{
-    const chrome=document.querySelector<HTMLElement>(".home-feed-chrome");
-    if(!chrome)return;
-    let previousY=Math.max(0,window.scrollY);
-    let collapsed=previousY>0?chrome.getBoundingClientRect().height:0;
-    const apply=()=>{
-      const height=chrome.getBoundingClientRect().height;
-      collapsed=Math.max(0,Math.min(height,collapsed));
-      chrome.style.setProperty("--chrome-collapse",`${collapsed}px`);
-    };
-    apply();
-    const onScroll=()=>{
-      const currentY=Math.max(0,window.scrollY);
-      const delta=currentY-previousY;
-      previousY=currentY;
-      if(currentY<=0){collapsed=0;apply();return;}
-      if(Math.abs(delta)<0.1)return;
-      // Collapse/reveal one pixel for each pixel the user scrolls. No
-      // threshold, timer, hide animation, or independently moving header.
-      collapsed=Math.max(0,Math.min(chrome.getBoundingClientRect().height,collapsed+delta));
-      apply();
-    };
-    window.addEventListener("scroll",onScroll,{passive:true});
-    window.addEventListener("resize",apply);
-    return()=>{window.removeEventListener("scroll",onScroll);window.removeEventListener("resize",apply);};
-  },[]);
+
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
     let active=true;
