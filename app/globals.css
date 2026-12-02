@@ -1606,3 +1606,40 @@ html[data-theme="dark"] .feed-refresh-indicator {
   visibility: visible !important;
   pointer-events: none !important;
 }
+
+
+/* Gista Home: finger-tracked collapsing header, with no independent hide/show animation. */
+.home-feed-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 11000 !important;
+  width: 100% !important;
+  margin: 0 0 calc(-1 * var(--chrome-collapse, 0px)) !important;
+  padding: 0 !important;
+  transform: translate3d(0, calc(-1 * var(--chrome-collapse, 0px)), 0) !important;
+  transition: none !important;
+  will-change: transform, margin-bottom;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  background: var(--app-bg, #fff) !important;
+}
+.home-feed-chrome .topbar {
+  box-sizing: border-box !important;
+  height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(58px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.home-feed-chrome .feed-tabs {
+  position: relative !important;
+  top: auto !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-feed-chrome { transition: none !important; }
+}
