@@ -48,10 +48,3 @@
   background: transparent !important;
   box-shadow: none !important;
 }
-/* Keep the Gista brand mark from inheriting avatar sizing. */
-.brand-feed-avatar {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  flex: 0 0 36px !important;
-}
