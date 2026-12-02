@@ -1536,3 +1536,10 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
 .bottom-nav.formal-bottom-nav { transform: translateY(0) !important; transition: transform 220ms ease !important; will-change: transform; }
 .bottom-nav.formal-bottom-nav.is-hidden { transform: translateY(110%) !important; pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { .home-feed-chrome, .bottom-nav.formal-bottom-nav { transition: none !important; } }
+
+/* Compact Home header-to-composer spacing and native-feeling pull-to-refresh feedback. */
+.home-feed-chrome{margin:0!important;padding:0!important;}
+.home-feed-chrome .topbar{margin:0!important;}
+.home-feed-chrome .feed-tabs{margin:0!important;}
+.content>.composer{margin-top:8px!important;}
+.feed-refresh-indicator{height:34px;display:flex;align-items:center;justify-content:center;color:#9C2BFF;font-size:12px;font-weight:700;background:var(--app-bg,#fff);}
