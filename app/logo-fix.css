@@ -11,6 +11,7 @@
   border-radius: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
+  clip-path: inset(1.5px round 20%);
 }
 .auth-brand-logo {
   display: block !important;
