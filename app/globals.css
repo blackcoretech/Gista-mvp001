@@ -1543,6 +1543,24 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
   transform: translate3d(0, -100%, 0) !important;
   pointer-events: none !important;
 }
+.home-feed-chrome .brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  margin-right: auto !important;
+}
+.home-feed-chrome .brand-logo,
+.home-feed-chrome .brand span,
+.home-feed-chrome .icon-btn {
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.home-feed-chrome .icon-btn {
+  display: grid !important;
+  flex: 0 0 40px !important;
+  margin-left: auto !important;
+}
 .home-feed-chrome .topbar {
   position: relative !important;
   top: auto !important;
@@ -1579,6 +1597,10 @@ html[data-theme="dark"] .feed .profile-gist-actions > :nth-child(4) span {
 }
 @media (prefers-reduced-motion: reduce) {
   .home-feed-chrome { transition: none !important; }
+}
+html[data-theme="dark"] .feed-refresh-indicator {
+  background: #17151c !important;
+  color: #B54EFF !important;
 }
 
 /* Hide and reveal the complete five-item bottom navigation as one surface. */
