@@ -218,6 +218,28 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   async function toggleLike(p:Post){if(!user){router.push("/auth");return}if(busy===p.id+"l")return;setBusy(p.id+"l");const next=!p.liked;setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,liked:next,likes:Math.max(0,i.likes+(next?1:-1))}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});const r=next?await supabase.from("likes").insert({post_id:p.id,user_id:user.id}):await supabase.from("likes").delete().eq("post_id",p.id).eq("user_id",user.id);if(r.error)setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,liked:p.liked,likes:p.likes}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});setBusy(null)}
   async function toggleSave(p:Post){if(!user){router.push("/auth");return}setBusy(p.id+"s");const next=!p.saved;setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,saved:next,saves:Math.max(0,i.saves+(next?1:-1))}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});const r=next?await supabase.from("saves").insert({post_id:p.id,user_id:user.id}):await supabase.from("saves").delete().eq("post_id",p.id).eq("user_id",user.id);if(r.error)setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,saved:!next,saves:Math.max(0,i.saves+(next?-1:1))}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});setBusy(null)}
   async function sharePost(p:Post){if(!user){router.push("/auth");return}const url=location.origin+"/post/"+p.id;try{if(navigator.share)await navigator.share({title:"Gista",text:p.body??"Check out this Post on Gista",url});else await navigator.clipboard.writeText(url);const r=await supabase.from("shares").insert({post_id:p.id,user_id:user.id});if(!r.error)setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,shares:i.shares+1}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts})}catch{}}
+  // Hide the complete Home header while the user scrolls down; reveal it when they scroll back up.
+  useEffect(()=>{
+    let previousY=window.scrollY;
+    let ticking=false;
+    const chrome=document.querySelector<HTMLElement>(".home-feed-chrome");
+    const onScroll=()=>{
+      if(ticking)return;
+      ticking=true;
+      window.requestAnimationFrame(()=>{
+        const currentY=window.scrollY;
+        const delta=currentY-previousY;
+        if(chrome&&Math.abs(delta)>6){
+          chrome.classList.toggle("is-hidden",currentY>90&&delta>0);
+        }
+        if(currentY<=24)chrome?.classList.remove("is-hidden");
+        previousY=currentY;
+        ticking=false;
+      });
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>window.removeEventListener("scroll",onScroll);
+  },[]);
   const feedTouchStart=useRef<{x:number;y:number}|null>(null);
   function onFeedTouchStart(event:React.TouchEvent<HTMLElement>){
     const touch=event.touches[0];
