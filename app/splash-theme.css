@@ -10,8 +10,8 @@
 }
 .gista-splash-logo {
   display: block;
-  width: 224px;
-  height: 224px;
+  width: 240px;
+  height: 240px;
   object-fit: contain;
   border-radius: 40px;
   animation: gista-launch-arrive 420ms ease-out both, gista-launch-breathe 1.8s ease-in-out 420ms infinite;
