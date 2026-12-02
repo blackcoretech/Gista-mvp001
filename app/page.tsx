@@ -83,18 +83,23 @@ export default function HomePage(){
   // reveal after an upward scroll threshold. The header never changes layout.
   useEffect(()=>{
     const header=document.querySelector<HTMLElement>(".home-feed-chrome");
-    if(!header)return;
+    const spacer=document.querySelector<HTMLElement>(".home-feed-chrome-spacer");
+    if(!header||!spacer)return;
     let previousY=Math.max(0,window.scrollY);
     let accumulated=0;
+    const setHeaderVisible=(visible:boolean)=>{
+      header.classList.toggle("is-hidden",!visible);
+      spacer.classList.toggle("is-collapsed",!visible);
+    };
     const onScroll=()=>{
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
       previousY=currentY;
-      if(currentY<=24){accumulated=0;header.classList.remove("is-hidden");return;}
+      if(currentY<=24){accumulated=0;setHeaderVisible(true);return;}
       if(Math.abs(delta)<2)return;
       accumulated+=delta;
-      if(accumulated>10){header.classList.add("is-hidden");accumulated=0;}
-      else if(accumulated< -10){header.classList.remove("is-hidden");accumulated=0;}
+      if(accumulated>10){setHeaderVisible(false);accumulated=0;}
+      else if(accumulated< -10){setHeaderVisible(true);accumulated=0;}
     };
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
