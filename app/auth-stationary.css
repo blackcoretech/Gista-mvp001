@@ -9,7 +9,7 @@
   display: block !important;
   overflow: hidden !important;
   padding: 0 !important;
-  background: linear-gradient(135deg, #BF5DFF 0%, #AB40FE 48%, #8D1CF4 100%) !important;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
 }
 .auth-card {
   position: fixed !important;
@@ -111,9 +111,9 @@
 
 .auth-card .auth-brand-logo {
   display: block !important;
-  width: 96px !important;
-  height: 96px !important;
-  flex: 0 0 96px !important;
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
   object-fit: contain !important;
   border-radius: 18px !important;
 }
