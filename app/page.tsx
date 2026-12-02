@@ -79,21 +79,23 @@ export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
-  const[homeChromeVisible,setHomeChromeVisible]=useState(true);
-  // Match the bottom navigation: hide while the feed moves down, reveal when it moves back up.
+  // Track the header directly against each scroll movement. This avoids React
+  // state thresholds and timed transitions that make the header snap ahead of the feed.
   useEffect(()=>{
-    let previousY=window.scrollY;
-    let accumulated=0;
+    const header=document.querySelector<HTMLElement>(".home-feed-chrome");
+    if(!header)return;
+    let previousY=Math.max(0,window.scrollY);
+    let collapse=0;
     const onScroll=()=>{
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
       previousY=currentY;
-      if(currentY<=24){accumulated=0;setHomeChromeVisible(true);return;}
-      if(Math.abs(delta)<2)return;
-      accumulated+=delta;
-      if(accumulated>10){setHomeChromeVisible(false);accumulated=0;}
-      else if(accumulated< -10){setHomeChromeVisible(true);accumulated=0;}
+      if(currentY<=0){collapse=0;}
+      else if(delta!==0){collapse=Math.min(header.offsetHeight,Math.max(0,collapse+delta));}
+      header.style.setProperty("--chrome-collapse",`${collapse}px`);
+      header.style.pointerEvents=collapse>=header.offsetHeight-1?"none":"auto";
     };
+    header.style.setProperty("--chrome-collapse","0px");
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
   },[]);
@@ -266,7 +268,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!authChecked || !user) return null;
 
   return <main className="app-shell">
-    <div className={`home-feed-chrome${homeChromeVisible?"":" is-hidden"}`}>
+    <div className="home-feed-chrome">
       <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
     </div>
