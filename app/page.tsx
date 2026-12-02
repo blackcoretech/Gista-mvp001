@@ -79,9 +79,13 @@ export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
-  // Match BottomNav exactly: hide after a downward scroll threshold and
-  // reveal after an upward scroll threshold. The header never changes layout.
+  const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
+
+  // Attach only after the authenticated Home markup exists. HomePage mounts
+  // before the splash/auth gates finish, so an earlier one-shot effect misses
+  // the header and would never register the scroll listener.
   useEffect(()=>{
+    if(!splashFinished||!authChecked||!user)return;
     const header=document.querySelector<HTMLElement>(".home-feed-chrome");
     const spacer=document.querySelector<HTMLElement>(".home-feed-chrome-spacer");
     if(!header||!spacer)return;
@@ -91,6 +95,7 @@ export default function HomePage(){
       header.classList.toggle("is-hidden",!visible);
       spacer.classList.toggle("is-collapsed",!visible);
     };
+    setHeaderVisible(true);
     const onScroll=()=>{
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
@@ -103,9 +108,7 @@ export default function HomePage(){
     };
     window.addEventListener("scroll",onScroll,{passive:true});
     return()=>window.removeEventListener("scroll",onScroll);
-  },[]);
-
-  const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
+  },[splashFinished,authChecked,user]);
   useEffect(()=>{
     let active=true;
     let timer:number|null=null;
