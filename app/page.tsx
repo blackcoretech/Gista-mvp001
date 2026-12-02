@@ -79,25 +79,42 @@ export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
-  // Track the header directly against each scroll movement. This avoids React
-  // state thresholds and timed transitions that make the header snap ahead of the feed.
+  // Match the bottom navigation's direction threshold: hide while the page
+  // moves up, reveal while the page moves down. Animate the header and reclaim
+  // its layout space together so the feed never jumps beneath a hidden spacer.
   useEffect(()=>{
     const header=document.querySelector<HTMLElement>(".home-feed-chrome");
     if(!header)return;
     let previousY=Math.max(0,window.scrollY);
-    let collapse=0;
+    let accumulated=0;
+    const syncHeight=()=>header.style.setProperty("--home-chrome-height",`${header.offsetHeight}px`);
+    syncHeight();
     const onScroll=()=>{
       const currentY=Math.max(0,window.scrollY);
       const delta=currentY-previousY;
       previousY=currentY;
-      if(currentY<=0){collapse=0;}
-      else if(delta!==0){collapse=Math.min(header.offsetHeight,Math.max(0,collapse+delta));}
-      header.style.setProperty("--chrome-collapse",`${collapse}px`);
-      header.style.pointerEvents=collapse>=header.offsetHeight-1?"none":"auto";
+      if(currentY<=24){
+        accumulated=0;
+        header.classList.remove("is-hidden");
+        syncHeight();
+        return;
+      }
+      if(Math.abs(delta)<2)return;
+      accumulated+=delta;
+      if(accumulated>10){
+        header.classList.add("is-hidden");
+        accumulated=0;
+      }else if(accumulated< -10){
+        header.classList.remove("is-hidden");
+        accumulated=0;
+      }
     };
-    header.style.setProperty("--chrome-collapse","0px");
+    window.addEventListener("resize",syncHeight,{passive:true});
     window.addEventListener("scroll",onScroll,{passive:true});
-    return()=>window.removeEventListener("scroll",onScroll);
+    return()=>{
+      window.removeEventListener("resize",syncHeight);
+      window.removeEventListener("scroll",onScroll);
+    };
   },[]);
 
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
