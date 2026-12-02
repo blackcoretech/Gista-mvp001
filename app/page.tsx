@@ -135,7 +135,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
       // the now-public row and insert it into the current feed immediately.
       .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},async payload=>{
         const row=payload.new as {id?:string;is_anonymous?:boolean;anonymous_review_status?:string;moderation_status?:string};
-        if(!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
+        if(tab!=="Discover"||!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
         const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
         if(error||!data)return;
         const approved=(data as FeedRow[]).find(item=>item.id===row.id);
@@ -152,7 +152,47 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
         });
       })
       .subscribe();
-    return()=>{void supabase.removeChannel(channel)};
+    // Anonymous posts are intentionally hidden from direct posts-table reads
+    // to protect author identity. That also prevents Postgres Changes from
+    // notifying ordinary users about an approval. Poll the sanitized feed RPC
+    // while Discover is open as a privacy-safe fallback (no table policy change).
+    let approvalPoll:number|null=null;
+    let approvalPollInFlight=false;
+    const checkApprovedAnonymousPosts=async()=>{
+      if(tab!=="Discover"||approvalPollInFlight||document.visibilityState==="hidden")return;
+      approvalPollInFlight=true;
+      try{
+        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
+        if(error||!data)return;
+        const known=new Set(postsRef.current.map(post=>post.id));
+        const unseen=(data as FeedRow[]).filter(row=>row.is_anonymous===true&&!known.has(row.id));
+        if(!unseen.length)return;
+        const additions:Post[]=unseen.map(row=>({...row,profiles:null,likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,saves:Number(row.saves)||0,participants:[],participantCount:0}));
+        const hydrated=await attachJoinedParticipants(supabase,additions);
+        setPosts(current=>{
+          const currentIds=new Set(current.map(post=>post.id));
+          const fresh=hydrated.filter(post=>!currentIds.has(post.id));
+          if(!fresh.length)return current;
+          const next=[...fresh,...current];
+          postsRef.current=next;
+          inMemoryFeedSnapshots.set(`${user.id}:Discover`,next);
+          writeFeedCache(browserStorage(),user.id,"Discover",next);
+          return next;
+        });
+      }catch{
+        // A missed poll is harmless; the next interval checks again.
+      }finally{
+        approvalPollInFlight=false;
+      }
+    };
+    if(tab==="Discover"){
+      void checkApprovedAnonymousPosts();
+      approvalPoll=window.setInterval(()=>void checkApprovedAnonymousPosts(),4000);
+    }
+    return()=>{
+      if(approvalPoll!==null)window.clearInterval(approvalPoll);
+      void supabase.removeChannel(channel);
+    };
   },[user,supabase,tab]);
     useEffect(()=>{if(!user)return;const onProfileMediaUpdated=(event:Event)=>{const detail=(event as CustomEvent<{profile?:{id:string;display_name:string|null;username:string|null;avatar_url:string|null}}>).detail;const next=detail?.profile;if(!next||next.id!==user.id)return;setProfile(next);setPosts(current=>{const updated=current.map(post=>post.author_id===user.id?{...post,profiles:{id:user.id,avatar_url:next.avatar_url,display_name:next.display_name,username:next.username}}:post);postsRef.current=updated;writeFeedCache(browserStorage(),user.id,tab,updated);return updated})};window.addEventListener("gista:profile-media-updated",onProfileMediaUpdated);return()=>window.removeEventListener("gista:profile-media-updated",onProfileMediaUpdated)},[user,tab]);
   // Apply a successful post edit to the currently mounted Home feed immediately.
