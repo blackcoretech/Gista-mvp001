@@ -1708,3 +1708,58 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
   box-shadow: 0 -1px 0 #2b2732 !important;
 }
 .app-shell { padding-bottom: 12px !important; }
+
+
+/* Gista Home header: preserve the original brand row; hide/reveal it as one unit.
+   The logo/name stay left, Settings stays right, and Discover/Following remain below. */
+.home-feed-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 11000 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transform: translateY(0) !important;
+  transition: transform 180ms ease !important;
+  will-change: transform;
+  background: var(--app-bg, #fff) !important;
+}
+.home-feed-chrome.is-hidden {
+  transform: translateY(-100%) !important;
+  pointer-events: none !important;
+}
+.home-feed-chrome .topbar {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+}
+.home-feed-chrome .brand {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  margin-right: auto !important;
+  visibility: visible !important;
+}
+.home-feed-chrome .brand-logo,
+.home-feed-chrome .brand span {
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.home-feed-chrome .icon-btn {
+  display: grid !important;
+  flex: 0 0 40px !important;
+  margin-left: auto !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.home-feed-chrome .feed-tabs {
+  position: relative !important;
+  top: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-feed-chrome { transition: none !important; }
+}
