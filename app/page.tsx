@@ -79,6 +79,24 @@ export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
+  const[homeChromeVisible,setHomeChromeVisible]=useState(true);
+  // Match the bottom navigation: hide while the feed moves down, reveal when it moves back up.
+  useEffect(()=>{
+    let previousY=window.scrollY;
+    let accumulated=0;
+    const onScroll=()=>{
+      const currentY=Math.max(0,window.scrollY);
+      const delta=currentY-previousY;
+      previousY=currentY;
+      if(currentY<=24){accumulated=0;setHomeChromeVisible(true);return;}
+      if(Math.abs(delta)<2)return;
+      accumulated+=delta;
+      if(accumulated>10){setHomeChromeVisible(false);accumulated=0;}
+      else if(accumulated< -10){setHomeChromeVisible(true);accumulated=0;}
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>window.removeEventListener("scroll",onScroll);
+  },[]);
 
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
@@ -248,7 +266,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!authChecked || !user) return null;
 
   return <main className="app-shell">
-    <div className="home-feed-chrome">
+    <div className={`home-feed-chrome${homeChromeVisible?"":" is-hidden"}`}>
       <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
     </div>
