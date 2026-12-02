@@ -1316,7 +1316,7 @@ main.content {
 
 
 /* Restore the official Gista mark consistently on onboarding, splash and Home. */
-.auth-brand-logo{display:block!important;width:84px!important;height:84px!important;flex:0 0 84px!important;object-fit:contain!important;border-radius:18px!important;background:#9C2BFF!important;}
+.auth-brand-logo{display:block!important;width:30px!important;height:30px!important;flex:0 0 30px!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;}
 .brand-logo{display:block!important;width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;}
 .gista-splash-logo{width:min(78vw,320px)!important;height:auto!important;max-height:78svh!important;object-fit:contain!important;}
 
