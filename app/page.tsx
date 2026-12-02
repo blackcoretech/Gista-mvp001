@@ -78,6 +78,23 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(false);
+  const[chromeVisible,setChromeVisible]=useState(true);
+  useEffect(()=>{
+    let previousY=window.scrollY;
+    let accumulated=0;
+    const onScroll=()=>{
+      const currentY=Math.max(0,window.scrollY);
+      const delta=currentY-previousY;
+      previousY=currentY;
+      if(currentY<=24){accumulated=0;setChromeVisible(true);return;}
+      if(Math.abs(delta)<2)return;
+      accumulated+=delta;
+      if(accumulated>10){setChromeVisible(false);accumulated=0;}
+      else if(accumulated< -10){setChromeVisible(true);accumulated=0;}
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>window.removeEventListener("scroll",onScroll);
+  },[]);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
   useEffect(()=>{
     let active=true;
@@ -241,9 +258,12 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!authChecked || !user) return null;
 
   return <main className="app-shell">
-    <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
+    <div className={`home-feed-chrome${chromeVisible?"":" is-hidden"}`} aria-hidden={!chromeVisible}>
+      <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings" tabIndex={chromeVisible?0:-1}><Settings size={20}/></Link></header>
+      <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)} tabIndex={chromeVisible?0:-1}>{x}</button>)}</div>
+    </div>
     <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
-      <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
+      
       <div className="composer"><Link href="/profile" className="avatar">{profile?.avatar_url?<img src={profile.avatar_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:displayName[0]?.toUpperCase()||"G"}</Link><Link className="composer-input" href="/create">What&apos;s on your mind?</Link><Link className="create-btn" aria-label="Create Post" href="/create"><Plus size={19}/></Link></div>
       <div className="feed">
         {loading&&posts.length===0?<div className="feed-skeleton"><div className="skeleton-post"/><div className="skeleton-post"/></div>:feedError&&posts.length===0?<div className="empty-state"><h3>We couldn&apos;t load the Posts</h3><p>{feedError}</p><button className="primary small" onClick={()=>void loadPosts(user)}>Try again</button></div>:posts.length===0?<div className="empty-state"><h3>No Posts yet</h3><p>{tab==="Following"?"Follow people to see their Posts here.":"Be the first person to create a Post."}</p></div>:posts.map((p,i)=><article className="profile-gist" key={p.id}>
