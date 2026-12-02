@@ -1792,3 +1792,32 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
 .home-feed-chrome {
   margin-bottom: calc(0px - var(--chrome-collapse, 0px)) !important;
 }
+
+
+/* Final Home header behavior: mirror the bottom navigation's direction-based
+   hide/reveal threshold, and collapse its flow space in the same animation. */
+.home-feed-chrome {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 11000 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  margin-bottom: 0 !important;
+  padding: 0 !important;
+  transform: translate3d(0, 0, 0) !important;
+  transition: transform 180ms ease, margin-bottom 180ms ease !important;
+  will-change: transform, margin-bottom;
+  visibility: visible !important;
+  pointer-events: auto;
+  background: var(--app-bg, #fff) !important;
+}
+.home-feed-chrome.is-hidden {
+  transform: translate3d(0, -100%, 0) !important;
+  margin-bottom: calc(-1 * var(--home-chrome-height, 0px)) !important;
+  pointer-events: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .home-feed-chrome {
+    transition: none !important;
+  }
+}
