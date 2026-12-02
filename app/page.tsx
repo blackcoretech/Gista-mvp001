@@ -245,6 +245,11 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     const touch=event.changedTouches[0];
     if(!start||!touch)return;
     const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+    if(Math.abs(dy)>Math.abs(dx)*1.25&&dy>85&&window.scrollY<=8&&tab==="Discover"&&user&&!refreshing){
+      setRefreshing(true);
+      void loadPosts(user,true).finally(()=>setRefreshing(false));
+      return;
+    }
     if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
     if(dx<0&&tab==="Discover")switchFeedTab("Following");
     else if(dx>0&&tab==="Following")switchFeedTab("Discover");
@@ -263,7 +268,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)} tabIndex={chromeVisible?0:-1}>{x}</button>)}</div>
     </div>
     <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
-      
+      {refreshing&&<div className="feed-refresh-indicator" role="status">Refreshing Gista…</div>}
       <div className="composer"><Link href="/profile" className="avatar">{profile?.avatar_url?<img src={profile.avatar_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:displayName[0]?.toUpperCase()||"G"}</Link><Link className="composer-input" href="/create">What&apos;s on your mind?</Link><Link className="create-btn" aria-label="Create Post" href="/create"><Plus size={19}/></Link></div>
       <div className="feed">
         {loading&&posts.length===0?<div className="feed-skeleton"><div className="skeleton-post"/><div className="skeleton-post"/></div>:feedError&&posts.length===0?<div className="empty-state"><h3>We couldn&apos;t load the Posts</h3><p>{feedError}</p><button className="primary small" onClick={()=>void loadPosts(user)}>Try again</button></div>:posts.length===0?<div className="empty-state"><h3>No Posts yet</h3><p>{tab==="Following"?"Follow people to see their Posts here.":"Be the first person to create a Post."}</p></div>:posts.map((p,i)=><article className="profile-gist" key={p.id}>
