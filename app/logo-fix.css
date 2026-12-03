@@ -68,7 +68,8 @@ html[data-theme="dark"] {
   --gista-divider: rgba(48, 44, 56, 0.52);
 }
 
-/* Feed and profile posts: one quiet boundary between posts. */
+/* Keep each post's engagement metrics inside its own card, with no divider above them. */
+/* The only post separator is the faint line at the bottom of the complete post card. */
 .feed > .profile-gist,
 .profile-gists > .profile-gist,
 .profile-content .profile-gist {
@@ -79,7 +80,7 @@ html[data-theme="dark"] {
 .feed .profile-gist-actions,
 .profile-gists .profile-gist-actions,
 .profile-content .profile-gist-actions {
-  border-top: 1px solid var(--gista-divider) !important;
+  border: 0 !important;
   box-shadow: none !important;
 }
 .feed > .profile-gist::before,
@@ -92,7 +93,7 @@ html[data-theme="dark"] {
   box-shadow: none !important;
 }
 
-/* Profile card/content boundary uses the same low-contrast hairline. */
+/*/* Profile card/content boundary uses the same low-contrast hairline. */
 .profile-page .profile-hero,
 .public-profile-page .profile-hero,
 .public-profile-hero {
