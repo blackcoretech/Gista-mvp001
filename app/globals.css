@@ -1664,3 +1664,28 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
 }
 .app-shell { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
 
+
+
+/* Home dark-theme separators: keep the tabs' lower rule edge-to-edge,
+   while softening the dividers between Posts and their action rows. */
+.home-feed-chrome {
+  position: relative !important;
+}
+.home-feed-chrome::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 1px !important;
+  transform: translateX(-50%) !important;
+  background: #f4f2f7 !important;
+  pointer-events: none !important;
+}
+html[data-theme="dark"] .feed > .profile-gist {
+  border-top-color: #302c38 !important;
+  border-bottom-color: #302c38 !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions {
+  border-top-color: #302c38 !important;
+}
