@@ -1689,3 +1689,31 @@ html[data-theme="dark"] .feed > .profile-gist {
 html[data-theme="dark"] .feed .profile-gist-actions {
   border-top-color: #302c38 !important;
 }
+
+
+/* Final Home feed spacing and divider refinement requested for the preview. */
+/* Keep the logo and Discover/Following at the top, with the composer close beneath. */
+.home-feed-chrome .topbar {
+  margin: 0 !important;
+}
+.home-feed-chrome .feed-tabs {
+  margin: 0 !important;
+  padding-bottom: 0 !important;
+}
+.home-feed-chrome .feed-tabs::after {
+  content: "" !important;
+  display: block !important;
+}
+.content > .composer {
+  margin: 2px 10px 8px !important;
+  padding: 9px 10px !important;
+}
+
+/* Use a restrained charcoal divider for every feed post boundary and its metrics row. */
+.feed > .profile-gist {
+  border-top: 1px solid #302c38 !important;
+  border-bottom: 1px solid #302c38 !important;
+}
+.feed .profile-gist-actions {
+  border-top: 1px solid #302c38 !important;
+}
