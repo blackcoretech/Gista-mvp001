@@ -87,3 +87,37 @@ html[data-theme="dark"] .auth-card .auth-brand > span {
   color: #f7f5fa !important;
   -webkit-text-fill-color: #f7f5fa !important;
 }
+
+
+/* Final single-source separator correction.
+   Remove the pale legacy borders/shadows and leave only the requested charcoal rules. */
+.feed > .profile-gist {
+  border: 0 !important;
+  border-bottom: 1px solid #302c38 !important;
+}
+.feed > .profile-gist .profile-gist-actions,
+.profile-gists > .profile-gist .profile-gist-actions {
+  border-top: 1px solid #302c38 !important;
+  box-shadow: none !important;
+}
+.feed > .profile-gist::before,
+.feed > .profile-gist::after,
+.profile-gists > .profile-gist::before,
+.profile-gists > .profile-gist::after {
+  border-color: #302c38 !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-hero,
+.public-profile-page .profile-hero,
+.public-profile-hero {
+  border-bottom: 1px solid #302c38 !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-content,
+.public-profile-page .profile-content {
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-empty {
+  border-top-color: #302c38 !important;
+}
