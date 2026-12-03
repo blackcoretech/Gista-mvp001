@@ -273,8 +273,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   }
   const displayName=profile?.display_name?.trim()||profile?.username||"Gista User";
   if (!splashFinished) return <main className="gista-splash" aria-label="Gista"><img className="gista-splash-logo" src="/gista-logo.PNG" alt="Gista" width="256" height="256" /></main>;
-  if (!authChecked) return null;
-  if (!user) return <LandingPage />;
+  if (!authChecked || !user) return null;
 
   return <main className="app-shell home-app-shell">
     <div className="home-feed-chrome">
