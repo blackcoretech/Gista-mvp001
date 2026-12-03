@@ -549,8 +549,8 @@
  .profile-header{padding:0 14px}
  .profile-hero{padding:0 14px 14px}
  .profile-cover{height:158px}
- .profile-identity-row{margin-top:-48px;min-height:104px}
- .profile-photo-wrap,.profile-photo{width:104px;height:104px;flex-basis:104px}
+ .profile-identity-row{margin-top:-36px;min-height:76px}
+ .profile-photo-wrap,.profile-photo{width:76px;height:76px;flex-basis:76px}
  .profile-edit-pill{min-height:38px;padding:0 15px;font-size:13px}
  .profile-identity-copy h1{font-size:24px}
  .profile-stats{margin-top:17px!important}
@@ -1312,7 +1312,7 @@ main.content {
 
 
 /* Restore the official Gista mark consistently on onboarding, splash and Home. */
-.auth-brand-logo{display:block!important;width:30px!important;height:30px!important;flex:0 0 30px!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;}
+.auth-brand-logo{display:block!important;width:44px!important;height:44px!important;flex:0 0 44px!important;object-fit:contain!important;border-radius:0!important;background:transparent!important;}
 .brand-logo{display:block!important;width:56px!important;height:56px!important;flex:0 0 56px!important;object-fit:contain!important;}
 .gista-splash-logo{width:min(78vw,320px)!important;height:auto!important;max-height:78svh!important;object-fit:contain!important;}
 
