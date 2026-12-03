@@ -35,3 +35,55 @@
   flex: 0 0 28px !important;
   border-radius: 0 !important;
 }
+
+
+/* Final separator and onboarding theme corrections.
+   This stylesheet is imported after the other visual styles so these rules
+   win over earlier light/dark border declarations. */
+.feed > .profile-gist {
+  border: 0 !important;
+  border-bottom: 1px solid #302c38 !important;
+}
+.feed > .profile-gist .profile-gist-actions {
+  border-top: 1px solid #302c38 !important;
+}
+.profile-gists > .profile-gist {
+  border: 0 !important;
+  border-bottom: 1px solid #302c38 !important;
+}
+.profile-gists > .profile-gist .profile-gist-actions {
+  border-top: 1px solid #302c38 !important;
+}
+
+/* The profile hero's old light shadow created a separate pale separator. */
+.profile-page .profile-hero {
+  box-shadow: 0 1px 0 #302c38 !important;
+}
+.profile-page .profile-content {
+  border-color: #302c38 !important;
+}
+.profile-page .profile-content .profile-empty {
+  border-top-color: #302c38 !important;
+}
+
+/* Onboarding/login card follows the selected appearance theme. */
+.auth-card {
+  background: #fff !important;
+  color: #17151c !important;
+  border-color: #302c38 !important;
+}
+.auth-card .auth-brand > span {
+  color: #17151c !important;
+  -webkit-text-fill-color: #17151c !important;
+}
+html[data-theme="dark"] .auth-card {
+  background: #17151c !important;
+  color: #f7f5fa !important;
+  border-color: #302c38 !important;
+}
+html[data-theme="dark"] .auth-card h1,
+html[data-theme="dark"] .auth-card label,
+html[data-theme="dark"] .auth-card .auth-brand > span {
+  color: #f7f5fa !important;
+  -webkit-text-fill-color: #f7f5fa !important;
+}
