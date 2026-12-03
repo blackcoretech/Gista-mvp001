@@ -1716,15 +1716,16 @@ html[data-theme="dark"] .feed .profile-gist-actions {
   padding-bottom: 0 !important;
 }
 .content > .composer {
-  margin: 0 10px 8px !important;
+  /* Leave a small clear gap below the tabs divider so the composer never touches it. */
+  margin: 6px 10px 8px !important;
   padding: 9px 10px !important;
 }
 
-/* Use a restrained charcoal divider for every feed post boundary and its metrics row. */
+/* Use black separators between consecutive feed posts and above each post's action row. */
 .feed > .profile-gist {
-  border-top: 1px solid #302c38 !important;
-  border-bottom: 1px solid #302c38 !important;
+  border-top: 1px solid #000000 !important;
+  border-bottom: 1px solid #000000 !important;
 }
 .feed .profile-gist-actions {
-  border-top: 1px solid #302c38 !important;
+  border-top: 1px solid #000000 !important;
 }
