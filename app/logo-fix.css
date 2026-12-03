@@ -37,10 +37,10 @@
 }
 
 
-/* Keep onboarding/login deliberately light in every appearance mode.
-   This avoids a white-to-dark flash when the auth screen hydrates. */
+/* Preserve the original purple onboarding background with the white auth panel on top.
+   The purple gradient is part of the established Gista launch/auth design. */
 .auth-page {
-  background: #f7f7fb !important;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
   color: #17151c !important;
 }
 .auth-card {
@@ -101,7 +101,7 @@ html[data-theme="dark"] {
   box-shadow: none !important;
 }
 
-/*/* Profile card/content boundary uses the same low-contrast hairline. */
+/* Profile card/content boundary uses the same low-contrast hairline. */
 .profile-page .profile-hero,
 .public-profile-page .profile-hero,
 .public-profile-hero {
@@ -188,4 +188,34 @@ html[data-theme="dark"] .settings-header + .feed > .create-card,
 html[data-theme="dark"] .settings-header + .settings-loading .settings-skeleton-card {
   border-color: #302c38 !important;
   box-shadow: none !important;
+}
+
+/* Audit of section separators outside Home: Profile, Settings and Search.
+   Use a quiet charcoal boundary in dark mode; keep Gista purple accents intact. */
+html[data-theme="dark"] .profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-hero,
+html[data-theme="dark"] .profile-page .profile-content,
+html[data-theme="dark"] .public-profile-page .profile-content,
+html[data-theme="dark"] .profile-page .profile-tabs,
+html[data-theme="dark"] .profile-page .profile-reply,
+html[data-theme="dark"] .settings-header,
+html[data-theme="dark"] .settings-loading .settings-skeleton-card,
+html[data-theme="dark"] .settings-header + .feed > .create-card,
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .search-tabs,
+html[data-theme="dark"] .search-person-result,
+html[data-theme="dark"] .search-results .profile-gist,
+html[data-theme="dark"] .simple-header {
+  border-color: #302c38 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .search-tabs {
+  box-shadow: 0 1px 0 #302c38 !important;
+}
+
+html[data-theme="dark"] .profile-page .profile-tabs button:not(.active),
+html[data-theme="dark"] .profile-page .profile-tabs a:not(.active) {
+  border-bottom-color: #302c38 !important;
 }
