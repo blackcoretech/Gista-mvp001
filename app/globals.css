@@ -1691,8 +1691,23 @@ html[data-theme="dark"] .feed .profile-gist-actions {
 }
 
 
-/* Final Home feed spacing and divider refinement requested for the preview. */
-/* Keep the logo and Discover/Following at the top, with the composer close beneath. */
+/* Home feed: keep the fixed header in its overlay layer so the spacer is counted only once. */
+/* This removes the doubled vertical gap without moving the logo or feed tabs. */
+.home-feed-chrome {
+  position: fixed !important;
+}
+.home-feed-chrome::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 50% !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  height: 1px !important;
+  transform: translateX(-50%) !important;
+  background: #302c38 !important;
+  pointer-events: none !important;
+}
 .home-feed-chrome .topbar {
   margin: 0 !important;
 }
@@ -1700,12 +1715,8 @@ html[data-theme="dark"] .feed .profile-gist-actions {
   margin: 0 !important;
   padding-bottom: 0 !important;
 }
-.home-feed-chrome .feed-tabs::after {
-  content: "" !important;
-  display: block !important;
-}
 .content > .composer {
-  margin: 2px 10px 8px !important;
+  margin: 0 10px 8px !important;
   padding: 9px 10px !important;
 }
 
