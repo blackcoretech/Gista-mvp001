@@ -7,6 +7,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import VoicePlayer from "@/components/voice-player";
 import BottomNav from "@/components/BottomNav";
+import LandingPage from "@/components/LandingPage";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import JoinedParticipants from "@/components/JoinedParticipants";
 import { LONG_AWAY_REFRESH_PENDING_KEY, LONG_AWAY_REFRESH_EVENT, LAST_HIDDEN_AT_KEY, LONG_AWAY_REFRESH_THRESHOLD_MS } from "@/lib/feed-session";
@@ -122,7 +123,6 @@ export default function HomePage(){
     });
     return()=>{active=false;if(timer)window.clearTimeout(timer)};
   },[supabase]);
-  useEffect(()=>{if(splashFinished&&authChecked&&!user)router.replace("/auth?mode=login")},[splashFinished,authChecked,user,router]);
   const initialLoadDone=useRef(false); const loadedFeedKey=useRef(""); const feedRequestId=useRef(0); const postsRef=useRef<Post[]>([]);
   const feedCacheMaxAge=FEED_CACHE_MAX_AGE_MS;
   const loadProfile=useCallback(async(u:{id:string}|null)=>{if(!u){setProfile(null);return}const cached=readCachedProfile(u.id);if(cached)setProfile(cached);const{data}=await supabase.from("profiles").select("id,display_name,username,avatar_url").eq("id",u.id).maybeSingle();if(data){const next=data as Profile;setProfile(next);writeCachedProfile(next)}},[supabase]);
@@ -273,7 +273,8 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   }
   const displayName=profile?.display_name?.trim()||profile?.username||"Gista User";
   if (!splashFinished) return <main className="gista-splash" aria-label="Gista"><img className="gista-splash-logo" src="/gista-logo.PNG" alt="Gista" width="256" height="256" /></main>;
-  if (!authChecked || !user) return null;
+  if (!authChecked) return null;
+  if (!user) return <LandingPage />;
 
   return <main className="app-shell home-app-shell">
     <div className="home-feed-chrome">
