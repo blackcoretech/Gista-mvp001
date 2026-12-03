@@ -273,14 +273,14 @@ html[data-theme="dark"] .profile-page .profile-hero .profile-stats.profile-stats
   border-right: 1px solid #302c38 !important;
 }
 
-/* Authentication remains a light, branded surface even when the saved app theme is dark.
-   Keep the white panel, purple Sign in button, and light purple feedback message. */
+/* Keep the Login button identical in light and dark mode:
+   white surface with Gista-purple lettering. */
 html[data-theme="dark"] .auth-page .auth-card .primary {
-  background: #9C2BFF !important;
-  background-color: #9C2BFF !important;
-  color: #fff !important;
-  -webkit-text-fill-color: #fff !important;
-  border: 1px solid #9C2BFF !important;
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #8B1AF2 !important;
+  -webkit-text-fill-color: #8B1AF2 !important;
+  border: 1px solid #e7ddf5 !important;
 }
 html[data-theme="dark"] .auth-page .auth-card .auth-message {
   background: #f4efff !important;
