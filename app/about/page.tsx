@@ -4,7 +4,7 @@ export default function AboutPage() {
   return <main className="content">
     <header className="simple-header"><Link href="/settings">‹ Settings</Link><strong>About Gista</strong><span /></header>
     <section className="create-card">
-      <div className="brand"><div className="brand-icon">G</div><span>Gista</span></div>
+      <div className="brand"><img src="/Gista-logo.PNG" alt="Gista" width="34" height="34" style={{ objectFit: "contain", borderRadius: 0 }} /><span>Gista</span></div>
       <h1>Explore. Share. Talk. Belong.</h1>
       <p>Gista is a social platform for sharing thoughts, stories, experiences, opinions, emotions, jokes, banter and ideas — then joining the conversation around them.</p>
       <p><strong>Explore → Share → Talk → Belong</strong></p>
