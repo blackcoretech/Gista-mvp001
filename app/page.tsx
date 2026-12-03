@@ -272,12 +272,12 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     setPosts([]);postsRef.current=[];setLoading(true);setFeedError("");loadedFeedKey.current="";setTab(nextTab);
   }
   const displayName=profile?.display_name?.trim()||profile?.username||"Gista User";
-  if (!splashFinished) return <main className="gista-splash" aria-label="Gista"><img className="gista-splash-logo" src="/Gista-logo.PNG" alt="Gista" width="256" height="256" /></main>;
+  if (!splashFinished) return <main className="gista-splash" aria-label="Gista"><img className="gista-splash-logo" src="/gista-icon.PNG" alt="Gista" width="256" height="256" /></main>;
   if (!authChecked || !user) return null;
 
   return <main className="app-shell home-app-shell">
     <div className="home-feed-chrome">
-      <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
+      <header className="topbar"><div className="brand"><img className="brand-logo" src="/gista-icon.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
     </div>
     <div className="home-feed-chrome-spacer" aria-hidden="true" />
