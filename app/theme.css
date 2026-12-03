@@ -22,7 +22,6 @@ html[data-theme="dark"] .auth-card,
 html[data-theme="dark"] .search-box,
 html[data-theme="dark"] .category-grid button,
 html[data-theme="dark"] .action-menu,
-html[data-theme="dark"] .profile-gist,
 html[data-theme="dark"] .skeleton-post {
   background:#17151c;
   color:#f7f5fa;
@@ -44,9 +43,6 @@ html[data-theme="dark"] .profile-header {
   border-color:#2b2732;
 }
 
-html[data-theme="dark"] .actions,
-html[data-theme="dark"] .profile-empty,
-html[data-theme="dark"] .profile-gist,
 html[data-theme="dark"] .format-row {
   border-color:#2b2732;
 }
@@ -219,7 +215,6 @@ html[data-theme="dark"] .reply-content {
   color: #f7f5fa !important;
 }
 
-html[data-theme="dark"] .feed .profile-gist,
 html[data-theme="dark"] .profile-page .profile-post-grid > .profile-gist,
 html[data-theme="dark"] .profile-page .profile-saved-gist,
 html[data-theme="dark"] .post-detail,
