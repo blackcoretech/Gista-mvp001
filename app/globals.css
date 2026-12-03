@@ -502,7 +502,7 @@
 /* Profile card rebuild based on the approved compact Gista visual reference. */
 .profile-page{background:#faf9fd;padding-bottom:92px}
 .profile-header{max-width:720px;margin:0 auto;border:0;background:transparent}
-.profile-wrap{width:min(720px,100%);padding:0 14px 36px}
+.profile-wrap{width:min(680px,100%);padding:0 14px 36px}
 .profile-hero{padding:0 18px 16px;text-align:left;border:1px solid #eee8f7;border-top:0;border-radius:0 0 22px 22px;box-shadow:none}
 .profile-cover{height:176px;border-radius:0 0 17px 17px;background:linear-gradient(125deg,#c084fc 0%,#8B1AF2 42%,#2e1065 72%,#a78bfa 100%)}
 .profile-cover img{filter:none;object-position:center}
