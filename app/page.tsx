@@ -7,7 +7,6 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import VoicePlayer from "@/components/voice-player";
 import BottomNav from "@/components/BottomNav";
-import LandingPage from "@/components/LandingPage";
 import VerifiedBadge from "@/components/VerifiedBadge";
 import JoinedParticipants from "@/components/JoinedParticipants";
 import { LONG_AWAY_REFRESH_PENDING_KEY, LONG_AWAY_REFRESH_EVENT, LAST_HIDDEN_AT_KEY, LONG_AWAY_REFRESH_THRESHOLD_MS } from "@/lib/feed-session";
