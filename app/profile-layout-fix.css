@@ -10,7 +10,7 @@
   height: 180px;
   margin: 0 -22px;
   overflow: hidden;
-  background: linear-gradient(135deg, #6d28d9, #4c1d95);
+  background: linear-gradient(135deg, #8B1AF2, #4c1d95);
   border-radius: 21px 21px 0 0;
 }
 .profile-hero-with-cover .profile-cover > img,
@@ -62,7 +62,7 @@
   height: 180px;
   margin: 0 -28px;
   overflow: hidden;
-  background: linear-gradient(135deg, #6d28d9, #4c1d95);
+  background: linear-gradient(135deg, #8B1AF2, #4c1d95);
 }
 .profile-card > .profile-avatar {
   position: relative;
@@ -154,12 +154,12 @@
 .profile-page .profile-actions { justify-content:flex-start; }
 .profile-tabs { display:flex; align-items:center; gap:0; border-bottom:1px solid #e9e5f0; margin:0 0 14px; }
 .profile-tabs button,.profile-tabs a { flex:1; border:0; background:transparent; color:#77727f; padding:14px 8px; text-align:center; text-decoration:none; font:inherit; font-size:14px; font-weight:700; cursor:pointer; border-bottom:2px solid transparent; }
-.profile-tabs button.active { color:#6d28d9; border-bottom-color:#7c3aed; }
+.profile-tabs button.active { color:#8B1AF2; border-bottom-color:#9C2BFF; }
 .profile-replies { display:grid; gap:10px; }
 .profile-reply { padding:16px; border:1px solid #eeeaf4; border-radius:15px; background:var(--card,#fff); }
-.profile-reply-label { color:#7c3aed; font-size:12px; font-weight:750; }
+.profile-reply-label { color:#9C2BFF; font-size:12px; font-weight:750; }
 .profile-reply p { margin:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-.profile-reply a { color:#6d28d9; font-size:13px; text-decoration:none; }
+.profile-reply a { color:#8B1AF2; font-size:13px; text-decoration:none; }
 .profile-reply small { display:block; color:#96919d; margin-top:8px; }
 
 

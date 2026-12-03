@@ -42,9 +42,8 @@ export default function AuthPage(){
       if(result.error)setMessage(result.error.message);else{setMessage("Signed in.");goBack();}
     }else{
       const cleanUsername=username.trim().replace(/^@+/,"").toLowerCase();
-      const {data:existing,error:lookupError}=await supabase.from("profiles").select("id").ilike("username",cleanUsername).limit(1);
-      if(lookupError){setMessage("We couldn’t check that username right now. Please try again.");setLoading(false);return;}
-      if(existing?.length){setMessage("That username is already taken. Try another one.");setLoading(false);return;}
+      // Let the database's unique username constraint be authoritative.
+      // Avoid a separate round-trip before signUp to reduce registration latency.
       const emailRedirectTo=`${window.location.origin}/auth/confirm?next=${encodeURIComponent(safeInternalPath(returnTo))}`;
       const acceptedAt=new Date().toISOString();
       const result=await supabase.auth.signUp({email,password,options:{emailRedirectTo,data:{username:cleanUsername,display_name:cleanUsername,gista_terms_accepted_at:acceptedAt,gista_terms_version:TERMS_VERSION,gista_privacy_acknowledged_at:acceptedAt,gista_privacy_version:PRIVACY_VERSION}}});
@@ -56,7 +55,7 @@ export default function AuthPage(){
   const hasReturnPost=returnTo.startsWith("/post/");
   return <main className="auth-page"><div className="auth-card">
     {hasReturnPost&&<button type="button" className="switch" onClick={()=>router.replace(returnTo)}>← Back to Post</button>}
-    <div className="brand auth-brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="60" height="40" /><span>Gista</span></div>
+    <div className="brand auth-brand"><img className="auth-brand-logo" src="/Gista-logo.PNG" alt="Gista" width="72" height="72" /><span>Gista</span></div>
     <h1>{mode==="login"?"Welcome back":"Create your account"}</h1>
     <p>Come talk. Express yourself. Join the conversation.</p>
     {mode==="signup"&&<div className="signup-steps" aria-label="Getting started"><span><b>1</b> Create account</span><i>→</i><span><b>2</b> Set up profile</span><i>→</i><span><b>3</b> Start talking</span></div>}

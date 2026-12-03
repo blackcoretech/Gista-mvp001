@@ -19,6 +19,7 @@ type Ticket = {
 };
 type AdminRecord = { user_id: string; role: Role; created_at: string; added_by: string | null };
 type Content = { id: string; body: string | null; content_type?: string; author_id: string };
+type AnonymousAdminPost = { id:string; body:string|null; content_type:string; media_url:string|null; anonymous_alias:string|null; created_at:string; moderation_status:string; anonymous_review_status:string };
 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid #eeeaf4", borderRadius: 16, padding: 16 };
 const button: React.CSSProperties = { border: 0, borderRadius: 10, padding: "10px 13px", background: "#7c3aed", color: "#fff", fontWeight: 750, cursor: "pointer" };
@@ -30,8 +31,9 @@ export default function AdminPage() {
   const [role, setRole] = useState<Role | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"reports" | "complaints" | "access">("reports");
+  const [tab, setTab] = useState<"reports" | "complaints" | "anonymous" | "access">("reports");
   const [reports, setReports] = useState<Report[]>([]);
+  const [anonymousPosts, setAnonymousPosts] = useState<AnonymousAdminPost[]>([]);
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [admins, setAdmins] = useState<AdminRecord[]>([]);
   const [profiles, setProfiles] = useState<Record<string, Profile>>({});
@@ -46,12 +48,15 @@ export default function AdminPage() {
 
   const loadDashboard = useCallback(async (uid: string, currentRole: Role) => {
     setError("");
-    const [{ data: reportRows, error: reportError }, { data: ticketRows, error: ticketError }] = await Promise.all([
+    const [{ data: reportRows, error: reportError }, { data: ticketRows, error: ticketError }, { data: anonymousRows, error: anonymousError }] = await Promise.all([
       supabase.from("reports").select("id,reporter_id,post_id,response_id,reply_id,target_user_id,reason,details,status,created_at,reviewed_by,reviewed_at,moderation_notes").order("created_at", { ascending: false }).limit(100),
       supabase.from("support_tickets").select("id,user_id,subject,message,status,admin_notes,created_at,updated_at,reviewed_by").order("created_at", { ascending: false }).limit(100),
+      supabase.from("admin_posts").select("id,body,content_type,media_url,anonymous_alias,created_at,moderation_status,anonymous_review_status").order("created_at",{ascending:false}).limit(100),
     ]);
     if (reportError) setError("Could not load reports: " + reportError.message);
     if (ticketError) setError((prev) => (prev ? prev + " • " : "") + "Could not load complaints: " + ticketError.message);
+    if (anonymousError && anonymousError.code !== "PGRST205" && anonymousError.code !== "42P01") setError((prev) => (prev ? prev + " • " : "") + "Could not load anonymous posts: " + anonymousError.message);
+    setAnonymousPosts((anonymousRows ?? []) as AnonymousAdminPost[]);
     const reportList = (reportRows ?? []) as Report[];
     const ticketList = (ticketRows ?? []) as Ticket[];
     setReports(reportList);
@@ -69,6 +74,7 @@ export default function AdminPage() {
       ...reportList.flatMap((r) => [r.reporter_id, r.target_user_id ?? ""]),
       ...ticketList.map((t) => t.user_id),
       ...adminRows.map((a) => a.user_id),
+
     ].filter(Boolean)));
     const postIds = reportList.map((r) => r.post_id).filter((id): id is string => Boolean(id));
     const responseIds = reportList.map((r) => r.response_id).filter((id): id is string => Boolean(id));
@@ -127,7 +133,8 @@ export default function AdminPage() {
     const { error: removeError } = await supabase.from("posts").update({ moderation_status: "removed" }).eq("id", report.post_id);
     if (removeError) { setError("Could not remove Post: " + removeError.message); setBusy(""); return; }
     const previousNote = (notes[report.id] ?? report.moderation_notes ?? "").trim();
-    const finalNote = [previousNote, "Post removed by an authorised Gista administrator."].filter(Boolean).join("\\n");
+    const finalNote = [previousNote, "Post removed by an authorised Gista administrator."].filter(Boolean).join("\
+");
     const { error: reportError } = await supabase.from("reports").update({
       status: "action_taken", moderation_notes: finalNote, reviewed_by: userId, reviewed_at: new Date().toISOString(),
     }).eq("id", report.id);
@@ -235,6 +242,7 @@ export default function AdminPage() {
       <nav className="admin-tabs">
         <button className={tab==="reports"?"active":""} onClick={()=>setTab("reports")}>Reports <b>{pendingReports}</b></button>
         <button className={tab==="complaints"?"active":""} onClick={()=>setTab("complaints")}>Complaints <b>{openTickets}</b></button>
+        <button className={tab==="anonymous"?"active":""} onClick={()=>setTab("anonymous")}>Anonymous posts <b>{anonymousPosts.length}</b></button>
         {role==="owner"&&<button className={tab==="access"?"active":""} onClick={()=>setTab("access")}>Admin access</button>}
       </nav>
       {message&&<div className="admin-message">{message}</div>}{error&&<div className="admin-error">{error}</div>}
@@ -252,6 +260,20 @@ export default function AdminPage() {
         </article>)}
       </section>}
 
+      {tab==="anonymous"&&<section className="admin-list">
+        <div className="admin-section-heading"><div><h2>Anonymous post review</h2><p>Review content using its anonymous identity only. Author account details are not available in this queue.</p></div><span>{anonymousPosts.filter(p=>p.anonymous_review_status==="pending_review").length} awaiting review</span></div>
+        {anonymousPosts.length===0?<div className="admin-empty"><strong>No anonymous submissions</strong><p>New anonymous posts will appear here for review.</p></div>:anonymousPosts.map(post=><article className="admin-item" key={post.id}>
+          <div className="admin-item-top"><span className={"admin-status "+(post.anonymous_review_status==="pending_review"?"status-pending":post.anonymous_review_status==="approved"?"status-reviewed":"status-action_taken")}>{post.anonymous_review_status==="pending_review"?"Under review":post.anonymous_review_status==="approved"?"Approved":"Rejected"}</span><time>{new Date(post.created_at).toLocaleString()}</time></div>
+          <h3>{post.anonymous_alias||"Anonymous"} · {post.content_type}</h3>
+          <p className="admin-detail">Anonymous ID: <code>{post.id}</code></p>
+          {post.body&&<p className="admin-content-preview">{post.body}</p>}
+          {post.media_url&&post.content_type==="photo"&&<img src={post.media_url} alt="Anonymous post attachment" style={{maxWidth:"100%",borderRadius:12}}/>}
+          {post.anonymous_review_status==="pending_review"&&<div className="admin-actions">
+            <button style={button} disabled={busy===post.id} onClick={async()=>{setBusy(post.id);setError("");const {data,error}=await supabase.rpc("review_anonymous_post",{p_post_id:post.id,p_decision:"approved"});if(error||data!==true)setError(error?.message||"Approval failed. Refresh and try again.");else{setMessage("Anonymous post approved and published to the Home feed.");try{await supabase.channel("gista-anonymous-post-approvals").send({type:"broadcast",event:"approved",payload:{postId:post.id}})}catch{}await loadDashboard(userId,role!);}setBusy("");}}>Approve & publish</button>
+            <button style={{...button,background:"#b42318"}} disabled={busy===post.id} onClick={async()=>{setBusy(post.id);setError("");const {data,error}=await supabase.rpc("review_anonymous_post",{p_post_id:post.id,p_decision:"rejected"});if(error||data!==true)setError(error?.message||"Rejection failed. Refresh and try again.");else{setMessage("Anonymous post rejected and kept out of the feed.");await loadDashboard(userId,role!);}setBusy("");}}>Reject</button>
+          </div>}
+        </article>)}
+      </section>}
       {tab==="complaints"&&<section className="admin-list">
         <div className="admin-section-heading"><div><h2>User complaints</h2><p>Track support requests from submission to resolution.</p></div><span>{tickets.length} total</span></div>
         {tickets.length===0?<div className="admin-empty"><strong>No complaints yet</strong><p>User support messages will appear here once submitted.</p></div>:tickets.map((t)=><article className="admin-item" key={t.id}>

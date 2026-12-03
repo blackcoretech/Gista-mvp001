@@ -9,7 +9,7 @@
   display: block !important;
   overflow: hidden !important;
   padding: 0 !important;
-  background: #6d28d9 !important;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
 }
 .auth-card {
   position: fixed !important;
@@ -107,4 +107,13 @@
 /* Preserve room for the @ prefix in the signup username field. */
 .auth-card input.username-field {
   padding-left: 44px !important;
+}
+
+.auth-card .auth-brand-logo {
+  display: block !important;
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  object-fit: contain !important;
+  border-radius: 0 !important;
 }

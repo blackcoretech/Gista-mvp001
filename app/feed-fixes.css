@@ -16,7 +16,7 @@
 .profile-gist-content p{margin:0 0 12px;font-size:16px;line-height:1.45}
 .profile-gist-voice .voice-note{margin-top:8px}
 .profile-gist-actions{margin-top:12px}
-.gist-status a{margin-left:2px;color:#6d28d9;text-decoration:none;font-weight:750}
+.gist-status a{margin-left:2px;color:#8B1AF2;text-decoration:none;font-weight:750}
 
 @media(max-width:480px){
   .profile-gist{padding-left:18px;padding-right:18px}

@@ -14,15 +14,17 @@ import { isExplicitBrowserReload } from "@/lib/feed-navigation";
 import { FEED_CACHE_MAX_AGE_MS, browserStorage, clearFeedCache, feedCacheKey, readFeedCache, writeFeedCache } from "@/lib/feed-cache";
 
 type Profile={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
-type FeedRow={id:string;body:string|null;content_type:string;media_url:string|null;category:string;status:string|null;created_at:string;author_id:string;voice_duration_seconds:number|null;display_name:string|null;username:string|null;avatar_url:string|null;likes:number|string;responses:number|string;shares:number|string;saves:number|string;liked:boolean;saved:boolean};
+type FeedRow={id:string;body:string|null;content_type:string;media_url:string|null;category:string;status:string|null;created_at:string;author_id:string|null;voice_duration_seconds:number|null;display_name:string|null;username:string|null;avatar_url:string|null;likes:number|string;responses:number|string;shares:number|string;saves:number|string;liked:boolean;saved:boolean;is_anonymous?:boolean;anonymous_alias?:string|null;anonymous_avatar_color?:string|null};
 type Post=FeedRow&{profiles:Profile|null;likes:number;responses:number;shares:number;saves:number;participants:Profile[];participantCount:number};
 
 function formatRelativeTime(value:string){const created=new Date(value),diff=Math.max(0,Date.now()-created.getTime());const minutes=Math.floor(diff/60000);if(minutes<1)return "Just now";if(minutes<60)return minutes+"m ago";const hours=Math.floor(diff/3600000);if(hours<24)return hours+"h ago";const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);if(created.toDateString()===yesterday.toDateString())return "Yesterday";return created.toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
 
 async function attachJoinedParticipants(supabase: ReturnType<typeof createClient>, posts: Post[]): Promise<Post[]> {
   if (!posts.length) return posts;
-  const postIds = posts.map((post) => post.id);
-  const creatorByPost = new Map(posts.map((post) => [post.id, post.author_id]));
+  const regularPosts = posts.filter((post) => !post.is_anonymous);
+  if (!regularPosts.length) return posts.map((post) => ({ ...post, participants: [], participantCount: 0 }));
+  const postIds = regularPosts.map((post) => post.id);
+  const creatorByPost = new Map(regularPosts.map((post) => [post.id, post.author_id]));
   const { data: responseRows, error } = await supabase
     .from("responses")
     .select("post_id,author_id,created_at")
@@ -75,22 +77,59 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
-  const[splashFinished,setSplashFinished]=useState(false);
+  const[splashFinished,setSplashFinished]=useState(true);
+  const[refreshing,setRefreshing]=useState(false);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
+
+  // Attach only after the authenticated Home markup exists. HomePage mounts
+  // before the splash/auth gates finish, so an earlier one-shot effect misses
+  // the header and would never register the scroll listener.
   useEffect(()=>{
-    const splashKey="gista:opening-splash-complete";
-    try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
-    const timer=window.setTimeout(()=>{setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
-    return()=>window.clearTimeout(timer);
-  },[]);
+    if(!splashFinished||!authChecked||!user)return;
+    const header=document.querySelector<HTMLElement>(".home-feed-chrome");
+    const spacer=document.querySelector<HTMLElement>(".home-feed-chrome-spacer");
+    if(!header||!spacer)return;
+    let previousY=Math.max(0,window.scrollY);
+    let accumulated=0;
+    const setHeaderVisible=(visible:boolean)=>{
+      header.classList.toggle("is-hidden",!visible);
+      spacer.classList.toggle("is-collapsed",!visible);
+    };
+    setHeaderVisible(true);
+    const onScroll=()=>{
+      const currentY=Math.max(0,window.scrollY);
+      const delta=currentY-previousY;
+      previousY=currentY;
+      if(currentY<=24){accumulated=0;setHeaderVisible(true);return;}
+      if(Math.abs(delta)<2)return;
+      accumulated+=delta;
+      if(accumulated>10){setHeaderVisible(false);accumulated=0;}
+      else if(accumulated< -10){setHeaderVisible(true);accumulated=0;}
+    };
+    window.addEventListener("scroll",onScroll,{passive:true});
+    return()=>window.removeEventListener("scroll",onScroll);
+  },[splashFinished,authChecked,user]);
+  useEffect(()=>{
+    let active=true;
+    let timer:number|null=null;
+    void supabase.auth.getSession().then(({data})=>{
+      if(!active)return;
+      // Signed-in users should never see the opening splash when returning Home.
+      if(data.session?.user){setSplashFinished(true);return;}
+      const splashKey="gista:opening-splash-complete";
+      try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
+      timer=window.setTimeout(()=>{if(!active)return;setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
+    });
+    return()=>{active=false;if(timer)window.clearTimeout(timer)};
+  },[supabase]);
   useEffect(()=>{if(splashFinished&&authChecked&&!user)router.replace("/auth?mode=login")},[splashFinished,authChecked,user,router]);
   const initialLoadDone=useRef(false); const loadedFeedKey=useRef(""); const feedRequestId=useRef(0); const postsRef=useRef<Post[]>([]);
   const feedCacheMaxAge=FEED_CACHE_MAX_AGE_MS;
   const loadProfile=useCallback(async(u:{id:string}|null)=>{if(!u){setProfile(null);return}const cached=readCachedProfile(u.id);if(cached)setProfile(cached);const{data}=await supabase.from("profiles").select("id,display_name,username,avatar_url").eq("id",u.id).maybeSingle();if(data){const next=data as Profile;setProfile(next);writeCachedProfile(next)}},[supabase]);
-  const loadPosts=useCallback(async(u:{id:string}|null,force=false)=>{const requestId=++feedRequestId.current;setFeedError("");if(!u){setPosts([]);setLoading(false);initialLoadDone.current=true;return}const snapshotKey=`${u.id}:${tab}`;const memoryPosts=inMemoryFeedSnapshots.get(snapshotKey);const shouldForceRefresh=force&&!(memoryPosts&&memoryPosts.length>0);if(tab!=="Following"&&!shouldForceRefresh&&memoryPosts&&memoryPosts.length>0){setPosts(memoryPosts);postsRef.current=memoryPosts;setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=snapshotKey;writeFeedCache(browserStorage(),u.id,tab,memoryPosts);void attachJoinedParticipants(supabase,memoryPosts).then(hydrated=>{if(requestId===feedRequestId.current){setPosts(hydrated);postsRef.current=hydrated;inMemoryFeedSnapshots.set(snapshotKey,hydrated);writeFeedCache(browserStorage(),u.id,tab,hydrated)}});return;}const cachedPosts=readFeedCache<Post>(browserStorage(),u.id,tab,Date.now(),feedCacheMaxAge);if(tab!=="Following"&&cachedPosts&&cachedPosts.length>0&&!force){setPosts(cachedPosts);postsRef.current=cachedPosts;setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=snapshotKey;inMemoryFeedSnapshots.set(snapshotKey,cachedPosts);void attachJoinedParticipants(supabase,cachedPosts).then(hydrated=>{if(requestId===feedRequestId.current){setPosts(hydrated);postsRef.current=hydrated;inMemoryFeedSnapshots.set(snapshotKey,hydrated);writeFeedCache(browserStorage(),u.id,tab,hydrated)}});return;}if(!cachedPosts||cachedPosts.length===0||shouldForceRefresh){setPosts([]);postsRef.current=[];setLoading(true)}const previousFirstPostId=postsRef.current[0]?.id??(shouldForceRefresh?cachedPosts?.[0]?.id:undefined);const loadFeed=async(seed?:number)=>shouldForceRefresh?supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:seed??(Date.now()+Math.floor(Math.random()*1_000_000_000))}):supabase.rpc("get_fast_home_feed",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0});let{data,error}=await loadFeed();if(error&&/jwt|token|session|issued at future/i.test(error.message)){const refresh=await supabase.auth.refreshSession();if(!refresh.error)({data,error}=await loadFeed())}if(shouldForceRefresh&&!error&&previousFirstPostId&&(data??[]).length>0&&(data??[])[0].id===previousFirstPostId){for(let attempt=0;attempt<2&&!error&&(data??[]).length>0&&(data??[])[0].id===previousFirstPostId;attempt++){const retry=await loadFeed(Date.now()+Math.floor(Math.random()*1_000_000_000)+attempt+1);if(!retry.error&&(retry.data??[]).length>0){data=retry.data;error=null}else if(retry.error){error=retry.error}}}if(requestId!==feedRequestId.current)return;if(error){setFeedError(/jwt|token|session|issued at future/i.test(error.message)?"Your session needs to be refreshed. Please try again.":error.message);setLoading(false);return}if((data??[]).length===0){const refreshed=await supabase.auth.refreshSession();if(!refreshed.error&&refreshed.data.session?.user?.id===u.id){const recovered=await loadFeed();if(!recovered.error&&(recovered.data??[]).length>0){data=recovered.data;error=null}}for(let attempt=0;attempt<2&&(data??[]).length===0;attempt++){await new Promise(resolve=>window.setTimeout(resolve,350));if(requestId!==feedRequestId.current)return;const retry=await loadFeed();if(!retry.error&&(retry.data??[]).length>0){data=retry.data;error=null;break}if(retry.error){error=retry.error;break}}if(error){setFeedError(error.message);setLoading(false);return}}const rawRows=((data??[]) as FeedRow[]).filter(r=>tab!=="Following"||r.author_id!==u.id);const basePosts=rawRows.map(r=>({...r,profiles:{id:r.author_id,display_name:r.display_name,username:r.username,avatar_url:r.avatar_url},likes:Number(r.likes)||0,responses:Number(r.responses)||0,shares:Number(r.shares)||0,saves:Number(r.saves)||0,participants:[],participantCount:0}));const nextPosts=await attachJoinedParticipants(supabase,basePosts);setPosts(nextPosts);postsRef.current=nextPosts;if(nextPosts.length>0){inMemoryFeedSnapshots.set(`${u.id}:${tab}`,nextPosts);cacheCurrentPosts(nextPosts,u.id);}else if(!readFeedCache<Post>(browserStorage(),u.id,tab,Date.now(),feedCacheMaxAge))cacheCurrentPosts(nextPosts,u.id);setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=`${u.id}:${tab}`},[supabase,tab]);
+  const loadPosts=useCallback(async(u:{id:string}|null,force=false)=>{const requestId=++feedRequestId.current;setFeedError("");if(!u){setPosts([]);setLoading(false);initialLoadDone.current=true;return}const snapshotKey=`${u.id}:${tab}`;const memoryPosts=inMemoryFeedSnapshots.get(snapshotKey);const shouldForceRefresh=force;if(tab!=="Following"&&!shouldForceRefresh&&memoryPosts&&memoryPosts.length>0){setPosts(memoryPosts);postsRef.current=memoryPosts;setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=snapshotKey;writeFeedCache(browserStorage(),u.id,tab,memoryPosts);void attachJoinedParticipants(supabase,memoryPosts).then(hydrated=>{if(requestId===feedRequestId.current){setPosts(hydrated);postsRef.current=hydrated;inMemoryFeedSnapshots.set(snapshotKey,hydrated);writeFeedCache(browserStorage(),u.id,tab,hydrated)}});return;}const cachedPosts=readFeedCache<Post>(browserStorage(),u.id,tab,Date.now(),feedCacheMaxAge);if(tab!=="Following"&&cachedPosts&&cachedPosts.length>0&&!force){setPosts(cachedPosts);postsRef.current=cachedPosts;setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=snapshotKey;inMemoryFeedSnapshots.set(snapshotKey,cachedPosts);void attachJoinedParticipants(supabase,cachedPosts).then(hydrated=>{if(requestId===feedRequestId.current){setPosts(hydrated);postsRef.current=hydrated;inMemoryFeedSnapshots.set(snapshotKey,hydrated);writeFeedCache(browserStorage(),u.id,tab,hydrated)}});return;}if(postsRef.current.length===0&&(!cachedPosts||cachedPosts.length===0)){setPosts([]);setLoading(true)}const previousFirstPostId=postsRef.current[0]?.id??(shouldForceRefresh?cachedPosts?.[0]?.id:undefined);const loadFeed=async(seed?:number)=>shouldForceRefresh?supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:seed??(Date.now()+Math.floor(Math.random()*1_000_000_000))}):supabase.rpc("get_fast_home_feed",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0});let{data,error}=await loadFeed();if(error&&/jwt|token|session|issued at future/i.test(error.message)){const refresh=await supabase.auth.refreshSession();if(!refresh.error)({data,error}=await loadFeed())}if(shouldForceRefresh&&!error&&previousFirstPostId&&(data??[]).length>0&&(data??[])[0].id===previousFirstPostId){for(let attempt=0;attempt<2&&!error&&(data??[]).length>0&&(data??[])[0].id===previousFirstPostId;attempt++){const retry=await loadFeed(Date.now()+Math.floor(Math.random()*1_000_000_000)+attempt+1);if(!retry.error&&(retry.data??[]).length>0){data=retry.data;error=null}else if(retry.error){error=retry.error}}}if(requestId!==feedRequestId.current)return;if(error){setFeedError(/jwt|token|session|issued at future/i.test(error.message)?"Your session needs to be refreshed. Please try again.":error.message);setLoading(false);return}if((data??[]).length===0){const refreshed=await supabase.auth.refreshSession();if(!refreshed.error&&refreshed.data.session?.user?.id===u.id){const recovered=await loadFeed();if(!recovered.error&&(recovered.data??[]).length>0){data=recovered.data;error=null}}for(let attempt=0;attempt<2&&(data??[]).length===0;attempt++){await new Promise(resolve=>window.setTimeout(resolve,350));if(requestId!==feedRequestId.current)return;const retry=await loadFeed();if(!retry.error&&(retry.data??[]).length>0){data=retry.data;error=null;break}if(retry.error){error=retry.error;break}}if(error){setFeedError(error.message);setLoading(false);return}}const rawRows=((data??[]) as FeedRow[]).filter(r=>tab!=="Following"||r.author_id!==u.id);const basePosts=rawRows.map(r=>({...r,profiles:r.is_anonymous?null:{id:r.author_id??"",display_name:r.display_name,username:r.username,avatar_url:r.avatar_url},likes:Number(r.likes)||0,responses:Number(r.responses)||0,shares:Number(r.shares)||0,saves:Number(r.saves)||0,participants:[],participantCount:0}));const nextPosts=await attachJoinedParticipants(supabase,basePosts);setPosts(nextPosts);postsRef.current=nextPosts;if(nextPosts.length>0){inMemoryFeedSnapshots.set(`${u.id}:${tab}`,nextPosts);cacheCurrentPosts(nextPosts,u.id);}else if(!readFeedCache<Post>(browserStorage(),u.id,tab,Date.now(),feedCacheMaxAge))cacheCurrentPosts(nextPosts,u.id);setLoading(false);initialLoadDone.current=true;loadedFeedKey.current=`${u.id}:${tab}`},[supabase,tab]);
   // A successful publish hands Home the exact inserted row. Merge it into the
   // existing Discover snapshot without refetching or changing the order of older posts.
-  useEffect(()=>{if(!user||tab!=="Discover"||loading)return;let raw:string|null=null;try{raw=window.sessionStorage.getItem("gista:pending-created-post")}catch{}if(!raw)return;try{const pending=JSON.parse(raw) as {userId?:string;post?:FeedRow};if(pending.userId!==user.id||!pending.post?.id)return;const row=pending.post;const created:Post={...row,profiles:{id:row.author_id,display_name:row.display_name,username:row.username,avatar_url:row.avatar_url},likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,saves:Number(row.saves)||0,participants:[],participantCount:0};setPosts(current=>{const next=[created,...current.filter(post=>post.id!==created.id)];postsRef.current=next;inMemoryFeedSnapshots.set(`${user.id}:Discover`,next);writeFeedCache(browserStorage(),user.id,"Discover",next);return next});window.sessionStorage.removeItem("gista:pending-created-post")}catch{try{window.sessionStorage.removeItem("gista:pending-created-post")}catch{}}},[user,tab,loading]);
+  useEffect(()=>{if(!user||tab!=="Discover"||loading)return;let raw:string|null=null;try{raw=window.sessionStorage.getItem("gista:pending-created-post")}catch{}if(!raw)return;try{const pending=JSON.parse(raw) as {userId?:string;post?:FeedRow};if(pending.userId!==user.id||!pending.post?.id)return;const row=pending.post;const created:Post={...row,profiles:row.is_anonymous?null:{id:row.author_id??"",display_name:row.display_name,username:row.username,avatar_url:row.avatar_url},likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,saves:Number(row.saves)||0,participants:[],participantCount:0};setPosts(current=>{const next=[created,...current.filter(post=>post.id!==created.id)];postsRef.current=next;inMemoryFeedSnapshots.set(`${user.id}:Discover`,next);writeFeedCache(browserStorage(),user.id,"Discover",next);return next});window.sessionStorage.removeItem("gista:pending-created-post")}catch{try{window.sessionStorage.removeItem("gista:pending-created-post")}catch{}}},[user,tab,loading]);
   // Do not clear the feed cache on pagehide: Safari can fire pagehide during
   // navigation/BFCache transitions, which made returning from a Post fetch a new
   // ranked feed and visibly reshuffle the cards. Browser reloads are detected in
@@ -122,8 +161,74 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     const channel=supabase.channel("gista-feed-response-counts")
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"responses"},payload=>{const postId=String((payload.new as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,1)})
       .on("postgres_changes",{event:"DELETE",schema:"public",table:"responses"},payload=>{const postId=String((payload.old as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,-1)})
+      // When a moderator approves an anonymous post on another device, fetch
+      // the now-public row and insert it into the current feed immediately.
+      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},async payload=>{
+        const row=payload.new as {id?:string;is_anonymous?:boolean;anonymous_review_status?:string;moderation_status?:string};
+        if(tab!=="Discover"||!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
+        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
+        if(error||!data)return;
+        const approved=(data as FeedRow[]).find(item=>item.id===row.id);
+        if(!approved)return;
+        const created:Post={...approved,profiles:null,likes:Number(approved.likes)||0,responses:Number(approved.responses)||0,shares:Number(approved.shares)||0,saves:Number(approved.saves)||0,participants:[],participantCount:0};
+        const hydrated=await attachJoinedParticipants(supabase,[created]);
+        setPosts(current=>{
+          if(current.some(post=>post.id===created.id))return current;
+          const next=[...hydrated,...current];
+          postsRef.current=next;
+          inMemoryFeedSnapshots.set(`${user.id}:${tab}`,next);
+          writeFeedCache(browserStorage(),user.id,tab,next);
+          return next;
+        });
+      })
       .subscribe();
-    return()=>{void supabase.removeChannel(channel)};
+    // Anonymous posts are intentionally hidden from direct posts-table reads
+    // to protect author identity. That also prevents Postgres Changes from
+    // notifying ordinary users about an approval. Poll the sanitized feed RPC
+    // while Discover is open as a privacy-safe fallback (no table policy change).
+    let approvalPoll:number|null=null;
+    let approvalPollInFlight=false;
+    const checkApprovedAnonymousPosts=async()=>{
+      if(tab!=="Discover"||approvalPollInFlight||document.visibilityState==="hidden")return;
+      approvalPollInFlight=true;
+      try{
+        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
+        if(error||!data)return;
+        const known=new Set(postsRef.current.map(post=>post.id));
+        const unseen=(data as FeedRow[]).filter(row=>row.is_anonymous===true&&!known.has(row.id));
+        if(!unseen.length)return;
+        const additions:Post[]=unseen.map(row=>({...row,profiles:null,likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,saves:Number(row.saves)||0,participants:[],participantCount:0}));
+        const hydrated=await attachJoinedParticipants(supabase,additions);
+        setPosts(current=>{
+          const currentIds=new Set(current.map(post=>post.id));
+          const fresh=hydrated.filter(post=>!currentIds.has(post.id));
+          if(!fresh.length)return current;
+          const next=[...fresh,...current];
+          postsRef.current=next;
+          inMemoryFeedSnapshots.set(`${user.id}:Discover`,next);
+          writeFeedCache(browserStorage(),user.id,"Discover",next);
+          return next;
+        });
+      }catch{
+        // A missed poll is harmless; the next interval checks again.
+      }finally{
+        approvalPollInFlight=false;
+      }
+    };
+    const approvalBroadcastChannel=tab==="Discover"
+      ?supabase.channel("gista-anonymous-post-approvals")
+        .on("broadcast",{event:"approved"},()=>void checkApprovedAnonymousPosts())
+        .subscribe()
+      :null;
+    if(tab==="Discover"){
+      void checkApprovedAnonymousPosts();
+      approvalPoll=window.setInterval(()=>void checkApprovedAnonymousPosts(),4000);
+    }
+    return()=>{
+      if(approvalPoll!==null)window.clearInterval(approvalPoll);
+      if(approvalBroadcastChannel)void supabase.removeChannel(approvalBroadcastChannel);
+      void supabase.removeChannel(channel);
+    };
   },[user,supabase,tab]);
     useEffect(()=>{if(!user)return;const onProfileMediaUpdated=(event:Event)=>{const detail=(event as CustomEvent<{profile?:{id:string;display_name:string|null;username:string|null;avatar_url:string|null}}>).detail;const next=detail?.profile;if(!next||next.id!==user.id)return;setProfile(next);setPosts(current=>{const updated=current.map(post=>post.author_id===user.id?{...post,profiles:{id:user.id,avatar_url:next.avatar_url,display_name:next.display_name,username:next.username}}:post);postsRef.current=updated;writeFeedCache(browserStorage(),user.id,tab,updated);return updated})};window.addEventListener("gista:profile-media-updated",onProfileMediaUpdated);return()=>window.removeEventListener("gista:profile-media-updated",onProfileMediaUpdated)},[user,tab]);
   // Apply a successful post edit to the currently mounted Home feed immediately.
@@ -153,6 +258,11 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     const touch=event.changedTouches[0];
     if(!start||!touch)return;
     const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
+    if(Math.abs(dy)>Math.abs(dx)*1.25&&dy>85&&window.scrollY<=8&&tab==="Discover"&&user&&!refreshing){
+      setRefreshing(true);
+      void loadPosts(user,true).finally(()=>setRefreshing(false));
+      return;
+    }
     if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25)return;
     if(dx<0&&tab==="Discover")switchFeedTab("Following");
     else if(dx>0&&tab==="Following")switchFeedTab("Discover");
@@ -165,14 +275,18 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   if (!splashFinished) return <main className="gista-splash" aria-label="Gista"><img className="gista-splash-logo" src="/Gista-logo.PNG" alt="Gista" width="256" height="256" /></main>;
   if (!authChecked || !user) return null;
 
-  return <main className="app-shell">
-    <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
-    <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
+  return <main className="app-shell home-app-shell">
+    <div className="home-feed-chrome">
+      <header className="topbar"><div className="brand"><img className="brand-logo" src="/Gista-logo.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
-      <div className="composer"><Link href="/profile" className="avatar">{profile?.avatar_url?<img src={profile.avatar_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:displayName[0]?.toUpperCase()||"G"}</Link><Link className="composer-input" href="/create">What&apos;s on your mind?</Link><Link className="create-btn" aria-label="Create Post" href="/create"><Plus size={19}/></Link></div>
+    </div>
+    <div className="home-feed-chrome-spacer" aria-hidden="true" />
+    <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
+      {refreshing&&<div className="feed-refresh-indicator" role="status">Refreshing Gista…</div>}
+      <div className="composer"><Link href="/profile" className="avatar">{profile?.username==="gista_official"?<img src="/Gista-logo.PNG" alt="Gista" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:profile?.avatar_url?<img src={profile.avatar_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:displayName[0]?.toUpperCase()||"G"}</Link><Link className="composer-input" href="/create">What&apos;s on your mind?</Link><Link className="create-btn" aria-label="Create Post" href="/create"><Plus size={19}/></Link></div>
       <div className="feed">
         {loading&&posts.length===0?<div className="feed-skeleton"><div className="skeleton-post"/><div className="skeleton-post"/></div>:feedError&&posts.length===0?<div className="empty-state"><h3>We couldn&apos;t load the Posts</h3><p>{feedError}</p><button className="primary small" onClick={()=>void loadPosts(user)}>Try again</button></div>:posts.length===0?<div className="empty-state"><h3>No Posts yet</h3><p>{tab==="Following"?"Follow people to see their Posts here.":"Be the first person to create a Post."}</p></div>:posts.map((p,i)=><article className="profile-gist" key={p.id}>
-          <div className="post-head"><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} className="avatar">{p.profiles?.avatar_url?<img src={p.profiles.avatar_url} alt="" loading={i<6?"eager":"lazy"} fetchPriority={i<3?"high":"auto"} decoding="async" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:p.profiles?.display_name?.[0]?.toUpperCase()||"G"}</Link><div className="identity"><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} style={{display:"inline-flex",flexDirection:"row",flexWrap:"nowrap",alignItems:"center",alignSelf:"flex-start",gap:4,maxWidth:"100%",textDecoration:"none",lineHeight:1.2}}><strong style={{display:"inline",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.profiles?.display_name??"Gista User"}</strong><VerifiedBadge profileId={p.author_id}/></Link><span>@{p.profiles?.username??"user"} · {formatRelativeTime(p.created_at)}</span></div><span className="category">{p.category}</span></div>
+          <div className="post-head">{p.is_anonymous?<><span className="avatar" aria-label="Anonymous" style={{background:p.anonymous_avatar_color||"#7B2FFF",color:"#fff",display:"grid",placeItems:"center",fontSize:20}}>👻</span><div className="identity"><strong className="anonymous-name">{p.anonymous_alias||"Anonymous"}</strong><span>• {formatRelativeTime(p.created_at)}</span></div></>:<><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} className={p.profiles?.username==="gista_official"?"avatar brand-feed-avatar":"avatar"}>{p.profiles?.username==="gista_official"?<img src="/Gista-logo.PNG" alt="Gista" loading={i<6?"eager":"lazy"} fetchPriority={i<3?"high":"auto"} decoding="async" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:p.profiles?.avatar_url?<img src={p.profiles.avatar_url} alt="" loading={i<6?"eager":"lazy"} fetchPriority={i<3?"high":"auto"} decoding="async" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:p.profiles?.display_name?.[0]?.toUpperCase()||"G"}</Link><div className="identity"><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} style={{display:"inline-flex",flexDirection:"row",flexWrap:"nowrap",alignItems:"center",alignSelf:"flex-start",gap:4,maxWidth:"100%",textDecoration:"none",lineHeight:1.2}}><strong style={{display:"inline",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.profiles?.display_name??"Gista User"}</strong><VerifiedBadge profileId={p.author_id||""}/></Link><span>@{p.profiles?.username??"user"} · {formatRelativeTime(p.created_at)}</span></div></>}<span className="category">{p.category}</span></div>
           <Link className="profile-gist-content" href={"/post/"+p.id}>{p.body&&<p>{p.body}</p>} {p.content_type==="photo"&&p.media_url&&<img className="gist-media" src={p.media_url} alt="Post" loading={i===0?"eager":"lazy"}/>}</Link>
           {p.content_type==="voice"&&p.media_url&&<div className="profile-gist-voice"><VoicePlayer src={p.media_url}/></div>}
           {p.participantCount>0&&<JoinedParticipants postId={p.id} participantCount={p.participantCount} previewParticipants={p.participants}/>}

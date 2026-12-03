@@ -256,12 +256,12 @@ html[data-theme="dark"] .comments-section .reply-like.liked svg path,
 html[data-theme="light"] .comments-section .reply-like.liked,
 html[data-theme="light"] .comments-section .reply-like.liked svg,
 html[data-theme="light"] .comments-section .reply-like.liked svg path {
-  color: #7c3aed !important;
-  fill: #7c3aed !important;
-  stroke: #7c3aed !important;
+  color: #9C2BFF !important;
+  fill: #9C2BFF !important;
+  stroke: #9C2BFF !important;
 }
 html[data-theme="dark"] .comments-section .reply-like.liked .like-count,
 html[data-theme="light"] .comments-section .reply-like.liked .like-count {
-  color: #7c3aed !important;
-  -webkit-text-fill-color: #7c3aed !important;
+  color: #9C2BFF !important;
+  -webkit-text-fill-color: #9C2BFF !important;
 }
