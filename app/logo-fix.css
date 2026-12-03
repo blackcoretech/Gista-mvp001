@@ -37,26 +37,34 @@
 }
 
 
-/* Onboarding/login card follows the selected appearance theme. */
+/* Keep onboarding/login deliberately light in every appearance mode.
+   This avoids a white-to-dark flash when the auth screen hydrates. */
+.auth-page {
+  background: #f7f7fb !important;
+  color: #17151c !important;
+}
 .auth-card {
   background: #fff !important;
   color: #17151c !important;
-  border-color: #302c38 !important;
+  border-color: #e5e0eb !important;
 }
-.auth-card .auth-brand > span {
+.auth-card h1,
+.auth-card label,
+.auth-card .auth-brand > span,
+.auth-card > p {
   color: #17151c !important;
   -webkit-text-fill-color: #17151c !important;
+  opacity: 1 !important;
 }
-html[data-theme="dark"] .auth-card {
-  background: #17151c !important;
-  color: #f7f5fa !important;
-  border-color: #302c38 !important;
+.auth-card input {
+  background: #fff !important;
+  color: #17151c !important;
+  border-color: #ddd8e6 !important;
+  -webkit-text-fill-color: #17151c !important;
 }
-html[data-theme="dark"] .auth-card h1,
-html[data-theme="dark"] .auth-card label,
-html[data-theme="dark"] .auth-card .auth-brand > span {
-  color: #f7f5fa !important;
-  -webkit-text-fill-color: #f7f5fa !important;
+.auth-card input::placeholder {
+  color: #8b8792 !important;
+  -webkit-text-fill-color: #8b8792 !important;
 }
 
 
@@ -155,4 +163,29 @@ html[data-theme="dark"] .profile-page .profile-gist .category {
   color: #d8c8ed !important;
   -webkit-text-fill-color: #d8c8ed !important;
   border-color: #3a2d4d !important;
+}
+
+
+/* Profile cover-to-bio card edge: charcoal only in dark mode.
+   Keep the Home feed's existing post separator rules untouched. */
+html[data-theme="dark"] .profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-hero {
+  border-color: #302c38 !important;
+}
+html[data-theme="dark"] .profile-page .profile-cover,
+html[data-theme="dark"] .public-profile-page .profile-cover,
+html[data-theme="dark"] .public-profile-hero .profile-cover {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Settings cards and their header use the same charcoal boundary in dark mode. */
+html[data-theme="dark"] .settings-header {
+  border-bottom: 1px solid #302c38 !important;
+}
+html[data-theme="dark"] .settings-header + .feed > .create-card,
+html[data-theme="dark"] .settings-header + .settings-loading .settings-skeleton-card {
+  border-color: #302c38 !important;
+  box-shadow: none !important;
 }
