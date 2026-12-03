@@ -219,3 +219,50 @@ html[data-theme="dark"] .profile-page .profile-tabs button:not(.active),
 html[data-theme="dark"] .profile-page .profile-tabs a:not(.active) {
   border-bottom-color: #302c38 !important;
 }
+
+/* The remaining white line is the bottom edge of the Profile page header
+   (Home | Profile | Settings), immediately above the user's profile card.
+   Target that header itself; do not alter the Home feed separators. */
+html[data-theme="dark"] .profile-page > .profile-header {
+  border-bottom: 1px solid #302c38 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+/* Authentication is a fixed branded surface, not part of the in-app theme.
+   Keep the purple backdrop and white sign-in/sign-up panel in BOTH themes. */
+html[data-theme="dark"] .auth-page {
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-color: #9C2BFF !important;
+  color: #17151c !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #17151c !important;
+  border-color: #e5e0eb !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card h1,
+html[data-theme="dark"] .auth-page .auth-card p,
+html[data-theme="dark"] .auth-page .auth-card label,
+html[data-theme="dark"] .auth-page .auth-card .auth-brand > span,
+html[data-theme="dark"] .auth-page .auth-card .switch,
+html[data-theme="dark"] .auth-page .auth-card .forgot {
+  color: #17151c !important;
+  -webkit-text-fill-color: #17151c !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .auth-page .auth-card input:not([type="checkbox"]) {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #17151c !important;
+  border-color: #ddd8e6 !important;
+  -webkit-text-fill-color: #17151c !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card input::placeholder {
+  color: #8b8792 !important;
+  -webkit-text-fill-color: #8b8792 !important;
+}
