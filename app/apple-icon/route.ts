@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET() {
   const png = await readFile(
-    join(process.cwd(), "public", "apple-touch-icon.png"),
+    join(process.cwd(), "public", "apple-touch-icon.PNG"),
   );
   return new Response(new Uint8Array(png), {
     headers: {
