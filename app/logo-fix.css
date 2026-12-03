@@ -266,3 +266,27 @@ html[data-theme="dark"] .auth-page .auth-card input::placeholder {
   color: #8b8792 !important;
   -webkit-text-fill-color: #8b8792 !important;
 }
+
+
+/* The divider between Followers and Following is a single charcoal line in dark mode. */
+html[data-theme="dark"] .profile-page .profile-hero .profile-stats.profile-stats-two > .profile-stat-item:first-child {
+  border-right: 1px solid #302c38 !important;
+}
+
+/* Authentication remains a light, branded surface even when the saved app theme is dark.
+   Keep the white panel, purple Sign in button, and light purple feedback message. */
+html[data-theme="dark"] .auth-page .auth-card .primary {
+  background: #9C2BFF !important;
+  background-color: #9C2BFF !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1px solid #9C2BFF !important;
+}
+html[data-theme="dark"] .auth-page .auth-card .auth-message {
+  background: #f4efff !important;
+  background-color: #f4efff !important;
+  color: #8B1AF2 !important;
+  -webkit-text-fill-color: #8B1AF2 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
