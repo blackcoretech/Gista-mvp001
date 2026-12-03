@@ -77,7 +77,7 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
-  const[splashFinished,setSplashFinished]=useState(true);
+  const[splashFinished,setSplashFinished]=useState(false);
   const[refreshing,setRefreshing]=useState(false);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
 
