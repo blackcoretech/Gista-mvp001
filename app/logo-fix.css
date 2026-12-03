@@ -109,3 +109,50 @@ html[data-theme="dark"] {
 .public-profile-page .profile-content .profile-empty {
   border-top-color: var(--gista-divider) !important;
 }
+
+
+/* Dark-mode post cards: override the light card background declared by
+   formal-architecture.css, which is loaded after theme.css. Keep post copy
+   bright and fully opaque for comfortable reading. */
+html[data-theme="dark"] .feed > .profile-gist,
+html[data-theme="dark"] .profile-content .profile-gist,
+html[data-theme="dark"] .profile-gists > .profile-gist,
+html[data-theme="dark"] .profile-page .profile-post-grid > .profile-gist,
+html[data-theme="dark"] .profile-page .profile-saved-gist {
+  background: #17151c !important;
+  background-color: #17151c !important;
+  color: #f7f5fa !important;
+  border-color: #2b2732 !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .feed .profile-gist-content,
+html[data-theme="dark"] .feed .profile-gist-content > p,
+html[data-theme="dark"] .profile-content .profile-gist-content,
+html[data-theme="dark"] .profile-content .profile-gist-content > p,
+html[data-theme="dark"] .profile-gists .profile-gist-content,
+html[data-theme="dark"] .profile-gists .profile-gist-content > p,
+html[data-theme="dark"] .profile-page .profile-gist-content,
+html[data-theme="dark"] .profile-page .profile-gist-content > p,
+html[data-theme="dark"] .profile-page .profile-gist > p {
+  color: #f7f5fa !important;
+  -webkit-text-fill-color: #f7f5fa !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme="dark"] .feed .profile-gist .identity > span,
+html[data-theme="dark"] .profile-page .profile-gist .identity > span,
+html[data-theme="dark"] .profile-gist .gist-status {
+  color: #c4bdce !important;
+  -webkit-text-fill-color: #c4bdce !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .feed .profile-gist .category,
+html[data-theme="dark"] .profile-page .profile-gist .category {
+  background: #211b2b !important;
+  color: #d8c8ed !important;
+  -webkit-text-fill-color: #d8c8ed !important;
+  border-color: #3a2d4d !important;
+}
