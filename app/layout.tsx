@@ -13,6 +13,7 @@ import "./formal-architecture.css";
 import "./dark-mode-visibility-fix.css";
 import "./post-modal.css";
 import "./auth-stationary.css";
+import "./logo-fix.css";
 import ThemeProvider from "@/components/ThemeProvider";
 import AnalyticsTracker from "@/components/AnalyticsTracker";
 import FeedSessionTracker from "@/components/FeedSessionTracker";
@@ -25,10 +26,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Gista",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: [{ url: "/gista-icon.PNG", sizes: "180x180", type: "image/png" }],
+    icon: [{ url: "/gista-icon.PNG", sizes: "512x512", type: "image/png" }],
     apple: [{ url: "/apple-touch-icon.PNG", sizes: "180x180", type: "image/png" }],
   },
 };
@@ -38,8 +39,8 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#17131f" },
+    { media: "(prefers-color-scheme: light)", color: "#9C2BFF" },
+    { media: "(prefers-color-scheme: dark)", color: "#9C2BFF" },
   ],
 };
 

@@ -1,0 +1,323 @@
+/* Use the original Gista PNG artwork without clipping or adding a backdrop. */
+.gista-splash-logo,
+.auth-brand-logo,
+.brand-logo,
+.gista-feed-logo {
+  display: block !important;
+  object-fit: contain !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+  clip-path: none !important;
+}
+
+.gista-splash-logo {
+  width: 104px !important;
+  height: 104px !important;
+  max-width: 30vw !important;
+  max-height: 30vw !important;
+  border-radius: 0 !important;
+}
+
+.auth-brand-logo {
+  width: 30px !important;
+  height: 30px !important;
+  flex: 0 0 30px !important;
+  border-radius: 0 !important;
+}
+
+.brand-logo,
+.gista-feed-logo {
+  width: 28px !important;
+  height: 28px !important;
+  flex: 0 0 28px !important;
+  border-radius: 0 !important;
+}
+
+
+/* Preserve the original purple onboarding background with the white auth panel on top.
+   The purple gradient is part of the established Gista launch/auth design. */
+.auth-page {
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  color: #17151c !important;
+}
+.auth-card {
+  background: #fff !important;
+  color: #17151c !important;
+  border-color: #e5e0eb !important;
+}
+.auth-card h1,
+.auth-card label,
+.auth-card .auth-brand > span,
+.auth-card > p {
+  color: #17151c !important;
+  -webkit-text-fill-color: #17151c !important;
+  opacity: 1 !important;
+}
+.auth-card input {
+  background: #fff !important;
+  color: #17151c !important;
+  border-color: #ddd8e6 !important;
+  -webkit-text-fill-color: #17151c !important;
+}
+.auth-card input::placeholder {
+  color: #8b8792 !important;
+  -webkit-text-fill-color: #8b8792 !important;
+}
+
+
+/* Subtle, translucent separators: a single charcoal hairline, never solid black or white. */
+:root {
+  --gista-divider: rgba(48, 44, 56, 0.13);
+}
+html[data-theme="dark"] {
+  --gista-divider: rgba(48, 44, 56, 0.52);
+}
+
+/* Keep each post's engagement metrics inside its own card, with no divider above them. */
+/* The only post separator is the faint line at the bottom of the complete post card. */
+.feed > .profile-gist,
+.profile-gists > .profile-gist,
+.profile-content .profile-gist {
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--gista-divider) !important;
+  box-shadow: none !important;
+}
+.feed .profile-gist-actions,
+.profile-gists .profile-gist-actions,
+.profile-content .profile-gist-actions {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.feed > .profile-gist::before,
+.feed > .profile-gist::after,
+.profile-gists > .profile-gist::before,
+.profile-gists > .profile-gist::after,
+.profile-content .profile-gist::before,
+.profile-content .profile-gist::after {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Profile card/content boundary uses the same low-contrast hairline. */
+.profile-page .profile-hero,
+.public-profile-page .profile-hero,
+.public-profile-hero {
+  border-bottom: 1px solid var(--gista-divider) !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-content,
+.public-profile-page .profile-content {
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-content .profile-empty,
+.public-profile-page .profile-content .profile-empty {
+  border-top-color: var(--gista-divider) !important;
+}
+
+
+/* Dark-mode post cards: override the light card background declared by
+   formal-architecture.css, which is loaded after theme.css. Keep post copy
+   bright and fully opaque for comfortable reading. */
+html[data-theme="dark"] .feed > .profile-gist,
+html[data-theme="dark"] .profile-content .profile-gist,
+html[data-theme="dark"] .profile-gists > .profile-gist,
+html[data-theme="dark"] .profile-page .profile-post-grid > .profile-gist,
+html[data-theme="dark"] .profile-page .profile-saved-gist {
+  background: #17151c !important;
+  background-color: #17151c !important;
+  color: #f7f5fa !important;
+  border-color: #2b2732 !important;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .feed .profile-gist-content,
+html[data-theme="dark"] .feed .profile-gist-content > p,
+html[data-theme="dark"] .profile-content .profile-gist-content,
+html[data-theme="dark"] .profile-content .profile-gist-content > p,
+html[data-theme="dark"] .profile-gists .profile-gist-content,
+html[data-theme="dark"] .profile-gists .profile-gist-content > p,
+html[data-theme="dark"] .profile-page .profile-gist-content,
+html[data-theme="dark"] .profile-page .profile-gist-content > p,
+html[data-theme="dark"] .profile-page .profile-gist > p {
+  color: #f7f5fa !important;
+  -webkit-text-fill-color: #f7f5fa !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+html[data-theme="dark"] .feed .profile-gist .identity > span,
+html[data-theme="dark"] .profile-page .profile-gist .identity > span,
+html[data-theme="dark"] .profile-gist .gist-status {
+  color: #c4bdce !important;
+  -webkit-text-fill-color: #c4bdce !important;
+  opacity: 1 !important;
+}
+
+html[data-theme="dark"] .feed .profile-gist .category,
+html[data-theme="dark"] .profile-page .profile-gist .category {
+  background: #211b2b !important;
+  color: #d8c8ed !important;
+  -webkit-text-fill-color: #d8c8ed !important;
+  border-color: #3a2d4d !important;
+}
+
+
+/* Profile cover-to-bio card edge: charcoal only in dark mode.
+   Keep the Home feed's existing post separator rules untouched. */
+html[data-theme="dark"] .profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-hero {
+  border-color: #302c38 !important;
+}
+html[data-theme="dark"] .profile-page .profile-cover,
+html[data-theme="dark"] .public-profile-page .profile-cover,
+html[data-theme="dark"] .public-profile-hero .profile-cover {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Settings cards and their header use the same charcoal boundary in dark mode. */
+html[data-theme="dark"] .settings-header {
+  border-bottom: 1px solid #302c38 !important;
+}
+html[data-theme="dark"] .settings-header + .feed > .create-card,
+html[data-theme="dark"] .settings-header + .settings-loading .settings-skeleton-card {
+  border-color: #302c38 !important;
+  box-shadow: none !important;
+}
+
+/* Audit of section separators outside Home: Profile, Settings and Search.
+   Use a quiet charcoal boundary in dark mode; keep Gista purple accents intact. */
+html[data-theme="dark"] .profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-page .profile-hero,
+html[data-theme="dark"] .public-profile-hero,
+html[data-theme="dark"] .profile-page .profile-content,
+html[data-theme="dark"] .public-profile-page .profile-content,
+html[data-theme="dark"] .profile-page .profile-tabs,
+html[data-theme="dark"] .profile-page .profile-reply,
+html[data-theme="dark"] .settings-header,
+html[data-theme="dark"] .settings-loading .settings-skeleton-card,
+html[data-theme="dark"] .settings-header + .feed > .create-card,
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .search-tabs,
+html[data-theme="dark"] .search-person-result,
+html[data-theme="dark"] .search-results .profile-gist,
+html[data-theme="dark"] .simple-header {
+  border-color: #302c38 !important;
+  box-shadow: none !important;
+}
+
+html[data-theme="dark"] .search-tabs {
+  box-shadow: 0 1px 0 #302c38 !important;
+}
+
+html[data-theme="dark"] .profile-page .profile-tabs button:not(.active),
+html[data-theme="dark"] .profile-page .profile-tabs a:not(.active) {
+  border-bottom-color: #302c38 !important;
+}
+
+/* The remaining white line is the bottom edge of the Profile page header
+   (Home | Profile | Settings), immediately above the user's profile card.
+   Target that header itself; do not alter the Home feed separators. */
+html[data-theme="dark"] .profile-page > .profile-header {
+  border-bottom: 1px solid #302c38 !important;
+  box-shadow: none !important;
+  outline: 0 !important;
+}
+
+/* Authentication is a fixed branded surface, not part of the in-app theme.
+   Keep the purple backdrop and white sign-in/sign-up panel in BOTH themes. */
+html[data-theme="dark"] .auth-page {
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-color: #9C2BFF !important;
+  color: #17151c !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #17151c !important;
+  border-color: #e5e0eb !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card h1,
+html[data-theme="dark"] .auth-page .auth-card p,
+html[data-theme="dark"] .auth-page .auth-card label,
+html[data-theme="dark"] .auth-page .auth-card .auth-brand > span,
+html[data-theme="dark"] .auth-page .auth-card .switch,
+html[data-theme="dark"] .auth-page .auth-card .forgot {
+  color: #17151c !important;
+  -webkit-text-fill-color: #17151c !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .auth-page .auth-card input:not([type="checkbox"]) {
+  background: #fff !important;
+  background-color: #fff !important;
+  color: #17151c !important;
+  border-color: #ddd8e6 !important;
+  -webkit-text-fill-color: #17151c !important;
+  color-scheme: light !important;
+}
+html[data-theme="dark"] .auth-page .auth-card input::placeholder {
+  color: #8b8792 !important;
+  -webkit-text-fill-color: #8b8792 !important;
+}
+
+
+/* The divider between Followers and Following is a single charcoal line in dark mode. */
+html[data-theme="dark"] .profile-page .profile-hero .profile-stats.profile-stats-two > .profile-stat-item:first-child {
+  border-right: 1px solid #302c38 !important;
+}
+
+/* Keep Gista Login purple with white lettering in BOTH light and dark modes.
+   Apply this to the actual auth primary action so the theme cannot invert it. */
+.auth-page .auth-card .primary,
+html[data-theme="dark"] .auth-page .auth-card .primary {
+  background: #9C2BFF !important;
+  background-color: #9C2BFF !important;
+  color: #fff !important;
+  -webkit-text-fill-color: #fff !important;
+  border: 1px solid #9C2BFF !important;
+  color-scheme: light !important;
+}
+
+/* Dark-mode Settings loading state: the page, skeleton cards and shimmer bars
+   must use dark surfaces from the first loading frame, not white placeholders. */
+html[data-theme="dark"] .settings-loading {
+  background: #0f0d12 !important;
+  color: #f7f5fa !important;
+}
+html[data-theme="dark"] .settings-loading .settings-skeleton-card {
+  background: #17151c !important;
+  background-color: #17151c !important;
+  color: #f7f5fa !important;
+  border: 1px solid #302c38 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .settings-loading .settings-skeleton-card span,
+html[data-theme="dark"] .settings-loading .settings-skeleton-card::before,
+html[data-theme="dark"] .settings-loading .settings-skeleton-card::after {
+  background: #302b38 !important;
+  background-color: #302b38 !important;
+  border-color: #302b38 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .settings-loading .settings-skeleton-card span:nth-child(2) {
+  opacity: .78 !important;
+}
+html[data-theme="dark"] .settings-loading .settings-skeleton-card span:nth-child(3) {
+  opacity: .58 !important;
+}
+
+html[data-theme="dark"] .auth-page .auth-card .auth-message {
+  background: #f4efff !important;
+  background-color: #f4efff !important;
+  color: #8B1AF2 !important;
+  -webkit-text-fill-color: #8B1AF2 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
