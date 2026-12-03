@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: [{ url: "/gista-icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icon: [{ url: "/gista-icon.PNG", sizes: "512x512", type: "image/png" }],
     apple: [{ url: "/apple-touch-icon.PNG", sizes: "180x180", type: "image/png" }],
   },
 };
