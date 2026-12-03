@@ -14,9 +14,12 @@ import {
 
 function GistaMark({ small = false }: { small?: boolean }) {
   return (
-    <span className={small ? "gista-mark gista-mark-small" : "gista-mark"} aria-hidden="true">
-      <span>G</span>
-    </span>
+    <img
+      className={small ? "gista-mark-image gista-mark-image-small" : "gista-mark-image"}
+      src="/Gista-logo.PNG"
+      alt=""
+      aria-hidden="true"
+    />
   );
 }
 
