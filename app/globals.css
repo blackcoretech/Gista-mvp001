@@ -1729,3 +1729,37 @@ html[data-theme="dark"] .feed .profile-gist-actions {
 .feed .profile-gist-actions {
   border-top: 1px solid #000000 !important;
 }
+
+
+/* Consistent charcoal separators in both light and dark themes:
+   post-to-post boundaries and the divider above engagement metrics. */
+.feed > .profile-gist,
+.profile-gists > .profile-gist {
+  border-top: 1px solid #302c38 !important;
+  border-bottom: 1px solid #302c38 !important;
+}
+.feed .profile-gist-actions,
+.profile-gists .profile-gist-actions {
+  border-top: 1px solid #302c38 !important;
+}
+.home-feed-chrome::after {
+  background: #302c38 !important;
+}
+html[data-theme="dark"] .feed > .profile-gist,
+html[data-theme="dark"] .profile-gists > .profile-gist {
+  border-top-color: #302c38 !important;
+  border-bottom-color: #302c38 !important;
+}
+html[data-theme="dark"] .feed .profile-gist-actions,
+html[data-theme="dark"] .profile-gists .profile-gist-actions {
+  border-top-color: #302c38 !important;
+}
+
+/* Restore clear, full-strength Gista wordmark on the onboarding/auth screen. */
+.auth-brand > span {
+  color: #17151c !important;
+  -webkit-text-fill-color: #17151c !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  font-weight: 850 !important;
+}
