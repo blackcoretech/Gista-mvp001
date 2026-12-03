@@ -114,8 +114,7 @@ export default function HomePage(){
     let timer:number|null=null;
     void supabase.auth.getSession().then(({data})=>{
       if(!active)return;
-      // Signed-in users should never see the opening splash when returning Home.
-      if(data.session?.user){setSplashFinished(true);return;}
+      // Show the splash once on a fresh app launch; sessionStorage prevents it on internal navigation.
       const splashKey="gista:opening-splash-complete";
       try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
       timer=window.setTimeout(()=>{if(!active)return;setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
