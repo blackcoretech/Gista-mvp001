@@ -121,3 +121,53 @@ html[data-theme="dark"] .auth-card .auth-brand > span {
 .profile-page .profile-empty {
   border-top-color: #302c38 !important;
 }
+
+
+/* Subtle, translucent separators: a single charcoal hairline, never solid black or white. */
+:root {
+  --gista-divider: rgba(48, 44, 56, 0.13);
+}
+html[data-theme="dark"] {
+  --gista-divider: rgba(48, 44, 56, 0.52);
+}
+
+/* Feed and profile posts: one quiet boundary between posts. */
+.feed > .profile-gist,
+.profile-gists > .profile-gist,
+.profile-content .profile-gist {
+  border-top: 0 !important;
+  border-bottom: 1px solid var(--gista-divider) !important;
+  box-shadow: none !important;
+}
+.feed .profile-gist-actions,
+.profile-gists .profile-gist-actions,
+.profile-content .profile-gist-actions {
+  border-top: 1px solid var(--gista-divider) !important;
+  box-shadow: none !important;
+}
+.feed > .profile-gist::before,
+.feed > .profile-gist::after,
+.profile-gists > .profile-gist::before,
+.profile-gists > .profile-gist::after,
+.profile-content .profile-gist::before,
+.profile-content .profile-gist::after {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Profile card/content boundary uses the same low-contrast hairline. */
+.profile-page .profile-hero,
+.public-profile-page .profile-hero,
+.public-profile-hero {
+  border-bottom: 1px solid var(--gista-divider) !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-content,
+.public-profile-page .profile-content {
+  border-top: 0 !important;
+  box-shadow: none !important;
+}
+.profile-page .profile-content .profile-empty,
+.public-profile-page .profile-content .profile-empty {
+  border-top-color: var(--gista-divider) !important;
+}
