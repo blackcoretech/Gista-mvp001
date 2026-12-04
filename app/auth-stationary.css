@@ -121,14 +121,24 @@
 
 /* Compact Home Screen installation guidance on the onboarding/auth card. */
 .auth-card .home-screen-install {
+  position: sticky;
+  top: 0;
+  z-index: 3;
   display: grid;
   gap: 4px;
+  width: 100%;
+  box-sizing: border-box;
+  align-self: stretch;
   margin: 0 0 14px;
   padding: 10px 12px;
   border: 1px solid #e8ddf6;
   border-radius: 12px;
   background: #f8f3ff;
   color: #30213f;
+  overflow-wrap: anywhere;
+  flex: 0 0 auto;
+  animation: none !important;
+  transition: none !important;
 }
 .auth-card .home-screen-install strong {
   font-size: 12px;
