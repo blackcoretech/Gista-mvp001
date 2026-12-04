@@ -61,6 +61,12 @@ export default function AuthPage(){
     <div className="brand auth-brand"><img className="auth-brand-logo" src="/gista-logo%20.PNG" alt="Gista" width="72" height="72" /><span>Gista</span></div>
     <h1>{mode==="login"?"Welcome back":"Create your account"}</h1>
     <p>Come talk. Express yourself. Join the conversation.</p>
+    <aside className="home-screen-install" aria-label="Add Gista to your Home Screen">
+      <strong>Add Gista to your Home Screen</strong>
+      <span>Keep the conversations close and open Gista with one tap.</span>
+      <small><b>iPhone:</b> In Safari, tap Share, then “Add to Home Screen”.</small>
+      <small><b>Android:</b> Open your browser menu, then choose “Install app” or “Add to Home screen”.</small>
+    </aside>
     {mode==="signup"&&<div className="signup-steps" aria-label="Getting started"><span><b>1</b> Create account</span><i>→</i><span><b>2</b> Set up profile</span><i>→</i><span><b>3</b> Start talking</span></div>}
     <form onSubmit={submit}>
       {mode==="signup"&&<label>Username<div style={{position:"relative"}}><span aria-hidden="true" style={{position:"absolute",left:16,top:"50%",transform:"translateY(-50%)",color:"#77727f",pointerEvents:"none"}}>@</span><input type="text" required minLength={3} maxLength={30} autoCapitalize="none" autoCorrect="off" spellCheck={false} value={username} onChange={e=>setUsername(e.target.value.toLowerCase().replace(/^@+/,""))} placeholder="username" className="username-field" style={{paddingLeft:44}}/></div><small style={{display:"block",marginTop:5,color:"#77727f"}}>Your unique Gista username. Use 3–30 letters, numbers or underscores.</small></label>}
