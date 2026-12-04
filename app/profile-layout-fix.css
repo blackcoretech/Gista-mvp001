@@ -189,3 +189,174 @@
  .profile-hero-with-cover .profile-photo-wrap { margin-top: -36px; }
  .profile-content { padding-left: 10px; padding-right: 10px; }
 }
+
+
+/* Installed-home-screen viewport containment: own Profile screen only.
+   Prevent profile cards and their controls from exceeding the iPhone viewport. */
+.profile-page,
+.profile-page * {
+  box-sizing: border-box;
+}
+.profile-page {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+}
+.profile-page .profile-header {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding-left: max(12px, env(safe-area-inset-left, 0px));
+  padding-right: max(12px, env(safe-area-inset-right, 0px));
+}
+.profile-page .profile-wrap {
+  width: 100%;
+  max-width: 680px;
+  min-width: 0;
+  margin-left: auto;
+  margin-right: auto;
+}
+.profile-page .profile-hero,
+.profile-page .profile-editor,
+.profile-page .profile-content,
+.profile-page .profile-gist,
+.profile-page .profile-reply {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.profile-page .profile-hero-with-cover .profile-cover {
+  max-width: none;
+}
+.profile-page .profile-identity-row,
+.profile-page .profile-identity-copy,
+.profile-page .profile-name-line,
+.profile-page .profile-stats,
+.profile-page .profile-actions {
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-page .profile-identity-row {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.profile-page .profile-identity-copy,
+.profile-page .profile-identity-copy h1 {
+  overflow-wrap: anywhere;
+}
+.profile-page .profile-actions {
+  flex-wrap: wrap;
+}
+.profile-page .profile-tabs {
+  width: 100%;
+  min-width: 0;
+}
+.profile-page .profile-tabs button,
+.profile-page .profile-tabs a {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding-left: 3px;
+  padding-right: 3px;
+}
+.profile-page .profile-gist-meta {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.profile-page .profile-gist-meta > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.profile-page .profile-gist-content,
+.profile-page .profile-reply,
+.profile-page .profile-saved-posts,
+.profile-page .profile-gists {
+  min-width: 0;
+  max-width: 100%;
+}
+.profile-page .profile-gist img,
+.profile-page .gist-media,
+.profile-page .profile-gist audio,
+.profile-page .profile-editor input,
+.profile-page .profile-editor textarea {
+  max-width: 100%;
+}
+@media (max-width: 480px) {
+  .profile-page .profile-wrap {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+  .profile-page .profile-hero.profile-hero-with-cover {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .profile-page .profile-content {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .profile-page .profile-tabs button,
+  .profile-page .profile-tabs a {
+    font-size: 12px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}
+
+
+/* iPhone installed-app safe area: keep the Profile header and Settings control
+   fully below the status/battery area. The page reserves exactly the same
+   top inset so its content begins below the fixed header. */
+.profile-page {
+  padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.profile-page > .profile-header {
+  top: 0 !important;
+  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: max(14px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(14px, env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+}
+
+/* The main Profile avatar is intentionally larger than post-list avatars. */
+.profile-page .profile-hero-with-cover .profile-photo-wrap {
+  width: 120px !important;
+  height: 120px !important;
+  margin-top: -48px !important;
+  margin-bottom: 10px !important;
+}
+.profile-page .profile-hero-with-cover .profile-photo-wrap .profile-photo {
+  width: 112px !important;
+  height: 112px !important;
+  min-width: 112px !important;
+  min-height: 112px !important;
+  flex-basis: 112px !important;
+}
+
+/* Keep author photos in Home feed post headers compact; leave the composer
+   avatar and all Profile-page avatar sizing untouched. */
+.home-app-shell .feed .post-head > .avatar {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  flex: 0 0 32px !important;
+}
+
+
+/* Installed iPhone PWA: apply the same safe-area correction to the separate
+   User Settings screen. Its page already reserves this space in globals.css;
+   this makes the fixed Settings header occupy that same safe-area-aware height. */
+.settings-page > .settings-header {
+  top: 0 !important;
+  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+}
