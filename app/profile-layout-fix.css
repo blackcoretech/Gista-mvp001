@@ -345,3 +345,18 @@
   min-width: 36px !important;
   flex: 0 0 36px !important;
 }
+
+
+/* Installed iPhone PWA: apply the same safe-area correction to the separate
+   User Settings screen. Its page already reserves this space in globals.css;
+   this makes the fixed Settings header occupy that same safe-area-aware height. */
+.settings-page > .settings-header {
+  top: 0 !important;
+  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+}
