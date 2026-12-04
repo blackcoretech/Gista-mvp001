@@ -1,15 +1,29 @@
 /* Keep Login and Sign Up panels stationary in the same viewport position. */
+/* Keep the Gista purple brand colour visible through the full iPhone/PWA safe area. */
+html:has(.auth-page),
+body:has(.auth-page) {
+  min-height: 100% !important;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+}
 .auth-page {
   position: fixed !important;
   inset: 0 !important;
-  width: 100% !important;
+  width: 100vw !important;
   height: 100vh !important;
   height: 100dvh !important;
-  min-height: 100dvh !important;
+  min-height: 100svh !important;
   display: block !important;
   overflow: hidden !important;
-  padding: 0 !important;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom) !important;
   background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+}
+.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: calc(-1 * env(safe-area-inset-top)) 0 calc(-1 * env(safe-area-inset-bottom));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%);
 }
 .auth-card {
   position: fixed !important;
