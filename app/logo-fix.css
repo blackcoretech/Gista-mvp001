@@ -14,28 +14,31 @@
 }
 
 .gista-splash-logo {
-  width: 104px !important;
-  height: 104px !important;
-  max-width: 30vw !important;
-  max-height: 30vw !important;
+  width: 176px !important;
+  height: 176px !important;
+  max-width: 48vw !important;
+  max-height: 48vw !important;
   border-radius: 0 !important;
 }
 
 .auth-brand-logo {
-  width: 30px !important;
-  height: 30px !important;
-  flex: 0 0 30px !important;
+  width: 136px !important;
+  height: 136px !important;
+  flex: 0 0 136px !important;
   border-radius: 0 !important;
 }
 
 .brand-logo,
 .gista-feed-logo {
-  width: 28px !important;
-  height: 28px !important;
-  flex: 0 0 28px !important;
+  width: 34px !important;
+  height: 34px !important;
+  flex: 0 0 34px !important;
   border-radius: 0 !important;
 }
 
+/* Keep the home mark close to its wordmark; onboarding has a slightly wider breathing gap. */
+.topbar .brand { gap: 6px !important; }
+.auth-brand { gap: 8px !important; }
 
 /* Preserve the original purple onboarding background with the white auth panel on top.
    The purple gradient is part of the established Gista launch/auth design. */
