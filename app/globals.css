@@ -1718,3 +1718,101 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
   visibility: visible !important;
   font-weight: 850 !important;
 }
+
+
+/* Installed PWA: keep Profile > Settings inside the actual phone viewport.
+   Safe-area padding and bounded cards prevent controls from drifting off-screen. */
+.settings-page {
+  width: 100% !important;
+  max-width: 680px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  box-sizing: border-box !important;
+  overflow-x: clip !important;
+  padding: calc(64px + env(safe-area-inset-top, 0px)) 0 calc(104px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.settings-page .settings-header {
+  width: min(100%, 680px) !important;
+  max-width: 100vw !important;
+  box-sizing: border-box !important;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(16px, env(safe-area-inset-right, 0px)) !important;
+}
+.settings-page > .feed {
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  gap: 10px !important;
+}
+.settings-page .create-card,
+.settings-page .settings-loading .settings-skeleton-card {
+  width: calc(100% - 24px) !important;
+  max-width: 680px !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  margin: 12px auto !important;
+  overflow-wrap: anywhere !important;
+}
+.settings-page .create-card > *,
+.settings-page .create-card a,
+.settings-page .create-card button {
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.settings-page .create-card button,
+.settings-page .create-card a {
+  min-height: 44px;
+}
+.settings-page .theme-options {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.settings-page .theme-option {
+  min-width: 0 !important;
+  min-height: 48px !important;
+  padding: 8px 5px !important;
+  box-sizing: border-box !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
+.settings-page .privacy-toggle {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-height: 48px !important;
+  min-width: 0 !important;
+}
+.settings-page .privacy-toggle span {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.settings-page .privacy-checkbox {
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+.settings-page .create-card:last-of-type {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 10px !important;
+}
+.settings-page .create-card:last-of-type button {
+  width: 100% !important;
+  min-height: 46px !important;
+  margin: 0 !important;
+}
+@media (max-width: 360px) {
+  .settings-page .theme-options {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .settings-page .theme-option {
+    justify-content: flex-start !important;
+  }
+}
