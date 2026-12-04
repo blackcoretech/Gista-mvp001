@@ -302,3 +302,46 @@
     padding-right: 2px;
   }
 }
+
+
+/* iPhone installed-app safe area: keep the Profile header and Settings control
+   fully below the status/battery area. The page reserves exactly the same
+   top inset so its content begins below the fixed header. */
+.profile-page {
+  padding-top: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)) !important;
+}
+.profile-page > .profile-header {
+  top: 0 !important;
+  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  padding-top: env(safe-area-inset-top, 0px) !important;
+  padding-left: max(14px, env(safe-area-inset-left, 0px)) !important;
+  padding-right: max(14px, env(safe-area-inset-right, 0px)) !important;
+  box-sizing: border-box !important;
+  align-items: center !important;
+}
+
+/* The main Profile avatar is intentionally larger than post-list avatars. */
+.profile-page .profile-hero-with-cover .profile-photo-wrap {
+  width: 120px !important;
+  height: 120px !important;
+  margin-top: -48px !important;
+  margin-bottom: 10px !important;
+}
+.profile-page .profile-hero-with-cover .profile-photo-wrap .profile-photo {
+  width: 112px !important;
+  height: 112px !important;
+  min-width: 112px !important;
+  min-height: 112px !important;
+  flex-basis: 112px !important;
+}
+
+/* Keep author photos in Home feed post headers compact; leave the composer
+   avatar and all Profile-page avatar sizing untouched. */
+.home-app-shell .feed .post-head > .avatar {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  flex: 0 0 36px !important;
+}
