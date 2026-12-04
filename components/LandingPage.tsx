@@ -15,7 +15,7 @@ import {
 function GistaMark({ small = false }: { small?: boolean }) {
   return (
     <img
-      src="/Gista-logo.PNG"
+      src="/gista-icon.PNG"
       alt="Gista"
       className={small ? "landing-brand-logo landing-brand-logo-small" : "landing-brand-logo"}
       style={{ width: small ? 28 : 40, height: small ? 28 : 40, objectFit: "contain", borderRadius: 0 }}
