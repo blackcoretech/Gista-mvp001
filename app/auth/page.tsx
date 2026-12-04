@@ -21,6 +21,9 @@ export default function AuthPage(){
   const [loading,setLoading]=useState(false);
   const [returnTo,setReturnTo]=useState("/");
   useEffect(()=>{
+    router.prefetch(safeInternalPath(returnTo));
+  },[returnTo,router]);
+  useEffect(()=>{
     const params=new URLSearchParams(window.location.search);
     const requestedMode=params.get("mode");
     if(requestedMode==="signup"||requestedMode==="login")setMode(requestedMode);
@@ -30,7 +33,7 @@ export default function AuthPage(){
     if(error==="verification_failed")setMessage("Email verification failed or the link has expired. Please request a new verification email.");
     else if(error==="missing_verification_token")setMessage("This verification link is incomplete. Please request a new verification email.");
   },[]);
-  function goBack(){const destination=safeInternalPath(returnTo);router.replace(destination);router.refresh();}
+  function goBack(){router.replace(safeInternalPath(returnTo));}
   async function submit(e:React.FormEvent){
     e.preventDefault();
     if(mode==="signup"&&!/^[a-z0-9_]{3,30}$/.test(username.trim().replace(/^@+/,"").toLowerCase())){setMessage("Username must be 3–30 characters using letters, numbers, or underscores.");return;}
