@@ -14,25 +14,25 @@
 }
 
 .gista-splash-logo {
-  width: 104px !important;
-  height: 104px !important;
-  max-width: 30vw !important;
-  max-height: 30vw !important;
+  width: 168px !important;
+  height: 168px !important;
+  max-width: 42vw !important;
+  max-height: 42vw !important;
   border-radius: 0 !important;
 }
 
 .auth-brand-logo {
-  width: 30px !important;
-  height: 30px !important;
-  flex: 0 0 30px !important;
+  width: 48px !important;
+  height: 48px !important;
+  flex: 0 0 48px !important;
   border-radius: 0 !important;
 }
 
 .brand-logo,
 .gista-feed-logo {
-  width: 28px !important;
-  height: 28px !important;
-  flex: 0 0 28px !important;
+  width: 44px !important;
+  height: 44px !important;
+  flex: 0 0 44px !important;
   border-radius: 0 !important;
 }
 
