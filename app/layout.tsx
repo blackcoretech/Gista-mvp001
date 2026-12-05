@@ -48,6 +48,7 @@ export default function RootLayout({ children, modal }: { children: React.ReactN
   return (
     <html lang="en">
       <head>
+        <link rel="preload" as="image" href="/apple-touch-icon.PNG" fetchPriority="high" />
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.PNG" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <script
