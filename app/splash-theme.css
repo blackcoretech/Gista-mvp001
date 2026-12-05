@@ -1,13 +1,45 @@
-/* Gista launch experience: keep the supplied mark visible until startup is ready. */
-.gista-splash {
-  min-height: 100svh;
-  min-height: 100dvh;
-  width: 100%;
+/* Gista launch experience: keep the full-bleed purple treatment isolated to the splash. */
+html:has(main.gista-splash),
+body:has(main.gista-splash) {
+  margin: 0 !important;
+  min-height: 100% !important;
+  background-color: #9C2BFF !important;
+  background-image: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-attachment: fixed !important;
+}
+
+body:has(main.gista-splash) {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+}
+
+main.gista-splash {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999;
+  width: auto !important;
+  height: auto !important;
+  min-height: 100% !important;
+  box-sizing: border-box;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+  background-color: #9C2BFF !important;
+  background-image: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-attachment: fixed !important;
+  isolation: isolate;
   overflow: hidden;
 }
+
+main.gista-splash::before {
+  content: "";
+  position: fixed;
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%);
+}
+
 .gista-splash-logo {
   display: block;
   width: 240px;
