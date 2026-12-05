@@ -1,24 +1,43 @@
-/* Gista launch experience: the splash alone covers the full iPhone viewport, including the home-indicator safe area. */
-html:has(.gista-splash),
-body:has(.gista-splash) {
-  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+/* Gista launch experience: keep the full-bleed purple treatment isolated to the splash. */
+html:has(main.gista-splash),
+body:has(main.gista-splash) {
+  margin: 0 !important;
+  min-height: 100% !important;
+  background-color: #9C2BFF !important;
+  background-image: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-attachment: fixed !important;
 }
 
-.gista-splash {
-  position: fixed;
-  inset: 0;
+body:has(main.gista-splash) {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+}
+
+main.gista-splash {
+  position: fixed !important;
+  inset: 0 !important;
   z-index: 9999;
-  width: 100%;
-  height: 100vh;
-  height: 100dvh;
-  min-height: 100vh;
-  min-height: 100dvh;
+  width: auto !important;
+  height: auto !important;
+  min-height: 100% !important;
   box-sizing: border-box;
   display: grid;
   place-items: center;
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left) !important;
+  background-color: #9C2BFF !important;
+  background-image: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
+  background-attachment: fixed !important;
+  isolation: isolate;
   overflow: hidden;
+}
+
+main.gista-splash::before {
+  content: "";
+  position: fixed;
+  inset: calc(-1 * env(safe-area-inset-top)) calc(-1 * env(safe-area-inset-right)) calc(-1 * env(safe-area-inset-bottom)) calc(-1 * env(safe-area-inset-left));
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%);
 }
 
 .gista-splash-logo {
