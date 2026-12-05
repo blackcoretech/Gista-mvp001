@@ -119,16 +119,16 @@ export default function HomePage(){
       setSplashFinished(true);
       return()=>{active=false};
     }
-    // Show the splash once per installed-app document launch, including for
-    // authenticated users. Client-side route remounts share this timeOrigin.
-    const launchKey="gista:standalone-splash-time-origin";
-    const documentLaunch=String(performance.timeOrigin);
+    // Show the splash once per installed-app session, not once per document.
+    // Theme changes or route transitions may cause a document reload; those are
+    // not fresh app launches and must not replay the launch experience.
+    const launchKey="gista:standalone-splash-shown";
     try{
-      if(window.sessionStorage.getItem(launchKey)===documentLaunch){
+      if(window.sessionStorage.getItem(launchKey)==="1"){
         setSplashFinished(true);
         return()=>{active=false};
       }
-      window.sessionStorage.setItem(launchKey,documentLaunch);
+      window.sessionStorage.setItem(launchKey,"1");
     }catch{}
     setSplashFinished(false);
     timer=window.setTimeout(()=>{if(active)setSplashFinished(true)},7000);
