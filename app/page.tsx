@@ -78,6 +78,7 @@ function writeCachedProfile(profile:Profile){try{const raw=window.localStorage.g
 export default function HomePage(){
   const supabase=useMemo(()=>createClient(),[]),router=useRouter();
   const[splashFinished,setSplashFinished]=useState(true);
+  const[expandedPostIds,setExpandedPostIds]=useState<Set<string>>(()=>new Set());
   const[refreshing,setRefreshing]=useState(false);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null);
 
@@ -112,16 +113,27 @@ export default function HomePage(){
   useEffect(()=>{
     let active=true;
     let timer:number|null=null;
-    void supabase.auth.getSession().then(({data})=>{
-      if(!active)return;
-      // Signed-in users should never see the opening splash when returning Home.
-      if(data.session?.user){setSplashFinished(true);return;}
-      const splashKey="gista:opening-splash-complete";
-      try{if(window.sessionStorage.getItem(splashKey)==="1"){setSplashFinished(true);return}}catch{}
-      timer=window.setTimeout(()=>{if(!active)return;setSplashFinished(true);try{window.sessionStorage.setItem(splashKey,"1")}catch{}},7000);
-    });
+    const isInstalledApp=window.matchMedia("(display-mode: standalone)").matches
+      || (navigator as Navigator & {standalone?:boolean}).standalone===true;
+    if(!isInstalledApp){
+      setSplashFinished(true);
+      return()=>{active=false};
+    }
+    // Show the splash once per installed-app document launch, including for
+    // authenticated users. Client-side route remounts share this timeOrigin.
+    const launchKey="gista:standalone-splash-time-origin";
+    const documentLaunch=String(performance.timeOrigin);
+    try{
+      if(window.sessionStorage.getItem(launchKey)===documentLaunch){
+        setSplashFinished(true);
+        return()=>{active=false};
+      }
+      window.sessionStorage.setItem(launchKey,documentLaunch);
+    }catch{}
+    setSplashFinished(false);
+    timer=window.setTimeout(()=>{if(active)setSplashFinished(true)},7000);
     return()=>{active=false;if(timer)window.clearTimeout(timer)};
-  },[supabase]);
+  },[]);
   useEffect(()=>{if(splashFinished&&authChecked&&!user)router.replace("/auth?mode=login")},[splashFinished,authChecked,user,router]);
   const initialLoadDone=useRef(false); const loadedFeedKey=useRef(""); const feedRequestId=useRef(0); const postsRef=useRef<Post[]>([]);
   const feedCacheMaxAge=FEED_CACHE_MAX_AGE_MS;
@@ -291,7 +303,15 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
       <div className="feed">
         {loading&&posts.length===0?<div className="feed-skeleton"><div className="skeleton-post"/><div className="skeleton-post"/></div>:feedError&&posts.length===0?<div className="empty-state"><h3>We couldn&apos;t load the Posts</h3><p>{feedError}</p><button className="primary small" onClick={()=>void loadPosts(user)}>Try again</button></div>:posts.length===0?<div className="empty-state"><h3>No Posts yet</h3><p>{tab==="Following"?"Follow people to see their Posts here.":"Be the first person to create a Post."}</p></div>:posts.map((p,i)=><article className="profile-gist" key={p.id}>
           <div className="post-head">{p.is_anonymous?<><span className="avatar" aria-label="Anonymous" style={{background:p.anonymous_avatar_color||"#7B2FFF",color:"#fff",display:"grid",placeItems:"center",fontSize:20}}>👻</span><div className="identity"><strong className="anonymous-name">{p.anonymous_alias||"Anonymous"}</strong><span>• {formatRelativeTime(p.created_at)}</span></div></>:<><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} className={p.profiles?.username==="gista_official"?"avatar brand-feed-avatar":"avatar"}>{p.profiles?.username==="gista_official"?<img src="/gista-logo%20.PNG" alt="Gista" loading={i<6?"eager":"lazy"} fetchPriority={i<3?"high":"auto"} decoding="async" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:p.profiles?.avatar_url?<img src={p.profiles.avatar_url} alt="" loading={i<6?"eager":"lazy"} fetchPriority={i<3?"high":"auto"} decoding="async" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:p.profiles?.display_name?.[0]?.toUpperCase()||"G"}</Link><div className="identity"><Link href={p.profiles?.username?"/profile/"+p.profiles.username:"/profile"} style={{display:"inline-flex",flexDirection:"row",flexWrap:"nowrap",alignItems:"center",alignSelf:"flex-start",gap:4,maxWidth:"100%",textDecoration:"none",lineHeight:1.2}}><strong style={{display:"inline",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{p.profiles?.display_name??"Gista User"}</strong><VerifiedBadge profileId={p.author_id||""}/></Link><span>@{p.profiles?.username??"user"} · {formatRelativeTime(p.created_at)}</span></div></>}<span className="category">{p.category}</span></div>
-          <Link className="profile-gist-content" href={"/post/"+p.id}>{p.body&&<p>{p.body}</p>} {p.content_type==="photo"&&p.media_url&&<img className="gist-media" src={p.media_url} alt="Post" loading={i===0?"eager":"lazy"}/>}</Link>
+          <div className="profile-gist-content">
+            {p.body&&<>
+              <Link className="profile-gist-body-link" href={"/post/"+p.id}>
+                <p>{p.body.length>280&&!expandedPostIds.has(p.id)?p.body.slice(0,280).trimEnd()+"…":p.body}</p>
+              </Link>
+              {p.body.length>280&&<button type="button" className="post-expand-toggle" aria-expanded={expandedPostIds.has(p.id)} onClick={()=>setExpandedPostIds(current=>{const next=new Set(current);if(next.has(p.id))next.delete(p.id);else next.add(p.id);return next})}>{expandedPostIds.has(p.id)?"Show less":"Show more"}</button>}
+            </>}
+            {p.content_type==="photo"&&p.media_url&&<Link href={"/post/"+p.id}><img className="gist-media" src={p.media_url} alt="Post" loading={i===0?"eager":"lazy"}/></Link>}
+          </div>
           {p.content_type==="voice"&&p.media_url&&<div className="profile-gist-voice"><VoicePlayer src={p.media_url}/></div>}
           {p.participantCount>0&&<JoinedParticipants postId={p.id} participantCount={p.participantCount} previewParticipants={p.participants}/>}
           <div className="actions profile-gist-actions"><button type="button" className={p.liked?"liked":""} onClick={()=>void toggleLike(p)} disabled={busy===p.id+"l"} aria-label="Like Post"><Heart size={18} fill={p.liked?"currentColor":"none"}/> {p.likes}</button><Link className="feed-action-link" href={"/post/"+p.id+"?comments=1"} aria-label="Comments"><MessageCircle size={18}/> {p.responses}</Link><button type="button" onClick={()=>void sharePost(p)} aria-label="Share Post"><Share2 size={18}/> {p.shares}</button><button type="button" className={p.saved?"saved-action":""} onClick={()=>void toggleSave(p)} disabled={busy===p.id+"s"} aria-label={p.saved?"Unsave Post":"Save Post"} title={p.saved?"Unsave post":"Save post"}><Bookmark size={18} fill={p.saved?"currentColor":"none"}/> {p.saves}</button></div>
