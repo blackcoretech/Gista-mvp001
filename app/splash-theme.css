@@ -1,8 +1,12 @@
 /* Gista launch experience: keep the supplied mark visible until startup is ready. */
 .gista-splash {
-  min-height: 100svh;
-  min-height: 100dvh;
+  position: fixed;
+  inset: 0;
+  min-height: 100%;
+  height: 100%;
   width: 100%;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: border-box;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
@@ -26,4 +30,10 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .gista-splash-logo { animation: none; }
+}
+
+/* Keep the iPhone status/home-indicator safe areas purple during launch. */
+html:has(.gista-splash),
+body:has(.gista-splash) {
+  background: linear-gradient(135deg, #B54EFF 0%, #9C2BFF 52%, #8B1AF2 100%) !important;
 }
