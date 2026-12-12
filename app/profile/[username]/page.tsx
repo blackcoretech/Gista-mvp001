@@ -179,7 +179,7 @@ export default function PublicProfile() {
       <span className="profile-settings" aria-hidden="true" />
     </header>
     <section className="profile-wrap">
-      <section className="profile-hero profile-hero-with-cover public-profile-hero">
+      <section className="profile-hero profile-hero-with-cover">
         <div className="profile-cover">{profile.cover_url && <img src={profile.cover_url} alt="" />}</div>
         <div className="profile-identity-row">
           <div className="profile-photo-wrap">
@@ -187,7 +187,7 @@ export default function PublicProfile() {
               {profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
             </div>
           </div>
-          {me?.id !== profile.id && <button className="profile-primary profile-edit-pill" type="button" onClick={() => void toggleFollow()}>{following ? "Unfollow" : "Follow"}</button>}
+          {me?.id !== profile.id && }
         </div>
         <div className="profile-identity-copy">
           <h1 style={{ display: "block", width: "100%", maxWidth: "100%" }}><span className="profile-name-line" style={{ display: "inline-flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", gap: 5, maxWidth: "100%", verticalAlign: "middle", whiteSpace: "nowrap" }}><span className="profile-display-name" style={{ display: "inline-block", minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.display_name ?? "Gista User"}</span>{profile.id && <VerifiedBadge profileId={profile.id} />}</span></h1>
