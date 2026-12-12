@@ -2085,3 +2085,16 @@ html[data-theme="dark"] .comments-only .comment-composer textarea{background:#21
 
 /* Anonymous feed identity uses the exact same 40px avatar footprint as regular accounts. */
 .feed-avatar-wrap>.anonymous-feed-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important;overflow:hidden;font-size:20px!important;}
+
+
+/* Compact social-style comment composer; keep voice recording tools available on demand. */
+.comment-composer .comment-composer-tools{display:flex;align-items:center;justify-content:flex-start;margin:4px 0 0}
+.comment-composer .comment-voice-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 10px;border:0;border-radius:10px;background:rgba(139,26,242,.09);color:#8B1AF2;font-size:13px;font-weight:700}
+.comment-composer .comment-voice-toggle svg{flex:0 0 auto}
+.comment-composer .voice-comment-recorder{margin-top:8px}
+.comment-composer textarea{min-height:48px!important;height:48px!important;max-height:110px!important;resize:vertical!important}
+html[data-theme="dark"] .comment-composer .comment-voice-toggle{background:rgba(156,43,255,.16);color:#c58cff}
+html[data-theme="dark"] .comment-composer{background:#1a1720!important;border-color:#332b3e!important}
+html[data-theme="dark"] .comment-composer textarea{color:#f5f1fa!important}
+html[data-theme="dark"] .comment-composer textarea::placeholder{color:#a69caf!important}
+html[data-theme="dark"] .comment-composer .voice-comment-recorder{background:#211c29!important;border-color:#3a3047!important}
