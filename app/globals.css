@@ -1816,3 +1816,247 @@ html[data-theme="dark"] .bottom-nav.formal-bottom-nav {
     justify-content: flex-start !important;
   }
 }
+
+
+/* Focused mobile action-screen corrections: safe areas, usable controls and true dark surfaces. */
+.create-page {
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  width: 100% !important;
+  padding: 0 0 max(20px, env(safe-area-inset-bottom, 0px)) !important;
+  overflow-x: clip !important;
+}
+.create-page > .simple-header {
+  position: relative !important;
+  z-index: 2 !important;
+  width: 100% !important;
+  height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(64px + env(safe-area-inset-top, 0px)) !important;
+  box-sizing: border-box !important;
+  padding: env(safe-area-inset-top, 0px) max(16px, env(safe-area-inset-left, 0px)) 0 max(16px, env(safe-area-inset-right, 0px)) !important;
+}
+.create-page > .simple-header strong {
+  text-align: center !important;
+  flex: 1 1 auto !important;
+}
+.create-page > .simple-header > a,
+.create-page > .simple-header > button {
+  flex: 0 0 auto !important;
+  min-width: 58px !important;
+  min-height: 44px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.create-page .create-card {
+  width: min(680px, calc(100% - 24px)) !important;
+  max-width: 680px !important;
+  min-width: 0 !important;
+  margin: 12px auto 20px !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+.create-page .create-card > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.create-page .format-row {
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+.create-page .format-row button {
+  min-height: 48px !important;
+  justify-content: center !important;
+}
+.create-page .voice-recorder-card,
+.create-page .voice-preview-panel {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
+.create-page .voice-recorder-card {
+  padding: 14px !important;
+}
+.create-page .voice-preview-panel .voice-note {
+  min-width: 0 !important;
+}
+.create-page .category-label {
+  display: block !important;
+  margin-top: 14px !important;
+}
+.create-page #post-category {
+  min-height: 48px !important;
+}
+.comment-composer {
+  box-sizing: border-box !important;
+  width: calc(100% - 24px) !important;
+  max-width: 660px !important;
+  margin: 0 auto 14px !important;
+  padding: 14px !important;
+}
+.comment-composer textarea {
+  min-height: 88px !important;
+  height: 88px !important;
+  max-height: 180px !important;
+  overflow-y: auto !important;
+  resize: vertical !important;
+}
+.comment-composer .voice-comment-recorder {
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 12px !important;
+}
+.comment-composer .voice-record-main,
+.comment-composer-actions .primary {
+  min-height: 48px !important;
+}
+.comment-composer-actions {
+  position: sticky !important;
+  bottom: env(safe-area-inset-bottom, 0px) !important;
+  z-index: 2 !important;
+  padding: 10px 0 0 !important;
+}
+.comment-composer-actions .primary {
+  width: 100% !important;
+}
+.post-detail-content {
+  min-width: 0 !important;
+  padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)) !important;
+}
+.post-detail-content:has(.comments-only) {
+  width: 100% !important;
+  max-width: 680px !important;
+}
+.comments-only {
+  min-height: calc(100dvh - 64px - env(safe-area-inset-top, 0px)) !important;
+  padding-top: 14px !important;
+}
+.comments-only > h2 {
+  padding-left: 16px !important;
+  padding-right: 16px !important;
+}
+body:has(.create-page) .bottom-nav,
+body:has(.create-page) .feed-tabs,
+body:has(.post-detail-content) .bottom-nav,
+body:has(.post-detail-content) .feed-tabs,
+body:has(.post-detail-content) .home-feed-chrome {
+  display: none !important;
+}
+
+/* Dark theme: action pages and every nested composer/recording surface stay dark. */
+html[data-theme="dark"] body:has(.create-page),
+html[data-theme="dark"] body:has(.post-detail-content),
+html[data-theme="dark"] .create-page,
+html[data-theme="dark"] .post-detail-content,
+html[data-theme="dark"] .comments-section,
+html[data-theme="dark"] .comments-section .comment {
+  background: #100e14 !important;
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .create-page > .simple-header {
+  background: #17151c !important;
+  border-bottom-color: #2b2732 !important;
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .create-page .create-card,
+html[data-theme="dark"] .comment-composer,
+html[data-theme="dark"] .reply-composer {
+  background: #17151c !important;
+  color: #f5f1fa !important;
+  border: 1px solid #393044 !important;
+}
+html[data-theme="dark"] .create-page .create-card textarea,
+html[data-theme="dark"] .create-page .create-card select,
+html[data-theme="dark"] .comment-composer textarea,
+html[data-theme="dark"] .reply-composer textarea {
+  background: #100e14 !important;
+  color: #f5f1fa !important;
+  border-color: #393044 !important;
+}
+html[data-theme="dark"] .create-page .create-card textarea::placeholder,
+html[data-theme="dark"] .comment-composer textarea::placeholder,
+html[data-theme="dark"] .reply-composer textarea::placeholder {
+  color: #aaa2b4 !important;
+  opacity: 1 !important;
+}
+html[data-theme="dark"] .create-page .format-row {
+  border-top-color: #393044 !important;
+}
+html[data-theme="dark"] .create-page .format-row button {
+  background: #241d2e !important;
+  color: #b54eff !important;
+}
+html[data-theme="dark"] .create-page .voice-recorder-card,
+html[data-theme="dark"] .comment-composer .voice-recorder-card {
+  background: #100e14 !important;
+  border: 1px solid #393044 !important;
+  color: #f5f1fa !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .voice-recorder-heading,
+html[data-theme="dark"] .voice-recorder-live,
+html[data-theme="dark"] .voice-preview-label {
+  color: #f0eafa !important;
+}
+html[data-theme="dark"] .voice-limit,
+html[data-theme="dark"] .voice-recorder-hint {
+  color: #aaa2b4 !important;
+}
+html[data-theme="dark"] .voice-preview-panel {
+  background: #211b2a !important;
+  border-color: #393044 !important;
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .voice-preview-panel .voice-note {
+  background: #17151c !important;
+  border: 1px solid #393044 !important;
+}
+html[data-theme="dark"] .voice-recorder-card .voice-record-main {
+  background: #9c2bff !important;
+  color: #fff !important;
+}
+html[data-theme="dark"] .voice-recorder-card .voice-record-main.is-recording {
+  background: #49246b !important;
+}
+html[data-theme="dark"] .comments-section h2,
+html[data-theme="dark"] .comments-section .comment-head strong,
+html[data-theme="dark"] .comments-section .comment > p,
+html[data-theme="dark"] .comments-section .reply > p,
+html[data-theme="dark"] .comments-section .comment-actions button {
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .comments-section .comment-head .comment-display-name {
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .comments-section .comment-head .comment-meta,
+html[data-theme="dark"] .comments-section .comment-head .comment-username,
+html[data-theme="dark"] .comments-section .comment-head .comment-timestamp,
+html[data-theme="dark"] .comments-section .comment-actions .like-count {
+  color: #aaa2b4 !important;
+}
+html[data-theme="dark"] .comments-section .comment,
+html[data-theme="dark"] .comments-section .comment-composer {
+  border-color: #2b2732 !important;
+}
+html[data-theme="dark"] .comment-composer-actions {
+  border-top-color: #393044 !important;
+  background: #17151c !important;
+}
+html[data-theme="dark"] .comments-section .replies-list {
+  border-left-color: #393044 !important;
+}
+html[data-theme="dark"] .comments-section .profile-empty {
+  color: #c7bfd1 !important;
+}
+@media (max-width: 480px) {
+  .create-page .create-card {
+    width: calc(100% - 20px) !important;
+    margin-top: 10px !important;
+    padding: 14px !important;
+  }
+  .comment-composer {
+    width: calc(100% - 20px) !important;
+    padding: 12px !important;
+  }
+}
