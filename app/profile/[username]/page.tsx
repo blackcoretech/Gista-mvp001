@@ -184,7 +184,7 @@ export default function PublicProfile() {
         <div className="profile-identity-row">
           <div className="profile-photo-wrap">
             <div className="profile-photo">
-              {profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
+              {profile.username === "gista_official" ? <img src="/gista-logo%20.PNG" alt="Gista" /> : profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
             </div>
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function PublicProfile() {
           {posts.map((post) => <article className="profile-gist" key={post.id}>
             <div className="post-head">
               <Link href={"/profile/" + profile.username} className="avatar" aria-label="Open profile">
-                {profile.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} /> : (profile.display_name?.[0]?.toUpperCase() ?? "G")}
+                {profile.username === "gista_official" ? <img src="/gista-logo%20.PNG" alt="Gista" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : profile.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} /> : (profile.display_name?.[0]?.toUpperCase() ?? "G")}
               </Link>
               <div className="identity"><Link href={"/profile/" + profile.username} style={{ display: "inline-flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", alignSelf: "flex-start", gap: 4, maxWidth: "100%", textDecoration: "none", lineHeight: 1.2 }}><strong style={{ display: "inline", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.display_name ?? "Gista User"}</strong><VerifiedBadge profileId={profile.id} /></Link><span>@{profile.username} · {formatRelativeTime(post.created_at)}</span></div>
               <span className="category">{post.category}</span>
