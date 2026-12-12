@@ -2061,10 +2061,11 @@ html[data-theme="dark"] .comments-section .profile-empty {
   }
 }
 
-/* Requested Home feed follow control: purple plus attached to the profile photo. */
-.feed-avatar-wrap{position:relative;display:block;flex:0 0 42px;width:42px;height:42px;overflow:visible}
-.feed-avatar-wrap>.avatar{display:block;width:42px;height:42px}
-.feed-avatar-follow{position:absolute;right:-4px;bottom:-4px;z-index:3;width:22px;height:22px;min-width:22px;min-height:22px;padding:0;border:2px solid var(--app-bg,#fff);border-radius:50%;display:grid;place-items:center;background:#9C2BFF;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);cursor:pointer}
+/* Home feed follow control: TikTok-style purple plus centred beneath the avatar. Keep each avatar at the same size as the other feed avatars. */
+.feed-avatar-wrap{position:relative;display:block;flex:0 0 40px;width:40px;height:40px;overflow:visible}
+.feed-avatar-wrap>.avatar{display:block;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important;overflow:hidden}
+.feed-avatar-wrap>.avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.feed-avatar-follow{position:absolute;left:50%;bottom:-8px;right:auto;top:auto;transform:translateX(-50%);z-index:3;width:21px;height:21px;min-width:21px;min-height:21px;padding:0;border:2px solid var(--app-bg,#fff);border-radius:50%;display:grid;place-items:center;background:#9C2BFF;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);cursor:pointer}
 .feed-avatar-follow:disabled{opacity:.65}
 html[data-theme="dark"] .feed-avatar-follow{border-color:#17151c;background:#9C2BFF;color:#fff}
 
