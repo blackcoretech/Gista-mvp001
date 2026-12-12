@@ -131,7 +131,7 @@ export default function HomePage(){
       window.sessionStorage.setItem(launchKey,"1");
     }catch{}
     setSplashFinished(false);
-    timer=window.setTimeout(()=>{if(active)setSplashFinished(true)},7000);
+    timer=window.setTimeout(()=>{if(active)setSplashFinished(true)},4000);
     return()=>{active=false;if(timer)window.clearTimeout(timer)};
   },[]);
   useEffect(()=>{if(splashFinished&&authChecked&&!user)router.replace("/auth?mode=login")},[splashFinished,authChecked,user,router]);
