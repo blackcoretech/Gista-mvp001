@@ -2060,3 +2060,66 @@ html[data-theme="dark"] .comments-section .profile-empty {
     padding: 12px !important;
   }
 }
+
+/* Home feed follow control: TikTok-style purple plus centred beneath the avatar. Keep each avatar at the same size as the other feed avatars. */
+.feed-avatar-wrap{position:relative;display:block;flex:0 0 40px;width:40px;height:40px;overflow:visible}
+.feed-avatar-wrap>.avatar{display:block;width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important;overflow:hidden}
+.feed-avatar-wrap>.avatar>img{width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important}
+.feed-avatar-follow{position:absolute;left:50%;bottom:-8px;right:auto;top:auto;transform:translateX(-50%);z-index:3;width:21px;height:21px;min-width:21px;min-height:21px;padding:0;border:2px solid var(--app-bg,#fff);border-radius:50%;display:grid;place-items:center;background:#9C2BFF;color:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18);cursor:pointer}
+.feed-avatar-follow:disabled{opacity:.65}
+html[data-theme="dark"] .feed-avatar-follow{border-color:#17151c;background:#9C2BFF;color:#fff}
+
+/* Comments-only view: keep the composer reachable at the bottom while comments scroll above it. */
+.comments-only{padding-bottom:250px!important}
+.comments-only .comment-composer{position:fixed!important;left:50%!important;bottom:0!important;transform:translateX(-50%)!important;z-index:12000!important;width:min(680px,calc(100% - 16px))!important;max-width:680px!important;margin:0!important;padding:9px 10px calc(9px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box!important;border-radius:16px 16px 0 0!important;box-shadow:0 -5px 22px rgba(0,0,0,.10)!important;background:#fff!important}
+.comments-only .comment-composer textarea{display:block!important;width:100%!important;height:58px!important;min-height:58px!important;max-height:90px!important;resize:none!important;margin:0 0 7px!important;padding:10px 12px!important;box-sizing:border-box!important;border-radius:14px!important}
+.comments-only .comment-composer .voice-comment-recorder{padding:7px 9px!important;margin:0 0 7px!important;border-radius:12px!important}
+.comments-only .comment-composer .voice-recorder-heading{font-size:13px!important;margin-bottom:5px!important}
+.comments-only .comment-composer .voice-record-main{min-height:38px!important;padding:7px 10px!important;font-size:14px!important}
+.comments-only .comment-composer-actions{position:static!important;padding:0!important;border:0!important;background:transparent!important}
+.comments-only .comment-composer-actions .primary{min-height:42px!important}
+html[data-theme="dark"] .comments-only .comment-composer{background:#17151c!important;border:1px solid #393044!important;box-shadow:0 -5px 22px rgba(0,0,0,.32)!important}
+html[data-theme="dark"] .comments-only .comment-composer textarea{background:#211b2a!important;color:#f5f1fa!important;border-color:#393044!important}
+@media(max-width:480px){.comments-only{padding-bottom:250px!important}.comments-only .comment-composer{width:100%!important;border-radius:16px 16px 0 0!important}}
+
+
+/* Anonymous feed identity uses the exact same 40px avatar footprint as regular accounts. */
+.feed-avatar-wrap>.anonymous-feed-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important;overflow:hidden;font-size:20px!important;}
+
+
+/* Compact social-style comment composer; keep voice recording tools available on demand. */
+.comment-composer .comment-composer-tools{display:flex;align-items:center;justify-content:flex-start;margin:4px 0 0}
+.comment-composer .comment-voice-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px;padding:6px 10px;border:0;border-radius:10px;background:rgba(139,26,242,.09);color:#8B1AF2;font-size:13px;font-weight:700}
+.comment-composer .comment-voice-toggle svg{flex:0 0 auto}
+.comment-composer .voice-comment-recorder{margin-top:8px}
+.comment-composer textarea{min-height:48px!important;height:48px!important;max-height:110px!important;resize:vertical!important}
+html[data-theme="dark"] .comment-composer .comment-voice-toggle{background:rgba(156,43,255,.16);color:#c58cff}
+html[data-theme="dark"] .comment-composer{background:#1a1720!important;border-color:#332b3e!important}
+html[data-theme="dark"] .comment-composer textarea{color:#f5f1fa!important}
+html[data-theme="dark"] .comment-composer textarea::placeholder{color:#a69caf!important}
+html[data-theme="dark"] .comment-composer .voice-comment-recorder{background:#211c29!important;border-color:#3a3047!important}
+
+
+/* Gista conversation layout: familiar social comments with compact inline composer. */
+.comments-only{padding-bottom:118px!important;min-height:calc(100dvh - 64px - env(safe-area-inset-top,0px))!important}
+.comments-only .comments-list{padding-bottom:8px}
+.comments-only .comment-composer{display:flex!important;align-items:center!important;gap:8px!important;left:50%!important;bottom:0!important;width:min(680px,100%)!important;margin:0!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))!important;border-radius:16px 16px 0 0!important;box-sizing:border-box!important}
+.comments-only .comment-composer textarea{flex:1 1 auto!important;width:0!important;min-width:0!important;height:42px!important;min-height:42px!important;max-height:88px!important;margin:0!important;padding:10px 13px!important;border:1px solid #e8e2ef!important;border-radius:22px!important;background:#f7f5fa!important;font-size:15px!important}
+.comments-only .comment-composer .comment-composer-tools{display:flex!important;align-items:center!important;margin:0!important}
+.comments-only .comment-composer .comment-voice-toggle{width:38px!important;height:38px!important;min-height:38px!important;padding:0!important;border-radius:50%!important;background:transparent!important;font-size:0!important;color:#8B1AF2!important}
+.comments-only .comment-composer .comment-voice-toggle svg{width:21px;height:21px}
+.comments-only .comment-composer .comment-composer-actions{display:flex!important;flex:0 0 auto!important;margin:0!important;padding:0!important;border:0!important}
+.comments-only .comment-composer .comment-composer-actions .primary{width:auto!important;min-width:0!important;flex:0 0 auto!important;padding:9px 13px!important;border-radius:20px!important;font-size:13px!important}
+.comments-only .comment-composer .voice-comment-recorder{position:absolute!important;left:10px!important;right:10px!important;bottom:calc(100% + 8px)!important;margin:0!important;padding:12px!important;border-radius:16px!important;box-shadow:0 4px 24px rgba(0,0,0,.18)!important}
+.comments-section .comment-head .avatar{display:grid!important;width:36px!important;height:36px!important;min-width:36px!important;overflow:hidden!important;border-radius:50%!important}
+.comments-section .comment-head .avatar .avatar-image{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.comments-section .comment>p,.comments-section .comment>.voice-player,.comments-section .comment>.voice-note{margin:7px 0 4px 46px!important}
+.comments-section .comment-actions{margin:7px 0 0 46px!important;gap:18px!important}
+.comments-section .replies-list{margin:9px 0 0 46px!important;padding-left:13px!important;border-left:2px solid #e8e2ef!important}
+.comments-section .reply-composer{margin:9px 0 0 46px!important}
+.comments-section .comment{padding:13px 16px!important}
+html[data-theme="dark"] .comments-only .comment-composer{background:#17141d!important;border-color:#342b40!important}
+html[data-theme="dark"] .comments-only .comment-composer textarea{background:#24202b!important;border-color:#3a3344!important;color:#f5f1fa!important}
+html[data-theme="dark"] .comments-only .comment-composer textarea::placeholder{color:#a69daf!important}
+html[data-theme="dark"] .comments-section .replies-list{border-left-color:#39313f!important}
+html[data-theme="dark"] .comments-section .comment{border-top-color:#2b2631!important}

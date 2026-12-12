@@ -113,16 +113,34 @@ export default function PublicProfile() {
 
   useEffect(() => { void load(); }, [supabase, username]);
 
+  // Reflect follow/unfollow changes made from the Home feed or another profile surface.
+  useEffect(() => {
+    if (!profile?.id) return;
+    const onFollowChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ followerId: string; followingId: string; delta: number }>).detail;
+      if (!detail || !detail.delta) return;
+      if (detail.followingId === profile.id) {
+        setCounts((current) => ({ ...current, followers: Math.max(0, current.followers + detail.delta) }));
+        if (detail.followerId === me?.id) setFollowing(detail.delta > 0);
+      }
+      if (detail.followerId === profile.id) {
+        setCounts((current) => ({ ...current, following: Math.max(0, current.following + detail.delta) }));
+      }
+    };
+    window.addEventListener("gista:follow-change", onFollowChange);
+    return () => window.removeEventListener("gista:follow-change", onFollowChange);
+  }, [profile?.id, me?.id]);
+
   async function toggleFollow() {
     if (!me) { router.push("/auth"); return; }
     if (!profile || me.id === profile.id) return;
     if (following) {
       const { error } = await supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", profile.id);
-      if (!error) { setFollowing(false); setCounts((current) => ({ ...current, followers: Math.max(0, current.followers - 1) })); }
+      if (!error) { setFollowing(false); setCounts((current) => ({ ...current, followers: Math.max(0, current.followers - 1) })); window.dispatchEvent(new CustomEvent("gista:follow-change",{detail:{followerId:me.id,followingId:profile.id,delta:-1}})); }
       return;
     }
     const { error } = await supabase.from("follows").insert({ follower_id: me.id, following_id: profile.id });
-    if (!error) { setFollowing(true); setCounts((current) => ({ ...current, followers: current.followers + 1 })); }
+    if (!error) { setFollowing(true); setCounts((current) => ({ ...current, followers: current.followers + 1 })); window.dispatchEvent(new CustomEvent("gista:follow-change",{detail:{followerId:me.id,followingId:profile.id,delta:1}})); }
   }
 
   async function toggleLike(post: PublicPost) {
@@ -161,7 +179,7 @@ export default function PublicProfile() {
       <span className="profile-settings" aria-hidden="true" />
     </header>
     <section className="profile-wrap">
-      <section className="profile-hero profile-hero-with-cover public-profile-hero">
+      <section className="profile-hero profile-hero-with-cover">
         <div className="profile-cover">{profile.cover_url && <img src={profile.cover_url} alt="" />}</div>
         <div className="profile-identity-row">
           <div className="profile-photo-wrap">
@@ -169,7 +187,6 @@ export default function PublicProfile() {
               {profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
             </div>
           </div>
-          {me?.id !== profile.id && <button className="profile-primary profile-edit-pill" type="button" onClick={() => void toggleFollow()}>{following ? "Unfollow" : "Follow"}</button>}
         </div>
         <div className="profile-identity-copy">
           <h1 style={{ display: "block", width: "100%", maxWidth: "100%" }}><span className="profile-name-line" style={{ display: "inline-flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", gap: 5, maxWidth: "100%", verticalAlign: "middle", whiteSpace: "nowrap" }}><span className="profile-display-name" style={{ display: "inline-block", minWidth: 0, maxWidth: "100%", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.display_name ?? "Gista User"}</span>{profile.id && <VerifiedBadge profileId={profile.id} />}</span></h1>
