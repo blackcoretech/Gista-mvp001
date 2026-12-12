@@ -113,16 +113,34 @@ export default function PublicProfile() {
 
   useEffect(() => { void load(); }, [supabase, username]);
 
+  // Reflect follow/unfollow changes made from the Home feed or another profile surface.
+  useEffect(() => {
+    if (!profile?.id) return;
+    const onFollowChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ followerId: string; followingId: string; delta: number }>).detail;
+      if (!detail || !detail.delta) return;
+      if (detail.followingId === profile.id) {
+        setCounts((current) => ({ ...current, followers: Math.max(0, current.followers + detail.delta) }));
+        if (detail.followerId === me?.id) setFollowing(detail.delta > 0);
+      }
+      if (detail.followerId === profile.id) {
+        setCounts((current) => ({ ...current, following: Math.max(0, current.following + detail.delta) }));
+      }
+    };
+    window.addEventListener("gista:follow-change", onFollowChange);
+    return () => window.removeEventListener("gista:follow-change", onFollowChange);
+  }, [profile?.id, me?.id]);
+
   async function toggleFollow() {
     if (!me) { router.push("/auth"); return; }
     if (!profile || me.id === profile.id) return;
     if (following) {
       const { error } = await supabase.from("follows").delete().eq("follower_id", me.id).eq("following_id", profile.id);
-      if (!error) { setFollowing(false); setCounts((current) => ({ ...current, followers: Math.max(0, current.followers - 1) })); }
+      if (!error) { setFollowing(false); setCounts((current) => ({ ...current, followers: Math.max(0, current.followers - 1) })); window.dispatchEvent(new CustomEvent("gista:follow-change",{detail:{followerId:me.id,followingId:profile.id,delta:-1}})); }
       return;
     }
     const { error } = await supabase.from("follows").insert({ follower_id: me.id, following_id: profile.id });
-    if (!error) { setFollowing(true); setCounts((current) => ({ ...current, followers: current.followers + 1 })); }
+    if (!error) { setFollowing(true); setCounts((current) => ({ ...current, followers: current.followers + 1 })); window.dispatchEvent(new CustomEvent("gista:follow-change",{detail:{followerId:me.id,followingId:profile.id,delta:1}})); }
   }
 
   async function toggleLike(post: PublicPost) {
