@@ -2081,3 +2081,7 @@ html[data-theme="dark"] .feed-avatar-follow{border-color:#17151c;background:#9C2
 html[data-theme="dark"] .comments-only .comment-composer{background:#17151c!important;border:1px solid #393044!important;box-shadow:0 -5px 22px rgba(0,0,0,.32)!important}
 html[data-theme="dark"] .comments-only .comment-composer textarea{background:#211b2a!important;color:#f5f1fa!important;border-color:#393044!important}
 @media(max-width:480px){.comments-only{padding-bottom:250px!important}.comments-only .comment-composer{width:100%!important;border-radius:16px 16px 0 0!important}}
+
+
+/* Anonymous feed identity uses the exact same 40px avatar footprint as regular accounts. */
+.feed-avatar-wrap>.anonymous-feed-avatar{width:40px!important;height:40px!important;min-width:40px!important;flex:0 0 40px!important;border-radius:50%!important;overflow:hidden;font-size:20px!important;}
