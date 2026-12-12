@@ -174,6 +174,27 @@ export default function ProfilePage() {
 
   useEffect(() => { void loadProfile(); }, [supabase]);
 
+  // Keep the logged-in user's Followers/Following totals in sync with follows made elsewhere in Gista.
+  useEffect(() => {
+    if (!profile?.id) return;
+    const onFollowChange = (event: Event) => {
+      const detail = (event as CustomEvent<{ followerId: string; followingId: string; delta: number }>).detail;
+      if (!detail || !detail.delta) return;
+      setStats((current) => {
+        const next = {
+          ...current,
+          followers: detail.followingId === profile.id ? Math.max(0, current.followers + detail.delta) : current.followers,
+          following: detail.followerId === profile.id ? Math.max(0, current.following + detail.delta) : current.following,
+        };
+        const snapshot = readOwnProfileSnapshot(profile.id);
+        if (snapshot) writeOwnProfileSnapshot(profile.id, { ...snapshot, stats: next });
+        return next;
+      });
+    };
+    window.addEventListener("gista:follow-change", onFollowChange);
+    return () => window.removeEventListener("gista:follow-change", onFollowChange);
+  }, [profile?.id]);
+
   // Keep this profile current when one of the user's Posts is edited elsewhere.
   useEffect(() => {
     if (!profile?.id) return;
