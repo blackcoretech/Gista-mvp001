@@ -11,6 +11,22 @@ function reply(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
+async function listFilesRecursively(
+  admin: ReturnType<typeof createClient>,
+  bucket: string,
+  prefix: string,
+): Promise<string[]> {
+  const { data, error } = await admin.storage.from(bucket).list(prefix, { limit: 1000 });
+  if (error) throw new Error(`Could not list ${bucket} files: ${error.message}`);
+  const files: string[] = [];
+  for (const item of data ?? []) {
+    const path = `${prefix}/${item.name}`;
+    if (item.id) files.push(path);
+    else files.push(...await listFilesRecursively(admin, bucket, path));
+  }
+  return files;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
@@ -31,25 +47,14 @@ Deno.serve(async (req: Request) => {
 
   const admin = createClient(url, serviceKey);
   try {
-    // Remove every file owned by the account, including profile media and nested
-    // anonymous uploads. Storage cleanup happens before deleting the auth user.
-    const { data: ownedObjects, error: ownedError } = await admin
-      .schema("storage").from("objects")
-      .select("bucket_id,name")
-      .in("bucket_id", ["gist-audio", "gist-media", "profile-media"])
-      .eq("owner_id", user.id);
-    if (ownedError) throw new Error("Could not identify account media for deletion: " + ownedError.message);
-
-    const byBucket = new Map<string, string[]>();
-    for (const object of ownedObjects ?? []) {
-      const list = byBucket.get(object.bucket_id) ?? [];
-      list.push(object.name);
-      byBucket.set(object.bucket_id, list);
-    }
-    for (const [bucket, paths] of byBucket) {
-      if (!paths.length) continue;
-      const { error } = await admin.storage.from(bucket).remove(paths);
-      if (error) throw new Error(`Could not remove ${bucket} files: ${error.message}`);
+    // Existing uploads are stored under the account's UUID folder. Walk nested
+    // folders and clean all three media buckets before deleting the auth user.
+    for (const bucket of ["gist-audio", "gist-media", "profile-media"]) {
+      const paths = await listFilesRecursively(admin, bucket, user.id);
+      for (let offset = 0; offset < paths.length; offset += 100) {
+        const { error } = await admin.storage.from(bucket).remove(paths.slice(offset, offset + 100));
+        if (error) throw new Error(`Could not remove ${bucket} files: ${error.message}`);
+      }
     }
 
     const { error: deletionError } = await admin.auth.admin.deleteUser(user.id);
