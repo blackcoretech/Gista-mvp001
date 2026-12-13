@@ -190,7 +190,7 @@ export default function AdminVerificationPage() {
   const checkedCount = Object.values(checks).filter(Boolean).length;
   return <main className="verification-page">
     <header className="verification-header">
-      <Link href="/admin" className="verification-brand"><span className="verification-mark">G</span><span>Gista <small>ADMIN</small></span></Link>
+      <Link href="/admin" className="verification-brand"><img className="verification-mark" src="/gista-icon.PNG" alt="" /><span>Gista <small>ADMIN</small></span></Link>
       <div><span className="verification-role">{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/users">User management</Link><Link href="/admin/verification" aria-current="page">Public figure verification</Link><Link href="/admin/analytics">Analytics</Link></div>
     </header>
     <div className="verification-container">

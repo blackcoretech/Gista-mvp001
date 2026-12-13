@@ -19,7 +19,7 @@ type Ticket = {
   created_at: string; updated_at: string; reviewed_by: string | null;
 };
 type AdminRecord = { user_id: string; role: Role; created_at: string; added_by: string | null };
-type Content = { id: string; body: string | null; content_type?: string; author_id: string };
+type Content = { id: string; body: string | null; content_type?: string; author_id?: string };
 type AnonymousAdminPost = { id:string; body:string|null; content_type:string; media_url:string|null; anonymous_alias:string|null; created_at:string; moderation_status:string; anonymous_review_status:string };
 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid #eeeaf4", borderRadius: 16, padding: 16 };
@@ -82,7 +82,7 @@ export default function AdminPage() {
     const replyIds = reportList.map((r) => r.reply_id).filter((id): id is string => Boolean(id));
     const [profileResult, postResult, responseResult, replyResult] = await Promise.all([
       profileIds.length ? supabase.from("profiles").select("id,username,display_name").in("id", profileIds) : Promise.resolve({ data: [] }),
-      postIds.length ? supabase.from("posts").select("id,body,content_type,author_id").in("id", postIds) : Promise.resolve({ data: [] }),
+      postIds.length ? supabase.from("posts").select("id,body,content_type").in("id", postIds) : Promise.resolve({ data: [] }),
       responseIds.length ? supabase.from("responses").select("id,body,content_type,author_id").in("id", responseIds) : Promise.resolve({ data: [] }),
       replyIds.length ? supabase.from("replies").select("id,body,content_type,author_id").in("id", replyIds) : Promise.resolve({ data: [] }),
     ]);
@@ -232,7 +232,7 @@ export default function AdminPage() {
   const contentText = (r: Report) => content[contentId(r)]?.body ?? (r.target_user_id ? "Profile report" : "Content unavailable or no text attached.");
 
   return <main className="admin-page">
-    <header className="admin-header"><Link className="admin-brand" href="/"><span className="admin-mark">G</span><span>Gista <small>ADMIN</small></span></Link><div className="admin-header-right"><span className={"admin-role "+(role==="owner"?"owner":"")}>{role==="owner"?"Founder / Owner":"Administrator"}</span><Link href="/admin/users">User Management</Link><Link href="/admin/verification">Public Figure Verification</Link><Link href="/admin/analytics">Analytics</Link><Link href="/settings">Exit admin</Link></div></header>
+    <header className="admin-header"><Link className="admin-brand" href="/"><img className="admin-mark" src="/gista-icon.PNG" alt="" /><span>Gista <small>ADMIN</small></span></Link><div className="admin-header-right"><span className={"admin-role "+(role==="owner"?"owner":"")}>{role==="owner"?"Founder / Owner":"Administrator"}</span><Link href="/admin/users">User Management</Link><Link href="/admin/verification">Public Figure Verification</Link><Link href="/admin/analytics">Analytics</Link>{role==="owner"&&<Link href="/admin/legal-disclosures">Legal disclosure</Link>}<Link href="/settings">Exit admin</Link></div></header>
     <div className="admin-container">
       <div className="admin-title-row"><div><p className="admin-eyebrow">PRIVATE CONTROL CENTRE</p><h1>Admin dashboard</h1><p className="admin-subtitle">Review reports, respond to complaints, and keep Gista safe.</p></div><button style={button} onClick={() => role && void loadDashboard(userId, role)}>Refresh</button></div>
       <section className="admin-stats">
@@ -255,24 +255,23 @@ export default function AdminPage() {
           <h3>{contentLabel(r)} reported: {r.reason}</h3>
           <p className="admin-content-preview">{contentText(r)}</p>
           {r.details&&<p className="admin-detail"><strong>Reporter’s details:</strong> {r.details}</p>}
-          <div className="admin-meta"><span>Reported by <strong>{personName(r.reporter_id)}</strong></span>{r.target_user_id&&<span>Target <strong>{personName(r.target_user_id)}</strong></span>}{content[r.post_id??r.response_id??r.reply_id??""]?.author_id&&<span>Content author <strong>{personName(content[r.post_id??r.response_id??r.reply_id??""]!.author_id)}</strong></span>}</div>
+          <div className="admin-meta"><span>Reported by <strong>{personName(r.reporter_id)}</strong></span>{r.target_user_id&&<span>Target <strong>{personName(r.target_user_id)}</strong></span>}{content[r.post_id??r.response_id??r.reply_id??""]?.author_id&&<span>Content author <strong>{personName(content[r.post_id??r.response_id??r.reply_id??""]!.author_id!)}</strong></span>}</div>
           <label className="admin-field">Moderator notes<textarea value={notes[r.id]??r.moderation_notes??""} onChange={(e)=>setNotes((prev)=>({...prev,[r.id]:e.target.value}))} placeholder="Optional internal note…" maxLength={2000}/></label>
           <div className="admin-actions"><button disabled={busy===r.id} style={{...button,background:"#f3effb",color:"#5b21b6"}} onClick={()=>void updateReport(r,"reviewed")}>Mark reviewed</button><button disabled={busy===r.id} style={button} onClick={()=>void updateReport(r,"action_taken")}>Action taken</button>{r.post_id&&<button disabled={busy===r.id} style={{...button,background:"#b42318"}} onClick={()=>void removeReportedPost(r)}>Remove Post</button>}<button disabled={busy===r.id} className="admin-secondary" onClick={()=>void updateReport(r,"dismissed")}>Dismiss</button>{r.post_id&&<Link href={"/post/"+r.post_id} target="_blank" className="admin-link">View Post ↗</Link>}</div>
         </article>)}
       </section>}
 
       {tab==="anonymous"&&<section className="admin-list">
-        <div className="admin-section-heading"><div><h2>Anonymous post review</h2><p>Review content using its anonymous identity only. Author account details are not available in this queue.</p></div><span>{anonymousPosts.filter(p=>p.anonymous_review_status==="pending_review").length} awaiting review</span></div>
-        {anonymousPosts.length===0?<div className="admin-empty"><strong>No anonymous submissions</strong><p>New anonymous posts will appear here for review.</p></div>:anonymousPosts.map(post=><article className="admin-item" key={post.id}>
-          <div className="admin-item-top"><span className={"admin-status "+(post.anonymous_review_status==="pending_review"?"status-pending":post.anonymous_review_status==="approved"?"status-reviewed":"status-action_taken")}>{post.anonymous_review_status==="pending_review"?"Under review":post.anonymous_review_status==="approved"?"Approved":"Rejected"}</span><time>{new Date(post.created_at).toLocaleString()}</time></div>
+        <div className="admin-section-heading"><div><h2>Anonymous post moderation</h2><p>Anonymous posts publish immediately. Remove only content that violates Gista’s Community Guidelines. The author’s account identity stays hidden.</p></div><span>{anonymousPosts.filter(p=>p.moderation_status==="visible").length} published</span></div>
+        {anonymousPosts.length===0?<div className="admin-empty"><strong>No anonymous posts yet</strong><p>Published anonymous posts will appear here for moderation when needed.</p></div>:anonymousPosts.map(post=><article className="admin-item" key={post.id}>
+          <div className="admin-item-top"><span className={"admin-status "+(post.moderation_status==="removed"?"status-action_taken":"status-reviewed")}>{post.moderation_status==="removed"?"Removed":"Published"}</span><time>{new Date(post.created_at).toLocaleString()}</time></div>
           <h3>{post.anonymous_alias||"Anonymous"} · {post.content_type}</h3>
-          <p className="admin-detail">Anonymous ID: <code>{post.id}</code></p>
+          <p className="admin-detail">Anonymous post ID: <code>{post.id}</code></p>
           {post.body&&<p className="admin-content-preview">{post.body}</p>}
           {post.media_url&&post.content_type==="photo"&&<img src={post.media_url} alt="Anonymous post attachment" style={{maxWidth:"100%",borderRadius:12}}/>}
-          {post.anonymous_review_status==="pending_review"&&<div className="admin-actions">
-            <button style={button} disabled={busy===post.id} onClick={async()=>{setBusy(post.id);setError("");const {data,error}=await supabase.rpc("review_anonymous_post",{p_post_id:post.id,p_decision:"approved"});if(error||data!==true)setError(error?.message||"Approval failed. Refresh and try again.");else{setMessage("Anonymous post approved and published to the Home feed.");try{await supabase.channel("gista-anonymous-post-approvals").send({type:"broadcast",event:"approved",payload:{postId:post.id}})}catch{}await loadDashboard(userId,role!);}setBusy("");}}>Approve & publish</button>
-            <button style={{...button,background:"#b42318"}} disabled={busy===post.id} onClick={async()=>{setBusy(post.id);setError("");const {data,error}=await supabase.rpc("review_anonymous_post",{p_post_id:post.id,p_decision:"rejected"});if(error||data!==true)setError(error?.message||"Rejection failed. Refresh and try again.");else{setMessage("Anonymous post rejected and kept out of the feed.");await loadDashboard(userId,role!);}setBusy("");}}>Reject</button>
-          </div>}
+          {post.moderation_status!=="removed"&&<><label className="admin-field">Removal reason<textarea value={notes[post.id]??""} onChange={e=>setNotes(prev=>({...prev,[post.id]:e.target.value}))} placeholder="Explain which Community Guideline this post violates…" maxLength={1000}/></label><div className="admin-actions">
+            <button style={{...button,background:"#b42318"}} disabled={busy===post.id||!(notes[post.id]??"").trim()} onClick={async()=>{const reason=(notes[post.id]??"").trim();if(!reason)return;if(!confirm("Remove this anonymous post from Gista? This action will be recorded in the moderation audit log."))return;setBusy(post.id);setError("");const {data,error}=await supabase.rpc("moderate_anonymous_post",{p_post_id:post.id,p_reason:reason});if(error||data!==true)setError(error?.message||"Removal failed. Refresh and try again.");else{setMessage("Anonymous post removed. The moderation action was recorded.");setNotes(prev=>({...prev,[post.id]:""}));await loadDashboard(userId,role!);}setBusy("");}}>Remove anonymous post</button>
+          </div></>}
         </article>)}
       </section>}
       {tab==="complaints"&&<section className="admin-list">
