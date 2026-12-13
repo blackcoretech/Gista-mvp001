@@ -193,3 +193,60 @@ html[data-theme="dark"] .analytics-page .analytics-note{color:#aaa1b2!important}
  .admin-header-right .admin-role,.users-header>div .users-role,.verification-header>div .verification-role{grid-column:1/-1;justify-self:start;min-height:0;width:auto;padding:8px 12px;background:var(--adm-primary-soft)!important;border-color:color-mix(in srgb,var(--adm-primary) 15%,transparent);}
  .admin-header-right>a[aria-current="page"],.users-header>div>a[aria-current="page"],.verification-header>div>a[aria-current="page"]{border-color:var(--adm-primary);background:var(--adm-primary-soft);color:var(--adm-primary)!important;}
 }
+
+
+/* Keep every admin section on the same stable mobile shell. */
+@media (max-width: 640px) {
+  html, body { max-width:100%; overflow-x:hidden; }
+  .admin-page,.users-page,.verification-page,.analytics-page {
+    width:100%; max-width:100%; min-width:0; overflow-x:clip; box-sizing:border-box;
+  }
+  .admin-page *, .users-page *, .verification-page *, .analytics-page * { box-sizing:border-box; }
+  .admin-header,.users-header,.verification-header {
+    display:flex; flex-direction:column; align-items:stretch; justify-content:flex-start;
+    width:100%; max-width:100%; min-width:0; padding:14px 16px 13px; gap:13px;
+  }
+  .admin-brand,.users-brand,.verification-brand {
+    display:flex; align-items:center; align-self:flex-start; gap:11px;
+    width:auto; max-width:100%; min-width:0; flex:0 0 auto;
+  }
+  .admin-mark,.users-mark,.verification-mark {
+    display:block; width:46px; height:46px; min-width:46px; min-height:46px;
+    flex:0 0 46px; object-fit:contain; object-position:center;
+  }
+  .admin-header-right,.users-header>div,.verification-header>div {
+    display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:stretch; justify-content:stretch; gap:8px;
+    width:100%; max-width:100%; min-width:0; margin:0; padding:0;
+    overflow:visible; flex:none;
+  }
+  .admin-header-right>* ,.users-header>div>* ,.verification-header>div>* {
+    display:flex; align-items:center; justify-content:center;
+    min-width:0; max-width:100%; min-height:42px; padding:9px 7px;
+    border:1px solid var(--adm-border); border-radius:11px;
+    background:var(--adm-surface-soft); color:var(--adm-muted)!important;
+    text-align:center; white-space:normal; overflow-wrap:anywhere;
+    font-size:12px !important; line-height:1.25;
+  }
+  .admin-header-right .admin-role,.users-header>div .users-role,.verification-header>div .verification-role {
+    grid-column:1/-1; justify-self:start; width:max-content; max-width:100%;
+    min-height:36px; padding:8px 12px; border-radius:999px;
+    background:var(--adm-primary-soft)!important; color:var(--adm-primary-strong)!important;
+  }
+  .admin-header-right>a[aria-current="page"],.users-header>div>a[aria-current="page"],.verification-header>div>a[aria-current="page"] {
+    background:var(--adm-primary-soft)!important; border-color:var(--adm-primary)!important;
+    color:var(--adm-primary)!important;
+  }
+  .admin-container,.users-container,.verification-container {
+    width:calc(100% - 28px); max-width:1160px; min-width:0;
+    margin:22px auto 0; overflow-wrap:anywhere;
+  }
+  .verification-search,.verification-candidates,.verification-review,.verification-section,
+  .users-search,.users-list,.users-detail,.admin-item,.admin-search {
+    min-width:0; max-width:100%;
+  }
+  .verification-search input,.users-search input,.admin-search input,
+  .verification-search button,.users-search button { min-width:0; max-width:100%; }
+  .verification-search>div,.users-search>div { min-width:0; max-width:100%; }
+  .verification-content-list,.verification-profile-card,.verification-stats { min-width:0; max-width:100%; }
+}
