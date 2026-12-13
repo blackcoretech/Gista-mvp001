@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import "./users.css";
+import "../admin-suite.css";
 
 type Role = "owner" | "admin";
 type UserRow = {
@@ -136,7 +137,7 @@ export default function AdminUsersPage() {
   return <main className="users-page">
     <header className="users-header">
       <Link href="/admin" className="users-brand"><span className="users-mark">G</span><span>Gista <small>ADMIN</small></span></Link>
-      <div><span className="users-role">{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/verification">Public figure verification</Link></div>
+      <div><span className="users-role">{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/users" aria-current="page">User management</Link><Link href="/admin/verification">Public figure verification</Link><Link href="/admin/analytics">Analytics</Link></div>
     </header>
     <div className="users-container">
       <p className="users-eyebrow">TRUST, IDENTITY & SAFETY</p>
