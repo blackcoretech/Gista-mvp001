@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import "./analytics.css";
+import "../admin-suite.css";
 
 type Role = "owner" | "admin";
 type Trend = { day: string; active_users: number; registrations: number; gists: number; responses: number };
@@ -77,7 +78,7 @@ export default function AdminAnalyticsPage() {
   ] as const;
 
   return <main className="admin-page analytics-page">
-    <header className="admin-header"><Link className="admin-brand" href="/admin"><span className="admin-mark">G</span><span>Gista <small>ANALYTICS</small></span></Link><div className="admin-header-right"><span className={"admin-role " + (role === "owner" ? "owner" : "")}>{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Back to admin</Link></div></header>
+    <header className="admin-header"><Link className="admin-brand" href="/admin"><span className="admin-mark">G</span><span>Gista <small>ADMIN</small></span></Link><div className="admin-header-right"><span className={"admin-role " + (role === "owner" ? "owner" : "")}>{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/users">User management</Link><Link href="/admin/verification">Public figure verification</Link><Link href="/admin/analytics" aria-current="page">Analytics</Link></div></header>
     <div className="admin-container">
       <div className="admin-title-row analytics-title"><div><p className="admin-eyebrow">PRIVATE PRODUCT INSIGHTS</p><h1>User analytics</h1><p className="admin-subtitle">Understand active users, returning activity and how people use Gista.</p></div><label className="analytics-period">Period<select value={days} onChange={(event) => setDays(Number(event.target.value))}><option value={7}>7 days</option><option value={30}>30 days</option><option value={90}>90 days</option><option value={365}>12 months</option></select></label></div>
       {error && <div className="admin-error">{error}</div>}

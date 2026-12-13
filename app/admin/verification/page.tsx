@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import "./verification.css";
+import "../admin-suite.css";
 
 type Role = "owner" | "admin";
 type Candidate = {
@@ -190,7 +191,7 @@ export default function AdminVerificationPage() {
   return <main className="verification-page">
     <header className="verification-header">
       <Link href="/admin" className="verification-brand"><span className="verification-mark">G</span><span>Gista <small>ADMIN</small></span></Link>
-      <div><span className="verification-role">{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/analytics">Analytics</Link></div>
+      <div><span className="verification-role">{role === "owner" ? "Founder / Owner" : "Administrator"}</span><Link href="/admin">Dashboard</Link><Link href="/admin/users">User management</Link><Link href="/admin/verification" aria-current="page">Public figure verification</Link><Link href="/admin/analytics">Analytics</Link></div>
     </header>
     <div className="verification-container">
       <p className="verification-eyebrow">TRUST & AUTHENTICITY</p><h1>User verification</h1>

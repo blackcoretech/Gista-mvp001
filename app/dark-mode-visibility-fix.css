@@ -265,3 +265,61 @@ html[data-theme="light"] .comments-section .reply-like.liked .like-count {
   color: #9C2BFF !important;
   -webkit-text-fill-color: #9C2BFF !important;
 }
+
+
+/* Admin dashboard follows the account's resolved theme. */
+html[data-theme="dark"] .admin-page{background:#17151c!important;color:#f7f5fa!important;}
+html[data-theme="dark"] .admin-header,
+html[data-theme="dark"] .admin-stats article,
+html[data-theme="dark"] .admin-item,
+html[data-theme="dark"] .admin-empty,
+html[data-theme="dark"] .admin-search,
+html[data-theme="dark"] .admin-person-result,
+html[data-theme="dark"] .admin-denied{background:#211d27!important;border-color:#342d3d!important;color:#f7f5fa!important;}
+html[data-theme="dark"] .admin-brand,
+html[data-theme="dark"] .admin-title-row h1,
+html[data-theme="dark"] .admin-section-heading h2,
+html[data-theme="dark"] .admin-item h3,
+html[data-theme="dark"] .admin-stats article>strong,
+html[data-theme="dark"] .admin-meta strong,
+html[data-theme="dark"] .admin-person-result strong,
+html[data-theme="dark"] .admin-denied h1{color:#f7f5fa!important;}
+html[data-theme="dark"] .admin-subtitle,
+html[data-theme="dark"] .admin-stats article>span,
+html[data-theme="dark"] .admin-section-heading p,
+html[data-theme="dark"] .admin-section-heading>span,
+html[data-theme="dark"] .admin-meta,
+html[data-theme="dark"] .admin-detail,
+html[data-theme="dark"] .admin-item-top time,
+html[data-theme="dark"] .admin-empty p,
+html[data-theme="dark"] .admin-footnote,
+html[data-theme="dark"] .admin-person-result small,
+html[data-theme="dark"] .admin-denied p{color:#b9b1c2!important;}
+html[data-theme="dark"] .admin-tabs{border-color:#393141!important;}
+html[data-theme="dark"] .admin-tabs button{color:#b9b1c2!important;}
+html[data-theme="dark"] .admin-tabs button.active{color:#c4a6ff!important;}
+html[data-theme="dark"] .admin-content-preview,
+html[data-theme="dark"] .admin-field textarea,
+html[data-theme="dark"] .admin-search input{background:#18151e!important;border-color:#40364b!important;color:#f7f5fa!important;}
+html[data-theme="dark"] .admin-actions button,
+html[data-theme="dark"] .admin-secondary{background:#2b2433!important;border-color:#453951!important;color:#e5dcef!important;}
+html[data-theme="dark"] .admin-owner-notice{background:#2a2037!important;border-color:#49345f!important;}
+html[data-theme="dark"] .admin-owner-notice strong{color:#dec9ff!important;}
+html[data-theme="dark"] .admin-owner-notice p{color:#c8bdd2!important;}
+
+/* Notifications: remove the light feed surfaces when dark theme is selected. */
+html[data-theme="dark"] .app-shell.notifications-page{background:#17151c!important;color:#f7f5fa!important;}
+html[data-theme="dark"] .app-shell.notifications-page .content,
+html[data-theme="dark"] .app-shell.notifications-page .feed{background:#17151c!important;}
+html[data-theme="dark"] .app-shell.notifications-page .simple-header{background:#17151c!important;color:#f7f5fa!important;border-color:#342d3d!important;}
+html[data-theme="dark"] .app-shell.notifications-page .simple-header strong{color:#f7f5fa!important;}
+html[data-theme="dark"] .app-shell.notifications-page .notification-link,
+html[data-theme="dark"] .app-shell.notifications-page .notification-item{background:#17151c!important;color:#f7f5fa!important;border-color:#342d3d!important;}
+html[data-theme="dark"] .app-shell.notifications-page .notification-identity,
+html[data-theme="dark"] .app-shell.notifications-page .notification-actor-name{color:#f7f5fa!important;}
+html[data-theme="dark"] .app-shell.notifications-page .notification-identity>span,
+html[data-theme="dark"] .app-shell.notifications-page .notification-action{color:#b9b1c2!important;}
+html[data-theme="dark"] .app-shell.notifications-page .notification-avatar{background:#2b203b!important;color:#c084fc!important;}
+html[data-theme="dark"] .app-shell.notifications-page .bottom-nav{background:#17151c!important;border-color:#342d3d!important;}
+html[data-theme="dark"] .app-shell.notifications-page .bottom-nav button{color:#aaa3b2!important;}
+html[data-theme="dark"] .app-shell.notifications-page .bottom-nav .nav-active{color:#c084fc!important;}
