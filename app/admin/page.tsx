@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import "./admin.css";
+import "./admin-suite.css";
 
 type Role = "owner" | "admin";
 type Profile = { id: string; username: string | null; display_name: string | null };
