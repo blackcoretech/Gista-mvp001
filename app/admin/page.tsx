@@ -19,7 +19,7 @@ type Ticket = {
   created_at: string; updated_at: string; reviewed_by: string | null;
 };
 type AdminRecord = { user_id: string; role: Role; created_at: string; added_by: string | null };
-type Content = { id: string; body: string | null; content_type?: string; author_id: string };
+type Content = { id: string; body: string | null; content_type?: string; author_id?: string };
 type AnonymousAdminPost = { id:string; body:string|null; content_type:string; media_url:string|null; anonymous_alias:string|null; created_at:string; moderation_status:string; anonymous_review_status:string };
 
 const card: React.CSSProperties = { background: "#fff", border: "1px solid #eeeaf4", borderRadius: 16, padding: 16 };
@@ -82,7 +82,7 @@ export default function AdminPage() {
     const replyIds = reportList.map((r) => r.reply_id).filter((id): id is string => Boolean(id));
     const [profileResult, postResult, responseResult, replyResult] = await Promise.all([
       profileIds.length ? supabase.from("profiles").select("id,username,display_name").in("id", profileIds) : Promise.resolve({ data: [] }),
-      postIds.length ? supabase.from("posts").select("id,body,content_type,author_id").in("id", postIds) : Promise.resolve({ data: [] }),
+      postIds.length ? supabase.from("posts").select("id,body,content_type").in("id", postIds) : Promise.resolve({ data: [] }),
       responseIds.length ? supabase.from("responses").select("id,body,content_type,author_id").in("id", responseIds) : Promise.resolve({ data: [] }),
       replyIds.length ? supabase.from("replies").select("id,body,content_type,author_id").in("id", replyIds) : Promise.resolve({ data: [] }),
     ]);
