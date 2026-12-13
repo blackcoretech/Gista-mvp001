@@ -90,7 +90,8 @@ BEGIN
 
   UPDATE public.posts
      SET moderation_status = 'removed',
-         anonymous_review_status = 'rejected'
+         anonymous_review_status = 'rejected',
+         updated_at = now()
    WHERE id = p_post_id
      AND is_anonymous = true
      AND moderation_status <> 'removed'
