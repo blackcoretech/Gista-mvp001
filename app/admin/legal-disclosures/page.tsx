@@ -106,7 +106,7 @@ export default function LegalDisclosurePage() {
             I confirm that the request and its legal basis have been reviewed and authorised for disclosure. I understand this action is logged.
           </label>
           {error&&<div className="admin-error">{error}</div>}
-          <button type="submit" disabled={!confirmed||busy} style={{...{border:0,borderRadius:10,padding:"12px 16px",background:"#7c3aed",color:"#fff",fontWeight:800},opacity:!confirmed||busy?.6:1,cursor:!confirmed||busy?"not-allowed":"pointer"}}>{busy?"Recording and retrieving…":"Record request & disclose identity"}</button>
+          <button type="submit" disabled={!confirmed||busy} style={{...{border:0,borderRadius:10,padding:"12px 16px",background:"#7c3aed",color:"#fff",fontWeight:800},opacity:(!confirmed||busy) ? 0.6 : 1,cursor:!confirmed||busy?"not-allowed":"pointer"}}>{busy?"Recording and retrieving…":"Record request & disclose identity"}</button>
         </form>
       </section>
       {result&&<section className="admin-item" style={{marginTop:18,borderColor:"#16a34a"}}>
