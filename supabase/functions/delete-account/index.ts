@@ -11,23 +11,6 @@ function reply(status: number, body: Record<string, unknown>) {
   return new Response(JSON.stringify(body), { status, headers: corsHeaders });
 }
 
-async function listOwnedObjects(
-  admin: ReturnType<typeof createClient>,
-  bucket: string,
-  userId: string,
-  prefix = "",
-): Promise<string[]> {
-  const { data, error } = await admin.storage.from(bucket).list(prefix, { limit: 1000 });
-  if (error) throw new Error(`Could not list ${bucket} files: ${error.message}`);
-  const files: string[] = [];
-  for (const item of data ?? []) {
-    const path = prefix ? `${prefix}/${item.name}` : item.name;
-    if (item.id) files.push(path);
-    else files.push(...await listOwnedObjects(admin, bucket, userId, path));
-  }
-  return files;
-}
-
 Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return reply(405, { error: "Method not allowed." });
@@ -51,7 +34,7 @@ Deno.serve(async (req: Request) => {
     // Remove every file owned by the account, including profile media and nested
     // anonymous uploads. Storage cleanup happens before deleting the auth user.
     const { data: ownedObjects, error: ownedError } = await admin
-      .from("objects")
+      .schema("storage").from("objects")
       .select("bucket_id,name")
       .in("bucket_id", ["gist-audio", "gist-media", "profile-media"])
       .eq("owner_id", user.id);
