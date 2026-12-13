@@ -167,3 +167,21 @@ html[data-theme="dark"] .analytics-page .analytics-action-list strong{color:#f6f
 html[data-theme="dark"] .analytics-page .analytics-legend{color:#c4bbca!important}
 html[data-theme="dark"] .analytics-page .analytics-day small{color:#aaa1b2!important}
 html[data-theme="dark"] .analytics-page .analytics-note{color:#aaa1b2!important}
+
+
+/* Stable brand mark and uncluttered responsive admin navigation. */
+.admin-brand,.users-brand,.verification-brand{display:flex;align-items:center;min-width:0;flex:0 0 auto;}
+.admin-mark,.users-mark,.verification-mark{display:block;flex:0 0 46px;width:46px;height:46px;min-width:46px;min-height:46px;object-fit:contain;object-position:center;border-radius:13px;background:transparent!important;font-size:0;line-height:0;}
+.admin-header-right,.users-header>div,.verification-header>div{flex:0 1 auto;min-width:0;}
+.admin-header-right>* ,.users-header>div>* ,.verification-header>div>*{flex:0 0 auto;white-space:nowrap;}
+.admin-header-right>a,.users-header a:not(.users-brand),.verification-header a:not(.verification-brand){flex:0 0 auto;white-space:nowrap;}
+@media(max-width:640px){
+ .admin-header,.users-header,.verification-header{width:100%;box-sizing:border-box;align-items:stretch;gap:13px;padding:13px 15px 10px;}
+ .admin-brand,.users-brand,.verification-brand{align-self:flex-start;}
+ .admin-header-right,.users-header>div,.verification-header>div{width:100%;max-width:100%;box-sizing:border-box;display:flex;flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:16px;overflow-x:auto;overflow-y:hidden;padding:2px 0 7px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+ .admin-header-right::-webkit-scrollbar,.users-header>div::-webkit-scrollbar,.verification-header>div::-webkit-scrollbar{display:none;}
+ .admin-header-right>* ,.users-header>div>* ,.verification-header>div>*{flex:0 0 auto;white-space:nowrap;}
+ .admin-header-right>a,.users-header a:not(.users-brand),.verification-header a:not(.verification-brand){font-size:12px;line-height:1.25;}
+ .admin-role,.users-role,.verification-role{display:inline-flex;flex:0 0 auto;white-space:nowrap;}
+}
+@media(max-width:390px){.admin-header-right,.users-header>div,.verification-header>div{gap:14px}.admin-mark,.users-mark,.verification-mark{width:44px;height:44px;min-width:44px;min-height:44px;flex-basis:44px}}
