@@ -3,17 +3,16 @@ create schema if not exists private;
 
 create table if not exists private.anonymous_identity_disclosures (
   id uuid primary key default gen_random_uuid(),
-  requested_by uuid not null references auth.users(id) on delete restrict,
-  post_id uuid not null references public.posts(id) on delete restrict,
+  requested_by uuid not null,
+  post_id uuid not null,
   authority_name text not null,
   request_reference text not null,
   legal_basis text not null,
   reason text not null,
   legal_review_confirmed boolean not null check (legal_review_confirmed = true),
-  disclosed_user_id uuid not null references auth.users(id) on delete restrict,
+  disclosed_user_id uuid not null,
   disclosed_username text,
   disclosed_display_name text,
-  disclosed_email text,
   post_created_at timestamptz,
   created_at timestamptz not null default now()
 );
@@ -40,7 +39,6 @@ declare
   v_post_created_at timestamptz;
   v_username text;
   v_display_name text;
-  v_email text;
   v_disclosure_id uuid;
 begin
   if v_actor is null then
@@ -80,19 +78,15 @@ begin
   from public.profiles pr
   where pr.id = v_author;
 
-  select u.email into v_email
-  from auth.users u
-  where u.id = v_author;
-
   insert into private.anonymous_identity_disclosures (
     requested_by, post_id, authority_name, request_reference, legal_basis,
     reason, legal_review_confirmed, disclosed_user_id, disclosed_username,
-    disclosed_display_name, disclosed_email, post_created_at
+    disclosed_display_name, post_created_at
   ) values (
     v_actor, p_post_id, pg_catalog.btrim(p_authority),
     pg_catalog.btrim(p_request_reference), pg_catalog.btrim(p_legal_basis),
     pg_catalog.btrim(p_reason), true, v_author, v_username,
-    v_display_name, v_email, v_post_created_at
+    v_display_name, v_post_created_at
   ) returning id into v_disclosure_id;
 
   return pg_catalog.jsonb_build_object(
@@ -101,7 +95,6 @@ begin
     'account_id', v_author,
     'username', v_username,
     'display_name', v_display_name,
-    'email', v_email,
     'post_created_at', v_post_created_at,
     'audit_recorded', true
   );
