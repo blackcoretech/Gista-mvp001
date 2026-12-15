@@ -180,7 +180,7 @@ export default function ProfilePage() {
     if (tab === "reposts" && !repostsLoaded && !repostsLoading) void loadReposts();
   }
 
-  useEffect(() => { void loadProfile(); }, [supabase]);
+  useEffect(() => { void loadProfile(); const requestedTab = new URLSearchParams(window.location.search).get("tab"); if (requestedTab === "reposts") selectProfileTab("reposts"); }, [supabase]);
 
   // Keep the logged-in user's Followers/Following totals in sync with follows made elsewhere in Gista.
   useEffect(() => {
