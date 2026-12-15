@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
   const next = safeInternalPath(url.searchParams.get("next"));
 
   if (!code) {
-    return NextResponse.redirect(new URL("/auth", url.origin));
+    return NextResponse.redirect(new URL(`/auth?returnTo=${encodeURIComponent(next)}`, url.origin));
   }
 
   const response = NextResponse.redirect(new URL(next, url.origin));
