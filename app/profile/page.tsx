@@ -276,7 +276,7 @@ export default function ProfilePage() {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.replace(`/auth?returnTo=${encodeURIComponent("/profile")}`); return; }
     setBusy(post.id + "r");
-    const result = post.reposted ? await supabase.from("reposts").delete().eq("post_id", post.id).eq("user_id", user.id) : await supabase.from("reposts").insert({ post_id: post.id, user_id: user.id });
+    const result = post.reposted ? await supabase.rpc("undo_repost_activity", { p_post_id: post.id }) : await supabase.rpc("create_repost_activity", { p_post_id: post.id });
     if (!result.error) { setPosts((current) => current.map((item) => item.id === post.id ? { ...item, reposted: !item.reposted, reposts: Math.max(0, item.reposts + (item.reposted ? -1 : 1)) } : item)); try { window.sessionStorage.setItem("gista:personal-activity-dirty","1"); } catch {} }
     setBusy(null);
   }
