@@ -186,7 +186,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     let poll:number|null=null;
     let pollInFlight=false;
     const checkForNewFeedItems=async()=>{
-      if(pollInFlight||document.visibilityState==="hidden")return;
+      if(pollInFlight||document.visibilityState==="hidden"||loadedFeedKey.current!==`${user.id}:${tab}`)return;
       pollInFlight=true;
       try{
         const [feedResult,activityResult]=await Promise.all([
