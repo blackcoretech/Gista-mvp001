@@ -73,7 +73,7 @@ export default function ProfilePage() {
       setUsername(cachedSnapshot.profile.username ?? "");
       setBio(cachedSnapshot.profile.bio ?? "");
       setStats(cachedSnapshot.stats);
-      setPosts(cachedSnapshot.posts);
+      setPosts(cachedSnapshot.posts.map((post) => ({ ...post, reposts: Number(post.reposts) || 0, reposted: Boolean(post.reposted) })));
       setComments(cachedSnapshot.comments);
       setLoading(false);
     }
