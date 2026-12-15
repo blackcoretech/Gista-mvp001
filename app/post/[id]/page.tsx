@@ -34,7 +34,7 @@ export default function PostPage() {
       supabase.from("posts").select("id,author_id,body,content_type,media_url,voice_duration_seconds,category,status,created_at,is_anonymous,anonymous_alias,anonymous_avatar_color").eq("id", id).single(),
       supabase.from("responses").select("id,body,content_type,media_url,voice_duration_seconds,created_at,author_id,replies(id,body,content_type,media_url,voice_duration_seconds,created_at,author_id)").eq("post_id", id).order("created_at", { ascending: true }),
       supabase.from("likes").select("post_id,user_id", { count: "exact" }).eq("post_id", id),
-      currentUserId ? supabase.from("reposts").select("post_id,user_id", { count: "exact" }).eq("post_id", id) : Promise.resolve({ data: null, error: null }),
+      supabase.from("reposts").select("post_id,user_id", { count: "exact" }).eq("post_id", id),
     ]);
     if (sequence !== commentLoadSequence.current) return;
     let resolvedPost = postResult.data;
