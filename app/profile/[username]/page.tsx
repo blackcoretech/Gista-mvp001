@@ -80,7 +80,7 @@ export default function PublicProfile() {
     const visiblePostCount = Math.max(Number(postsResult.count ?? 0), rpcPostCount, postsResult.data?.length ?? 0);
     setCounts({ posts: visiblePostCount, likes: totalLikesResult.count ?? 0, followers: Number(profileStats?.followers ?? 0), following: Number(profileStats?.following ?? 0) });
     if (data.is_private && user?.id !== data.id && !isFollowing) { setPosts([]); setPrivateMessage("This account is private. Follow this account to see its Posts."); setLoading(false); return; }
-    const ownPosts = (postsResult.data ?? []) as Array<Omit<PublicPost, "likes" | "responses" | "saves" | "shares" | "liked" | "saved">>;
+    const ownPosts = (postsResult.data ?? []) as Array<Omit<PublicPost, "likes" | "responses" | "reposts" | "shares" | "liked" | "reposted">>;
     const postIds = ownPosts.map((post) => post.id);
     if (!postIds.length) { setPosts([]); setPrivateMessage(""); setLoading(false); return; }
     setPosts(ownPosts.map((post) => ({ ...post, likes: 0, responses: 0, reposts: 0, shares: 0, liked: false, reposted: false })));
