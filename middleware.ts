@@ -1,3 +1,4 @@
+import { safeInternalPath } from "@/lib/safe-redirect";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
@@ -45,7 +46,10 @@ export async function middleware(request: NextRequest) {
   }
 
   if (!user && protectedPaths.some((path) => pathname.startsWith(path))) return NextResponse.redirect(new URL("/auth", request.url));
-  if (user && pathname === "/auth") return NextResponse.redirect(new URL("/", request.url));
+  if (user && pathname === "/auth") {
+    const returnTo = safeInternalPath(request.nextUrl.searchParams.get("returnTo"));
+    return NextResponse.redirect(new URL(returnTo, request.url));
+  }
   return response;
 }
 
