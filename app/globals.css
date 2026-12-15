@@ -2123,3 +2123,41 @@ html[data-theme="dark"] .comments-only .comment-composer textarea{background:#24
 html[data-theme="dark"] .comments-only .comment-composer textarea::placeholder{color:#a69daf!important}
 html[data-theme="dark"] .comments-section .replies-list{border-left-color:#39313f!important}
 html[data-theme="dark"] .comments-section .comment{border-top-color:#2b2631!important}
+
+
+/* Post options menu must stay readable against both theme backgrounds. */
+.post-owner-menu .post-menu {
+  background: #ffffff !important;
+  color: #211a2b !important;
+  border: 1px solid #e7e0ed !important;
+  box-shadow: 0 8px 28px rgba(0,0,0,.16) !important;
+}
+.post-owner-menu .post-menu button {
+  display: block !important;
+  width: 100% !important;
+  min-height: 42px !important;
+  padding: 10px 14px !important;
+  background: transparent !important;
+  color: #211a2b !important;
+  text-align: left !important;
+  opacity: 1 !important;
+  -webkit-text-fill-color: #211a2b !important;
+}
+.post-owner-menu .post-menu button.danger {
+  color: #c62828 !important;
+  -webkit-text-fill-color: #c62828 !important;
+}
+html[data-theme="dark"] .post-owner-menu .post-menu {
+  background: #211b2a !important;
+  color: #f7f3fb !important;
+  border-color: #493b56 !important;
+}
+html[data-theme="dark"] .post-owner-menu .post-menu button {
+  background: transparent !important;
+  color: #f7f3fb !important;
+  -webkit-text-fill-color: #f7f3fb !important;
+}
+html[data-theme="dark"] .post-owner-menu .post-menu button.danger {
+  color: #ff8585 !important;
+  -webkit-text-fill-color: #ff8585 !important;
+}
