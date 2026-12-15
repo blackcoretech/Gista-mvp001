@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, Heart, MessageCircle, Settings, Share2, UserRound, Bookmark } from "lucide-react";
+import { Camera, Check, Heart, MessageCircle, Repeat2, Settings, Share2, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -14,10 +14,10 @@ import { browserStorage, invalidateUserFeedCache } from "@/lib/feed-cache";
 
 type Profile = { id: string; username: string | null; display_name: string | null; bio: string | null; avatar_url: string | null; cover_url: string | null };
 type MyComment = { id: string; body: string | null; content_type: string; created_at: string; post_id: string; posts: { id: string; body: string | null; created_at: string } | null };
-type Post = { id: string; content_type: string; body: string | null; media_url: string | null; category: string; status: string | null; created_at: string; voice_duration_seconds: number | null; likes: number; comments: number; saves: number; shares: number; liked: boolean; saved: boolean };
+type Post = { id: string; content_type: string; body: string | null; media_url: string | null; category: string; status: string | null; created_at: string; voice_duration_seconds: number | null; likes: number; comments: number; reposts: number; shares: number; liked: boolean; reposted: boolean };
 function formatRelativeTime(value:string){const created=new Date(value),diff=Math.max(0,Date.now()-created.getTime());const minutes=Math.floor(diff/60000);if(minutes<1)return "Just now";if(minutes<60)return minutes+"m ago";const hours=Math.floor(diff/3600000);if(hours<24)return hours+"h ago";const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);if(created.toDateString()===yesterday.toDateString())return "Yesterday";return created.toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
 
-type SavedProfilePost = { id: string; body: string | null; content_type: string; media_url: string | null; category: string; created_at: string; voice_duration_seconds: number | null };
+type RepostProfilePost = { id: string; author_id: string | null; body: string | null; content_type: string; media_url: string | null; category: string; created_at: string; voice_duration_seconds: number | null; is_anonymous: boolean; anonymous_alias: string | null; anonymous_avatar_color: string | null; reposted_at: string; profiles: { display_name: string | null; username: string | null } | null };
 const PROFILE_SELECT = "id,username,display_name,bio,avatar_url,cover_url";
 
 type OwnProfileSnapshot = { profile: Profile; stats: { posts: number; followers: number; following: number }; posts: Post[]; comments: MyComment[]; savedAt: number };
@@ -49,10 +49,10 @@ export default function ProfilePage() {
   const [stats, setStats] = useState({ posts: 0, followers: 0, following: 0 });
   const [posts, setPosts] = useState<Post[]>([]);
   const [comments, setComments] = useState<MyComment[]>([]);
-  const [savedPosts, setSavedPosts] = useState<SavedProfilePost[]>([]);
-  const [savedLoading, setSavedLoading] = useState(false);
-  const [savedLoaded, setSavedLoaded] = useState(false);
-  const [activeTab, setActiveTab] = useState<"posts" | "comments" | "saved">("posts");
+  const [repostPosts, setRepostPosts] = useState<RepostProfilePost[]>([]);
+  const [repostsLoading, setRepostsLoading] = useState(false);
+  const [repostsLoaded, setRepostsLoaded] = useState(false);
+  const [activeTab, setActiveTab] = useState<"posts" | "comments" | "reposts">("posts");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
@@ -73,7 +73,7 @@ export default function ProfilePage() {
       setUsername(cachedSnapshot.profile.username ?? "");
       setBio(cachedSnapshot.profile.bio ?? "");
       setStats(cachedSnapshot.stats);
-      setPosts(cachedSnapshot.posts);
+      setPosts(cachedSnapshot.posts.map((post) => ({ ...post, reposts: Number(post.reposts) || 0, reposted: Boolean(post.reposted) })));
       setComments(cachedSnapshot.comments);
       setLoading(false);
     }
@@ -110,7 +110,7 @@ export default function ProfilePage() {
     // valid aggregate count returned by the profile stats RPC.
     const visiblePostCount = Math.max(Number(postsResult.count ?? 0), rpcPostCount, postsResult.data?.length ?? 0);
     setStats({ posts: visiblePostCount, followers: Number(rawStats?.followers ?? 0), following: Number(rawStats?.following ?? 0) });
-    const rawPosts = (postsResult.data ?? []) as Array<Omit<Post, "likes" | "comments" | "saves" | "shares" | "liked" | "saved">>;
+    const rawPosts = (postsResult.data ?? []) as Array<Omit<Post, "likes" | "comments" | "reposts" | "shares" | "liked" | "reposted">>;
     const ids = rawPosts.map((post) => post.id);
     if (!ids.length) {
       setPosts([]);
@@ -123,25 +123,25 @@ export default function ProfilePage() {
       setLoading(false);
       return;
     }
-    setPosts(rawPosts.map((post) => ({ ...post, likes: 0, comments: 0, saves: 0, shares: 0, liked: false, saved: false })));
+    setPosts(rawPosts.map((post) => ({ ...post, likes: 0, comments: 0, reposts: 0, shares: 0, liked: false, reposted: false })));
     setLoading(false);
-    const [likesResult, commentsResult, savesResult, engagementResult] = await Promise.all([
+    const [likesResult, commentsResult, repostsResult, engagementResult] = await Promise.all([
       supabase.from("likes").select("post_id,user_id").in("post_id", ids),
       supabase.from("responses").select("post_id").in("post_id", ids),
-      supabase.from("saves").select("post_id,user_id").in("post_id", ids),
+      supabase.from("reposts").select("post_id,user_id").in("post_id", ids),
       supabase.from("post_engagement_counts").select("post_id,share_count").in("post_id", ids),
     ]);
     const likeCounts = Object.fromEntries(ids.map((id) => [id, 0]));
     const commentCounts = Object.fromEntries(ids.map((id) => [id, 0]));
-    const saveCounts = Object.fromEntries(ids.map((id) => [id, 0]));
+    const repostCounts = Object.fromEntries(ids.map((id) => [id, 0]));
     const shareCounts = Object.fromEntries(ids.map((id) => [id, 0]));
     (likesResult.data ?? []).forEach((row: { post_id: string }) => { likeCounts[row.post_id] = (likeCounts[row.post_id] ?? 0) + 1; });
     (commentsResult.data ?? []).forEach((row: { post_id: string }) => { commentCounts[row.post_id] = (commentCounts[row.post_id] ?? 0) + 1; });
-    (savesResult.data ?? []).forEach((row: { post_id: string }) => { saveCounts[row.post_id] = (saveCounts[row.post_id] ?? 0) + 1; });
+    (repostsResult.data ?? []).forEach((row: { post_id: string }) => { repostCounts[row.post_id] = (repostCounts[row.post_id] ?? 0) + 1; });
     (engagementResult.data ?? []).forEach((row: { post_id: string; share_count: number | string }) => { shareCounts[row.post_id] = Number(row.share_count) || 0; });
     const liked = new Set((likesResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user.id).map((row: { post_id: string }) => row.post_id));
-    const saved = new Set((savesResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user.id).map((row: { post_id: string }) => row.post_id));
-    const enrichedPosts = rawPosts.map((post) => ({ ...post, likes: likeCounts[post.id] ?? 0, comments: commentCounts[post.id] ?? 0, saves: saveCounts[post.id] ?? 0, shares: shareCounts[post.id] ?? 0, liked: liked.has(post.id), saved: saved.has(post.id) }));
+    const reposted = new Set((repostsResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user.id).map((row: { post_id: string }) => row.post_id));
+    const enrichedPosts = rawPosts.map((post) => ({ ...post, likes: likeCounts[post.id] ?? 0, comments: commentCounts[post.id] ?? 0, reposts: repostCounts[post.id] ?? 0, shares: shareCounts[post.id] ?? 0, liked: liked.has(post.id), reposted: reposted.has(post.id) }));
     setPosts(enrichedPosts);
     if (data) writeOwnProfileSnapshot(user.id, {
       profile: data,
@@ -151,28 +151,42 @@ export default function ProfilePage() {
     });
   }
 
-  async function loadSavedPosts() {
-    setSavedLoading(true);
+  async function loadReposts() {
+    setRepostsLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.replace("/auth"); setSavedLoading(false); return; }
-    const { data: saves, error: savesError } = await supabase.from("saves").select("post_id").eq("user_id", user.id).order("created_at", { ascending: false });
-    if (savesError) { setError(savesError.message); setSavedLoading(false); return; }
-    const ids = (saves ?? []).map((row) => row.post_id);
-    if (!ids.length) { setSavedPosts([]); setSavedLoaded(true); setSavedLoading(false); return; }
-    const { data, error: postsError } = await supabase.from("posts").select("id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", ids).eq("is_anonymous", false);
-    if (postsError) { setError(postsError.message); setSavedLoading(false); return; }
-    const byId = new Map((data ?? []).map((post) => [post.id, post as SavedProfilePost]));
-    setSavedPosts(ids.map((id) => byId.get(id)).filter((post): post is SavedProfilePost => Boolean(post)));
-    setSavedLoaded(true);
-    setSavedLoading(false);
+    if (!user) { router.replace("/auth"); setRepostsLoading(false); return; }
+    const { data: repostRows, error: repostError } = await supabase.from("reposts").select("post_id,activity_post_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+    if (repostError) { setError(repostError.message); setRepostsLoading(false); return; }
+    const activityIds = (repostRows ?? []).map((row) => row.activity_post_id).filter((value): value is string => Boolean(value));
+    if (!activityIds.length) { setRepostPosts([]); setRepostsLoaded(true); setRepostsLoading(false); return; }
+    const { data, error: postsError } = await supabase.from("posts").select("id,author_id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", activityIds);
+    if (postsError) { setError(postsError.message); setRepostsLoading(false); return; }
+    const originalIds = [...new Set((repostRows ?? []).map((row) => row.post_id))];
+    const { data: originals } = await supabase.from("posts").select("id,author_id,is_anonymous,anonymous_alias,anonymous_avatar_color").in("id", originalIds);
+    const authorIds = [...new Set((originals ?? []).filter((post) => !post.is_anonymous).map((post) => post.author_id).filter((id): id is string => Boolean(id)))];
+    const { data: profiles } = authorIds.length ? await supabase.from("profiles").select("id,display_name,username").in("id", authorIds) : { data: [] as Array<{ id: string; display_name: string | null; username: string | null }> };
+    const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
+    const originalById = new Map((originals ?? []).map((post) => [post.id, post]));
+    const repostByActivityId = new Map((repostRows ?? []).filter((row) => row.activity_post_id).map((row) => [row.activity_post_id!, row]));
+    const activityById = new Map((data ?? []).map((post) => [post.id, post]));
+    setRepostPosts(activityIds.map((activityId) => {
+      const activity = activityById.get(activityId);
+      const relation = repostByActivityId.get(activityId);
+      const original = relation ? originalById.get(relation.post_id) : null;
+      if (!activity || !original) return null;
+      const originalProfile = original.is_anonymous ? null : profileById.get(original.author_id);
+      return { ...activity, is_anonymous: original.is_anonymous, anonymous_alias: original.anonymous_alias, anonymous_avatar_color: original.anonymous_avatar_color, reposted_at: relation?.created_at ?? activity.created_at, profiles: originalProfile ?? null } as RepostProfilePost;
+    }).filter((post): post is RepostProfilePost => Boolean(post)));
+    setRepostsLoaded(true);
+    setRepostsLoading(false);
   }
 
-  function selectProfileTab(tab: "posts" | "comments" | "saved") {
+  function selectProfileTab(tab: "posts" | "comments" | "reposts") {
     setActiveTab(tab);
-    if (tab === "saved" && !savedLoaded && !savedLoading) void loadSavedPosts();
+    if (tab === "reposts" && !repostsLoaded && !repostsLoading) void loadReposts();
   }
 
-  useEffect(() => { void loadProfile(); }, [supabase]);
+  useEffect(() => { void loadProfile(); const requestedTab = new URLSearchParams(window.location.search).get("tab"); if (requestedTab === "reposts") selectProfileTab("reposts"); }, [supabase]);
 
   // Keep the logged-in user's Followers/Following totals in sync with follows made elsewhere in Gista.
   useEffect(() => {
@@ -210,7 +224,7 @@ export default function ProfilePage() {
         setPosts((current) => current.map((post) => post.id === updated.id
           ? { ...post, body: updated.body, category: updated.category, media_url: updated.media_url }
           : post));
-        setSavedPosts((current) => current.map((post) => post.id === updated.id
+        setRepostPosts((current) => current.map((post) => post.id === updated.id
           ? { ...post, body: updated.body, category: updated.category, media_url: updated.media_url }
           : post));
       })
@@ -264,12 +278,12 @@ export default function ProfilePage() {
     setBusy(null);
   }
 
-  async function toggleSave(post: Post) {
+  async function toggleRepost(post: Post) {
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) { router.replace("/auth"); return; }
-    setBusy(post.id + "s");
-    const result = post.saved ? await supabase.from("saves").delete().eq("post_id", post.id).eq("user_id", user.id) : await supabase.from("saves").insert({ post_id: post.id, user_id: user.id });
-    if (!result.error) setPosts((current) => current.map((item) => item.id === post.id ? { ...item, saved: !item.saved, saves: Math.max(0, item.saves + (item.saved ? -1 : 1)) } : item));
+    if (!user) { router.replace(`/auth?returnTo=${encodeURIComponent("/profile")}`); return; }
+    setBusy(post.id + "r");
+    const result = post.reposted ? await supabase.rpc("undo_repost_activity", { p_post_id: post.id }) : await supabase.rpc("create_repost_activity", { p_post_id: post.id });
+    if (!result.error) { setPosts((current) => current.map((item) => item.id === post.id ? { ...item, reposted: !item.reposted, reposts: Math.max(0, item.reposts + (item.reposted ? -1 : 1)) } : item)); try { window.sessionStorage.setItem("gista:personal-activity-dirty","1"); } catch {} }
     setBusy(null);
   }
 
@@ -298,15 +312,15 @@ export default function ProfilePage() {
         <nav className="profile-tabs" aria-label="Profile sections">
           <button type="button" className={activeTab==="posts"?"active":""} aria-pressed={activeTab==="posts"} onClick={()=>selectProfileTab("posts")}>Posts</button>
           <button type="button" className={activeTab==="comments"?"active":""} aria-pressed={activeTab==="comments"} onClick={()=>selectProfileTab("comments")}>Comments</button>
-          <button type="button" className={activeTab==="saved"?"active":""} aria-pressed={activeTab==="saved"} onClick={()=>selectProfileTab("saved")}>Saved Posts</button>
+          <button type="button" className={activeTab==="reposts"?"active":""} aria-pressed={activeTab==="reposts"} onClick={()=>selectProfileTab("reposts")}>Reposts</button>
         </nav>
         {activeTab==="comments" ? <div className="profile-replies">{comments.length===0?<div className="profile-empty"><h3>No Comments yet</h3><p>Your comments on other people’s Gists will appear here.</p></div>:comments.map((comment)=><article className="profile-reply" key={comment.id}><span className="profile-reply-label">You commented on a Gist</span>{comment.body&&<p>{comment.body}</p>}{comment.content_type==="voice"&&<span className="profile-reply-label">Voice comment</span>}<Link href={"/post/"+comment.post_id}>View Gist{comment.posts?.body?": "+comment.posts.body.slice(0,100):""}</Link><small>{new Date(comment.created_at).toLocaleString()}</small></article>)}</div>
-        : activeTab==="saved" ? <div className="profile-saved-posts">{savedLoading?<div className="feed-skeleton" aria-label="Loading saved Posts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:savedPosts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Saved Posts yet</h3><p>Posts you bookmark will appear here.</p><Link href="/" className="profile-primary">Discover Posts</Link></div>:savedPosts.map((post)=><article className="profile-gist profile-saved-gist" key={post.id}><div className="gist-status"><span className="dot">●</span>Saved Post <span>{new Date(post.created_at).toLocaleDateString()}</span></div><Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Saved Post" loading="lazy"/>}</Link>{post.content_type==="voice"&&post.media_url&&<VoicePlayer src={post.media_url} className="voice-player feed-voice-player"/>}<Link className="profile-saved-open" href={"/post/"+post.id}>Open Post</Link></article>)}</div>
+        : activeTab==="reposts" ? <div className="profile-saved-posts">{repostsLoading?<div className="feed-skeleton" aria-label="Loading Reposts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:repostPosts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Reposts yet</h3><p>Posts you repost will appear here.</p><Link href="/" className="profile-primary">Discover Posts</Link></div>:repostPosts.map((post)=><article className="profile-gist profile-saved-gist" key={post.id}><div className="gist-status"><span className="dot">●</span>You reposted <span>{new Date(post.reposted_at).toLocaleDateString()}</span></div><div className="profile-repost-author">{post.is_anonymous ? post.anonymous_alias ?? "Anonymous" : post.profiles?.display_name ?? "Gista User"}{!post.is_anonymous && post.profiles?.username ? " · @" + post.profiles.username : ""}</div><Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Reposted Post" loading="lazy"/>}</Link>{post.content_type==="voice"&&post.media_url&&<VoicePlayer src={post.media_url} className="voice-player feed-voice-player"/>}<Link className="profile-saved-open" href={"/post/"+post.id}>Open Post</Link></article>)}</div>
         : <>{loading?<div className="feed-skeleton" aria-label="Loading Posts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:posts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Posts yet</h3><p>Share your first thought, story, photo, or voice Post.</p><Link href="/create" className="profile-primary">Create Post</Link></div>:<div className="feed profile-gists">{posts.map((post)=><article className="profile-gist" key={post.id}>
           <div className="post-head"><Link href="/profile" className="avatar">{profile?.username==="gista_official"?<img src="/Gista-logo.PNG" alt="Gista" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:profile?.avatar_url?<img src={profile.avatar_url} alt=""/>:initials}</Link><div className="identity"><Link href="/profile" style={{display:"inline-flex",flexDirection:"row",flexWrap:"nowrap",alignItems:"center",alignSelf:"flex-start",gap:4,maxWidth:"100%",textDecoration:"none",lineHeight:1.2}}><strong style={{display:"inline",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{profile?.display_name||displayName||"Gista User"}</strong>{profile?.id && <VerifiedBadge profileId={profile.id} />}</Link><span>@{profileUsername||"user"} · {formatRelativeTime(post.created_at)}</span></div><span className="category">{post.category}</span></div>
           <Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Post" loading="lazy"/>}</Link>
           {post.content_type==="voice"&&post.media_url&&<div className="profile-gist-voice"><VoiceNote src={post.media_url} durationHint={post.voice_duration_seconds}/></div>}
-          <div className="actions profile-gist-actions"><button type="button" className={post.liked?"liked":""} onClick={()=>void toggleLike(post)} disabled={busy===post.id+"l"} aria-label="Like Post"><Heart size={18} fill={post.liked?"currentColor":"none"}/> {post.likes}</button><Link className="feed-action-link" href={"/post/"+post.id+"?comments=1"} aria-label="Comments"><MessageCircle size={18}/> {post.comments}</Link><button type="button" onClick={()=>void sharePost(post)} aria-label="Share Post"><Share2 size={18}/> {post.shares}</button><button type="button" className={post.saved?"saved-action":""} onClick={()=>void toggleSave(post)} disabled={busy===post.id+"s"} aria-label={post.saved?"Unsave Post":"Save Post"}><Bookmark size={18} fill={post.saved?"currentColor":"none"}/> {post.saves}</button></div>
+          <div className="actions profile-gist-actions"><button type="button" className={post.liked?"liked":""} onClick={()=>void toggleLike(post)} disabled={busy===post.id+"l"} aria-label="Like Post"><Heart size={18} fill={post.liked?"currentColor":"none"}/> {post.likes}</button><Link className="feed-action-link" href={"/post/"+post.id+"?comments=1"} aria-label="Comments"><MessageCircle size={18}/> {post.comments}</Link><button type="button" onClick={()=>void sharePost(post)} aria-label="Share Post"><Share2 size={18}/> {post.shares}</button><button type="button" className={post.reposted?"reposted-action":""} onClick={()=>void toggleRepost(post)} disabled={busy===post.id+"r"} aria-label={post.reposted?"Undo repost":"Repost"}><Repeat2 size={18}/> {post.reposts}</button></div>
         </article>)}</div>}</>}
       </section>
       <button className="profile-logout" type="button" onClick={()=>void signOut()}>Log out</button>

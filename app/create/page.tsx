@@ -43,7 +43,7 @@ export default function CreatePage() {
     const createdPost = insertResult.data as { id: string; created_at: string; anonymous_alias?: string | null; anonymous_avatar_color?: string | null } | null;
     const insertError = insertResult.error;
     if (insertError || !createdPost) { if (media_url) { const storagePath = media_url.split("/storage/v1/object/public/")[1]; if (storagePath) { const [bucket, ...parts] = storagePath.split("/"); await supabase.storage.from(bucket).remove([parts.join("/")]); } } setError(insertError?.message || "Your Post was saved, but we couldn't prepare it for the feed. Please refresh Home."); } else {
-      try { window.sessionStorage.setItem("gista:pending-created-post", JSON.stringify({ userId: user.id, post: { ...postValues, id: createdPost.id, created_at: createdPost.created_at, anonymous_alias: createdPost.anonymous_alias ?? null, anonymous_avatar_color: createdPost.anonymous_avatar_color ?? null, likes: 0, responses: 0, shares: 0, saves: 0, liked: false, saved: false, display_name: isAnonymous ? null : profile?.display_name ?? null, username: isAnonymous ? null : profile?.username ?? null, avatar_url: isAnonymous ? null : profile?.avatar_url ?? null } })); } catch {}
+      try { window.sessionStorage.setItem("gista:pending-created-post", JSON.stringify({ userId: user.id, post: { ...postValues, id: createdPost.id, created_at: createdPost.created_at, anonymous_alias: createdPost.anonymous_alias ?? null, anonymous_avatar_color: createdPost.anonymous_avatar_color ?? null, likes: 0, responses: 0, shares: 0, reposts: 0, reposted: false, liked: false, display_name: isAnonymous ? null : profile?.display_name ?? null, username: isAnonymous ? null : profile?.username ?? null, avatar_url: isAnonymous ? null : profile?.avatar_url ?? null } })); } catch {}
       router.push("/");
     } setLoading(false);
   }
@@ -53,7 +53,7 @@ export default function CreatePage() {
     <section className="create-card"><Link href="/profile" className="avatar" aria-label="Open your profile">{profile?.avatar_url?<img src={profile.avatar_url} alt="Your profile" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:initials}</Link>
       <div className="format-row"><button type="button" className={mode === "text" ? "active" : ""} onClick={() => setMode("text")}><Type />Text</button><button type="button" className={mode === "photo" ? "active" : ""} onClick={() => setMode("photo")}><ImagePlus />Photo</button><button type="button" className={mode === "voice" ? "active" : ""} onClick={() => { setMode("voice"); setAudio(null); setAudioUrl(""); }}><Mic />Voice</button></div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"10px 0",borderBottom:"1px solid #eee"}}>
-        <label style={{display:"flex",alignItems:"center",gap:9,fontWeight:700,fontSize:14,color:"#17131f"}}>
+        <label className="anonymous-toggle-label" style={{display:"flex",alignItems:"center",gap:9,fontWeight:700,fontSize:14}}>
           <input type="checkbox" checked={isAnonymous} disabled={mode==="voice"} onChange={e=>{setIsAnonymous(e.target.checked);refreshAliasPreview();}} style={{width:18,height:18,accentColor:"#7B2FFF"}} />
           Post Anonymously 👻
         </label>

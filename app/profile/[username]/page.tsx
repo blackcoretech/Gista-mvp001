@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, Heart, MessageCircle, Share2 } from "lucide-react";
+import { Heart, MessageCircle, Repeat2, Share2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
@@ -32,10 +32,10 @@ type PublicPost = {
   voice_duration_seconds: number | null;
   likes: number;
   responses: number;
-  saves: number;
+  reposts: number;
   shares: number;
   liked: boolean;
-  saved: boolean;
+  reposted: boolean;
 };
 
 export default function PublicProfile() {
@@ -80,16 +80,16 @@ export default function PublicProfile() {
     const visiblePostCount = Math.max(Number(postsResult.count ?? 0), rpcPostCount, postsResult.data?.length ?? 0);
     setCounts({ posts: visiblePostCount, likes: totalLikesResult.count ?? 0, followers: Number(profileStats?.followers ?? 0), following: Number(profileStats?.following ?? 0) });
     if (data.is_private && user?.id !== data.id && !isFollowing) { setPosts([]); setPrivateMessage("This account is private. Follow this account to see its Posts."); setLoading(false); return; }
-    const ownPosts = (postsResult.data ?? []) as Array<Omit<PublicPost, "likes" | "responses" | "saves" | "shares" | "liked" | "saved">>;
+    const ownPosts = (postsResult.data ?? []) as Array<Omit<PublicPost, "likes" | "responses" | "reposts" | "shares" | "liked" | "reposted">>;
     const postIds = ownPosts.map((post) => post.id);
     if (!postIds.length) { setPosts([]); setPrivateMessage(""); setLoading(false); return; }
-    setPosts(ownPosts.map((post) => ({ ...post, likes: 0, responses: 0, saves: 0, shares: 0, liked: false, saved: false })));
+    setPosts(ownPosts.map((post) => ({ ...post, likes: 0, responses: 0, reposts: 0, shares: 0, liked: false, reposted: false })));
     setPrivateMessage("");
     setLoading(false);
-    const [likesResult, responsesResult, savesResult, engagementResult] = await Promise.all([
+    const [likesResult, responsesResult, repostsResult, engagementResult] = await Promise.all([
       supabase.from("likes").select("post_id,user_id").in("post_id", postIds),
       supabase.from("responses").select("post_id").in("post_id", postIds),
-      supabase.from("saves").select("post_id,user_id").in("post_id", postIds),
+      supabase.from("reposts").select("post_id,user_id").in("post_id", postIds),
       supabase.from("post_engagement_counts").select("post_id,share_count").in("post_id", postIds),
     ]);
     const likeCounts = Object.fromEntries(postIds.map((postId) => [postId, 0]));
@@ -97,16 +97,16 @@ export default function PublicProfile() {
     (likesResult.data ?? []).forEach((row: { post_id: string }) => { likeCounts[row.post_id] = (likeCounts[row.post_id] ?? 0) + 1; });
     (responsesResult.data ?? []).forEach((row: { post_id: string }) => { responseCounts[row.post_id] = (responseCounts[row.post_id] ?? 0) + 1; });
     const liked = new Set((likesResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user?.id).map((row: { post_id: string }) => row.post_id));
-    const saveCounts = Object.fromEntries(postIds.map((postId) => [postId, 0]));
+    const repostCounts = Object.fromEntries(postIds.map((postId) => [postId, 0]));
     const shareCounts = Object.fromEntries(postIds.map((postId) => [postId, 0]));
     (engagementResult.data ?? []).forEach((row: { post_id: string; share_count: number | string }) => { shareCounts[row.post_id] = Number(row.share_count) || 0; });
-    (savesResult.data ?? []).forEach((row: { post_id: string }) => { saveCounts[row.post_id] = (saveCounts[row.post_id] ?? 0) + 1; });
-    const saved = new Set((savesResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user?.id).map((row: { post_id: string }) => row.post_id));
+    (repostsResult.data ?? []).forEach((row: { post_id: string }) => { repostCounts[row.post_id] = (repostCounts[row.post_id] ?? 0) + 1; });
+    const reposted = new Set((repostsResult.data ?? []).filter((row: { user_id: string }) => row.user_id === user?.id).map((row: { post_id: string }) => row.post_id));
     setPrivateMessage("");
     setPosts(ownPosts.map((post) => {
       const likes = likeCounts[post.id] ?? 0; const responses = responseCounts[post.id] ?? 0; const shares = shareCounts[post.id] ?? 0;
       const status = post.status ?? (likes > 0 || responses > 0 || shares > 0 ? "growing" : null);
-      return { ...post, status, likes, responses, saves: saveCounts[post.id] ?? 0, shares, liked: liked.has(post.id), saved: saved.has(post.id) };
+      return { ...post, status, likes, responses, reposts: repostCounts[post.id] ?? 0, shares, liked: liked.has(post.id), reposted: reposted.has(post.id) };
     }));
     setLoading(false);
   }
@@ -151,11 +151,11 @@ export default function PublicProfile() {
     setBusy(null);
   }
 
-  async function toggleSave(post: PublicPost) {
-    if (!me) { router.push("/auth"); return; }
-    setBusy(post.id + "s");
-    const result = post.saved ? await supabase.from("saves").delete().eq("post_id", post.id).eq("user_id", me.id) : await supabase.from("saves").insert({ post_id: post.id, user_id: me.id });
-    if (!result.error) setPosts((current) => current.map((item) => item.id === post.id ? { ...item, saved: !item.saved, saves: Math.max(0, item.saves + (item.saved ? -1 : 1)) } : item));
+  async function toggleRepost(post: PublicPost) {
+    if (!me) { router.push(`/auth?returnTo=${encodeURIComponent(`/profile/${username}`)}`); return; }
+    setBusy(post.id + "r");
+    const result = post.reposted ? await supabase.from("reposts").delete().eq("post_id", post.id).eq("user_id", me.id) : await supabase.from("reposts").insert({ post_id: post.id, user_id: me.id });
+    if (!result.error) setPosts((current) => current.map((item) => item.id === post.id ? { ...item, reposted: !item.reposted, reposts: Math.max(0, item.reposts + (item.reposted ? -1 : 1)) } : item));
     setBusy(null);
   }
 
@@ -219,7 +219,7 @@ export default function PublicProfile() {
               <button type="button" className={post.liked ? "liked" : ""} onClick={() => void toggleLike(post)} disabled={busy === post.id + "l"} aria-label="Like Post"><Heart size={18} fill={post.liked ? "currentColor" : "none"} /> {post.likes}</button>
               <Link className="feed-action-link" href={"/post/" + post.id + "?comments=1"} aria-label="Comments"><MessageCircle size={18} /> {post.responses}</Link>
               <button type="button" onClick={() => void share(post)} aria-label="Share Post"><Share2 size={18} /> {post.shares}</button>
-              <button type="button" className={post.saved ? "saved-action" : ""} onClick={() => void toggleSave(post)} disabled={busy === post.id + "s"} aria-label={post.saved ? "Unsave Post" : "Save Post"}><Bookmark size={18} fill={post.saved ? "currentColor" : "none"} /> {post.saves}</button>
+              <button type="button" className={post.reposted ? "reposted-action" : ""} onClick={() => void toggleRepost(post)} disabled={busy === post.id + "r"} aria-label={post.reposted ? "Undo repost" : "Repost"}><Repeat2 size={18} /> {post.reposts}</button>
             </div>
           </article>)}
         </div>}
