@@ -53,7 +53,7 @@ export default function CreatePage() {
     <section className="create-card"><Link href="/profile" className="avatar" aria-label="Open your profile">{profile?.avatar_url?<img src={profile.avatar_url} alt="Your profile" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:initials}</Link>
       <div className="format-row"><button type="button" className={mode === "text" ? "active" : ""} onClick={() => setMode("text")}><Type />Text</button><button type="button" className={mode === "photo" ? "active" : ""} onClick={() => setMode("photo")}><ImagePlus />Photo</button><button type="button" className={mode === "voice" ? "active" : ""} onClick={() => { setMode("voice"); setAudio(null); setAudioUrl(""); }}><Mic />Voice</button></div>
       <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:12,flexWrap:"wrap",padding:"10px 0",borderBottom:"1px solid #eee"}}>
-        <label style={{display:"flex",alignItems:"center",gap:9,fontWeight:700,fontSize:14,color:"#17131f"}}>
+        <label className="anonymous-toggle-label" style={{display:"flex",alignItems:"center",gap:9,fontWeight:700,fontSize:14}}>
           <input type="checkbox" checked={isAnonymous} disabled={mode==="voice"} onChange={e=>{setIsAnonymous(e.target.checked);refreshAliasPreview();}} style={{width:18,height:18,accentColor:"#7B2FFF"}} />
           Post Anonymously 👻
         </label>
