@@ -80,6 +80,7 @@ export default function HomePage(){
   const[splashFinished,setSplashFinished]=useState(true);
   const[expandedPostIds,setExpandedPostIds]=useState<Set<string>>(()=>new Set());
   const[refreshing,setRefreshing]=useState(false);
+  const[pendingNewPosts,setPendingNewPosts]=useState(0);
   const[tab,setTab]=useState("Discover"),[user,setUser]=useState<{id:string;email?:string|null}|null>(null),[authChecked,setAuthChecked]=useState(false),[profile,setProfile]=useState<Profile|null>(null),[posts,setPosts]=useState<Post[]>([]),[loading,setLoading]=useState(true),[feedError,setFeedError]=useState(""),[busy,setBusy]=useState<string|null>(null),[followedUserIds,setFollowedUserIds]=useState<Set<string>>(()=>new Set()),[followBusyIds,setFollowBusyIds]=useState<Set<string>>(()=>new Set()),[followStateReady,setFollowStateReady]=useState(false);
 
   // Attach only after the authenticated Home markup exists. HomePage mounts
@@ -172,79 +173,46 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   // Consume any legacy long-away signal without fetching a new feed. Only the
   // browser's explicit hard-reload navigation may select a new feed snapshot.
   useEffect(()=>{const clearLegacyRefresh=()=>{try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}};window.addEventListener(LONG_AWAY_REFRESH_EVENT,clearLegacyRefresh);return()=>window.removeEventListener(LONG_AWAY_REFRESH_EVENT,clearLegacyRefresh)},[]);
-  // Keep response counts live without reloading/reordering the feed. Opening or
-  // leaving a Post's comments must not silently replace the feed order; a full feed
-  // refresh happens only when the user explicitly refreshes or changes feed tab.
+  // Keep engagement counts live, but never inject incoming feed items automatically.
+  // New posts and repost activities are detected in the background and shown as
+  // a manual "New posts" prompt so the reader's current feed never jumps.
   useEffect(()=>{if(!user)return;
     const updateResponseCount=(postId:string,delta:number)=>{setPosts(current=>{if(!current.some(post=>post.id===postId))return current;const next=current.map(post=>post.id===postId?{...post,responses:Math.max(0,post.responses+delta)}:post);writeFeedCache(browserStorage(),user.id,tab,next);postsRef.current=next;return next})};
     const channel=supabase.channel("gista-feed-response-counts")
       .on("postgres_changes",{event:"INSERT",schema:"public",table:"responses"},payload=>{const postId=String((payload.new as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,1)})
       .on("postgres_changes",{event:"DELETE",schema:"public",table:"responses"},payload=>{const postId=String((payload.old as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,-1)})
-      // When a moderator approves an anonymous post on another device, fetch
-      // the now-public row and insert it into the current feed immediately.
-      .on("postgres_changes",{event:"UPDATE",schema:"public",table:"posts"},async payload=>{
-        const row=payload.new as {id?:string;is_anonymous?:boolean;anonymous_review_status?:string;moderation_status?:string};
-        if(tab!=="Discover"||!row.id||row.is_anonymous!==true||row.anonymous_review_status!=="approved"||row.moderation_status!=="visible")return;
-        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
-        if(error||!data)return;
-        const approved=(data as FeedRow[]).find(item=>item.id===row.id);
-        if(!approved)return;
-        const created:Post={...approved,profiles:null,likes:Number(approved.likes)||0,responses:Number(approved.responses)||0,shares:Number(approved.shares)||0,reposts:0,reposted:false,participants:[],participantCount:0};
-        const hydrated=await attachJoinedParticipants(supabase,[created]);
-        setPosts(current=>{
-          if(current.some(post=>post.id===created.id))return current;
-          const next=[...hydrated,...current];
-          postsRef.current=next;
-          inMemoryFeedSnapshots.set(`${user.id}:${tab}`,next);
-          writeFeedCache(browserStorage(),user.id,tab,next);
-          return next;
-        });
-      })
       .subscribe();
-    // Anonymous posts are intentionally hidden from direct posts-table reads
-    // to protect author identity. That also prevents Postgres Changes from
-    // notifying ordinary users about an approval. Poll the sanitized feed RPC
-    // while Discover is open as a privacy-safe fallback (no table policy change).
-    let approvalPoll:number|null=null;
-    let approvalPollInFlight=false;
-    const checkApprovedAnonymousPosts=async()=>{
-      if(tab!=="Discover"||approvalPollInFlight||document.visibilityState==="hidden")return;
-      approvalPollInFlight=true;
+
+    let poll:number|null=null;
+    let pollInFlight=false;
+    const checkForNewFeedItems=async()=>{
+      if(pollInFlight||document.visibilityState==="hidden")return;
+      pollInFlight=true;
       try{
-        const {data,error}=await supabase.rpc("get_fast_home_feed",{p_tab:"Discover",p_limit:100,p_offset:0});
-        if(error||!data)return;
+        const [feedResult,activityResult]=await Promise.all([
+          supabase.rpc("get_fast_home_feed",{p_tab:tab,p_limit:100,p_offset:0}),
+          supabase.rpc("get_my_home_activity",{p_limit:100})
+        ]);
+        if(feedResult.error||!feedResult.data)return;
+        const rows=[...(activityResult.error?[]:(activityResult.data??[]) as FeedRow[]),...(feedResult.data??[]) as FeedRow[]];
         const known=new Set(postsRef.current.map(post=>post.id));
-        const unseen=(data as FeedRow[]).filter(row=>row.is_anonymous===true&&!known.has(row.id));
-        if(!unseen.length)return;
-        const additions:Post[]=unseen.map(row=>({...row,profiles:null,likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,reposts:0,reposted:false,participants:[],participantCount:0}));
-        const hydrated=await attachJoinedParticipants(supabase,additions);
-        setPosts(current=>{
-          const currentIds=new Set(current.map(post=>post.id));
-          const fresh=hydrated.filter(post=>!currentIds.has(post.id));
-          if(!fresh.length)return current;
-          const next=[...fresh,...current];
-          postsRef.current=next;
-          inMemoryFeedSnapshots.set(`${user.id}:Discover`,next);
-          writeFeedCache(browserStorage(),user.id,"Discover",next);
-          return next;
-        });
+        const unseenIds=new Set(rows.filter(row=>row?.id&&!known.has(row.id)).map(row=>row.id));
+        setPendingNewPosts(unseenIds.size);
       }catch{
-        // A missed poll is harmless; the next interval checks again.
+        // A missed check is harmless; the next interval checks again.
       }finally{
-        approvalPollInFlight=false;
+        pollInFlight=false;
       }
     };
     const approvalBroadcastChannel=tab==="Discover"
       ?supabase.channel("gista-anonymous-post-approvals")
-        .on("broadcast",{event:"approved"},()=>void checkApprovedAnonymousPosts())
+        .on("broadcast",{event:"approved"},()=>void checkForNewFeedItems())
         .subscribe()
       :null;
-    if(tab==="Discover"){
-      void checkApprovedAnonymousPosts();
-      approvalPoll=window.setInterval(()=>void checkApprovedAnonymousPosts(),4000);
-    }
+    void checkForNewFeedItems();
+    poll=window.setInterval(()=>void checkForNewFeedItems(),10000);
     return()=>{
-      if(approvalPoll!==null)window.clearInterval(approvalPoll);
+      if(poll!==null)window.clearInterval(poll);
       if(approvalBroadcastChannel)void supabase.removeChannel(approvalBroadcastChannel);
       void supabase.removeChannel(channel);
     };
@@ -278,7 +246,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     const touch=event.changedTouches[0];
     if(!start||!touch)return;
     const dx=touch.clientX-start.x,dy=touch.clientY-start.y;
-    if(Math.abs(dy)>Math.abs(dx)*1.25&&dy>85&&window.scrollY<=8&&tab==="Discover"&&user&&!refreshing){
+    if(Math.abs(dy)>Math.abs(dx)*1.25&&dy>85&&window.scrollY<=8&&user&&!refreshing){
       setRefreshing(true);
       void loadPosts(user,true).finally(()=>setRefreshing(false));
       return;
@@ -303,6 +271,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
     <div className="home-feed-chrome-spacer" aria-hidden="true" />
     <section className="content" onTouchStart={onFeedTouchStart} onTouchEnd={onFeedTouchEnd}>
       {refreshing&&<div className="feed-refresh-indicator" role="status">Refreshing Gista…</div>}
+      {pendingNewPosts>0&&<button type="button" className="new-posts-indicator" onClick={()=>{setRefreshing(true);void loadPosts(user,true).then(()=>setPendingNewPosts(0)).finally(()=>setRefreshing(false));}}>{pendingNewPosts===1?"New post":"New posts"} · Tap to refresh</button>}
       <div className="composer"><Link href="/profile" className="avatar">{profile?.username==="gista_official"?<img src="/gista-logo%20.PNG" alt="Gista" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:profile?.avatar_url?<img src={profile.avatar_url} alt="" style={{width:"100%",height:"100%",objectFit:"cover",borderRadius:"50%"}}/>:displayName[0]?.toUpperCase()||"G"}</Link><Link className="composer-input" href="/create">What&apos;s on your mind?</Link><Link className="create-btn" aria-label="Create Post" href="/create"><Plus size={19}/></Link></div>
       <div className="feed">
         {loading&&posts.length===0?<div className="feed-skeleton"><div className="skeleton-post"/><div className="skeleton-post"/></div>:feedError&&posts.length===0?<div className="empty-state"><h3>We couldn&apos;t load the Posts</h3><p>{feedError}</p><button className="primary small" onClick={()=>void loadPosts(user)}>Try again</button></div>:posts.length===0?<div className="empty-state"><h3>No Posts yet</h3><p>{tab==="Following"?"Follow people to see their Posts here.":"Be the first person to create a Post."}</p></div>:posts.map((p,i)=><article className={`profile-gist${p.is_anonymous ? " anonymous-post" : ""}`} key={p.id}>
