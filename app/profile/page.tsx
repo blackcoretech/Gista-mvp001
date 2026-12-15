@@ -155,21 +155,27 @@ export default function ProfilePage() {
     setRepostsLoading(true);
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { router.replace("/auth"); setRepostsLoading(false); return; }
-    const { data: repostRows, error: repostError } = await supabase.from("reposts").select("post_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
+    const { data: repostRows, error: repostError } = await supabase.from("reposts").select("post_id,activity_post_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
     if (repostError) { setError(repostError.message); setRepostsLoading(false); return; }
-    const ids = (repostRows ?? []).map((row) => row.post_id);
-    if (!ids.length) { setRepostPosts([]); setRepostsLoaded(true); setRepostsLoading(false); return; }
-    const { data, error: postsError } = await supabase.from("posts").select("id,author_id,body,content_type,media_url,category,created_at,voice_duration_seconds,is_anonymous,anonymous_alias,anonymous_avatar_color").in("id", ids);
+    const activityIds = (repostRows ?? []).map((row) => row.activity_post_id).filter((value): value is string => Boolean(value));
+    if (!activityIds.length) { setRepostPosts([]); setRepostsLoaded(true); setRepostsLoading(false); return; }
+    const { data, error: postsError } = await supabase.from("posts").select("id,author_id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", activityIds);
     if (postsError) { setError(postsError.message); setRepostsLoading(false); return; }
-    const authorIds = [...new Set((data ?? []).filter((post) => !post.is_anonymous).map((post) => post.author_id).filter((id): id is string => Boolean(id)))];
+    const originalIds = [...new Set((repostRows ?? []).map((row) => row.post_id))];
+    const { data: originals } = await supabase.from("posts").select("id,author_id,is_anonymous,anonymous_alias,anonymous_avatar_color").in("id", originalIds);
+    const authorIds = [...new Set((originals ?? []).filter((post) => !post.is_anonymous).map((post) => post.author_id).filter((id): id is string => Boolean(id)))];
     const { data: profiles } = authorIds.length ? await supabase.from("profiles").select("id,display_name,username").in("id", authorIds) : { data: [] as Array<{ id: string; display_name: string | null; username: string | null }> };
     const profileById = new Map((profiles ?? []).map((profile) => [profile.id, profile]));
-    const repostedAt = new Map((repostRows ?? []).map((row) => [row.post_id, row.created_at]));
-    const byId = new Map((data ?? []).map((post) => [post.id, post]));
-    setRepostPosts(ids.map((id) => {
-      const post = byId.get(id);
-      if (!post) return null;
-      return { ...post, reposted_at: repostedAt.get(id) ?? post.created_at, profiles: post.is_anonymous ? null : post.author_id ? profileById.get(post.author_id) ?? null : null } as RepostProfilePost;
+    const originalById = new Map((originals ?? []).map((post) => [post.id, post]));
+    const repostByActivityId = new Map((repostRows ?? []).filter((row) => row.activity_post_id).map((row) => [row.activity_post_id!, row]));
+    const activityById = new Map((data ?? []).map((post) => [post.id, post]));
+    setRepostPosts(activityIds.map((activityId) => {
+      const activity = activityById.get(activityId);
+      const relation = repostByActivityId.get(activityId);
+      const original = relation ? originalById.get(relation.post_id) : null;
+      if (!activity || !original) return null;
+      const originalProfile = original.is_anonymous ? null : profileById.get(original.author_id);
+      return { ...activity, is_anonymous: original.is_anonymous, anonymous_alias: original.anonymous_alias, anonymous_avatar_color: original.anonymous_avatar_color, reposted_at: relation.created_at, profiles: originalProfile ?? null } as RepostProfilePost;
     }).filter((post): post is RepostProfilePost => Boolean(post)));
     setRepostsLoaded(true);
     setRepostsLoading(false);
@@ -309,7 +315,7 @@ export default function ProfilePage() {
           <button type="button" className={activeTab==="reposts"?"active":""} aria-pressed={activeTab==="reposts"} onClick={()=>selectProfileTab("reposts")}>Reposts</button>
         </nav>
         {activeTab==="comments" ? <div className="profile-replies">{comments.length===0?<div className="profile-empty"><h3>No Comments yet</h3><p>Your comments on other people’s Gists will appear here.</p></div>:comments.map((comment)=><article className="profile-reply" key={comment.id}><span className="profile-reply-label">You commented on a Gist</span>{comment.body&&<p>{comment.body}</p>}{comment.content_type==="voice"&&<span className="profile-reply-label">Voice comment</span>}<Link href={"/post/"+comment.post_id}>View Gist{comment.posts?.body?": "+comment.posts.body.slice(0,100):""}</Link><small>{new Date(comment.created_at).toLocaleString()}</small></article>)}</div>
-        : activeTab==="reposts" ? <div className="profile-saved-posts">{repostsLoading?<div className="feed-skeleton" aria-label="Loading Reposts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:repostPosts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Reposts yet</h3><p>Posts you repost will appear here.</p><Link href="/" className="profile-primary">Discover Posts</Link></div>:repostPosts.map((post)=><article className="profile-gist profile-saved-gist" key={post.id}><div className="gist-status"><span className="dot">●</span>Reposted <span>{new Date(post.reposted_at).toLocaleDateString()}</span></div><div className="profile-repost-author">{post.is_anonymous ? post.anonymous_alias ?? "Anonymous" : post.profiles?.display_name ?? "Gista User"}{!post.is_anonymous && post.profiles?.username ? " · @" + post.profiles.username : ""}</div><Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Reposted Post" loading="lazy"/>}</Link>{post.content_type==="voice"&&post.media_url&&<VoicePlayer src={post.media_url} className="voice-player feed-voice-player"/>}<Link className="profile-saved-open" href={"/post/"+post.id}>Open Post</Link></article>)}</div>
+        : activeTab==="reposts" ? <div className="profile-saved-posts">{repostsLoading?<div className="feed-skeleton" aria-label="Loading Reposts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:repostPosts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Reposts yet</h3><p>Posts you repost will appear here.</p><Link href="/" className="profile-primary">Discover Posts</Link></div>:repostPosts.map((post)=><article className="profile-gist profile-saved-gist" key={post.id}><div className="gist-status"><span className="dot">●</span>You reposted <span>{new Date(post.reposted_at).toLocaleDateString()}</span></div><div className="profile-repost-author">{post.is_anonymous ? post.anonymous_alias ?? "Anonymous" : post.profiles?.display_name ?? "Gista User"}{!post.is_anonymous && post.profiles?.username ? " · @" + post.profiles.username : ""}</div><Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Reposted Post" loading="lazy"/>}</Link>{post.content_type==="voice"&&post.media_url&&<VoicePlayer src={post.media_url} className="voice-player feed-voice-player"/>}<Link className="profile-saved-open" href={"/post/"+post.id}>Open Post</Link></article>)}</div>
         : <>{loading?<div className="feed-skeleton" aria-label="Loading Posts"><div className="skeleton-post"/><div className="skeleton-post"/></div>:posts.length===0?<div className="profile-empty"><div className="empty-g">G</div><h3>No Posts yet</h3><p>Share your first thought, story, photo, or voice Post.</p><Link href="/create" className="profile-primary">Create Post</Link></div>:<div className="feed profile-gists">{posts.map((post)=><article className="profile-gist" key={post.id}>
           <div className="post-head"><Link href="/profile" className="avatar">{profile?.username==="gista_official"?<img src="/Gista-logo.PNG" alt="Gista" style={{width:"100%",height:"100%",objectFit:"contain"}}/>:profile?.avatar_url?<img src={profile.avatar_url} alt=""/>:initials}</Link><div className="identity"><Link href="/profile" style={{display:"inline-flex",flexDirection:"row",flexWrap:"nowrap",alignItems:"center",alignSelf:"flex-start",gap:4,maxWidth:"100%",textDecoration:"none",lineHeight:1.2}}><strong style={{display:"inline",minWidth:0,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{profile?.display_name||displayName||"Gista User"}</strong>{profile?.id && <VerifiedBadge profileId={profile.id} />}</Link><span>@{profileUsername||"user"} · {formatRelativeTime(post.created_at)}</span></div><span className="category">{post.category}</span></div>
           <Link className="profile-gist-content" href={"/post/"+post.id}>{post.body&&<p>{post.body}</p>}{post.content_type==="photo"&&post.media_url&&<img className="gist-media" src={post.media_url} alt="Post" loading="lazy"/>}</Link>
