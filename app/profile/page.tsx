@@ -175,7 +175,7 @@ export default function ProfilePage() {
       const original = relation ? originalById.get(relation.post_id) : null;
       if (!activity || !original) return null;
       const originalProfile = original.is_anonymous ? null : profileById.get(original.author_id);
-      return { ...activity, is_anonymous: original.is_anonymous, anonymous_alias: original.anonymous_alias, anonymous_avatar_color: original.anonymous_avatar_color, reposted_at: relation.created_at, profiles: originalProfile ?? null } as RepostProfilePost;
+      return { ...activity, is_anonymous: original.is_anonymous, anonymous_alias: original.anonymous_alias, anonymous_avatar_color: original.anonymous_avatar_color, reposted_at: relation?.created_at ?? activity.created_at, profiles: originalProfile ?? null } as RepostProfilePost;
     }).filter((post): post is RepostProfilePost => Boolean(post)));
     setRepostsLoaded(true);
     setRepostsLoading(false);
