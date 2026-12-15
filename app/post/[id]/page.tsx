@@ -88,7 +88,7 @@ export default function PostPage() {
       .subscribe();
     return () => { void supabase.removeChannel(channel); };
   }, [id, load, supabase, userId]);
-  function authRequired() { if (userId) return true; router.push(`/auth?returnTo=${encodeURIComponent(`/post/${id}`)}`); return false; }
+  function authRequired() { if (userId) return true; const returnTo = `${window.location.pathname}${window.location.search}`; router.push(`/auth?returnTo=${encodeURIComponent(returnTo)}`); return false; }
   function startEditPost() { if (!post || userId !== post.author_id || menuBusy || editBusy) return; setMenuOpen(false); setEditText(post.body ?? ""); setEditCategory(post.category); setEditPhoto(null); setEditPhotoPreview(post.content_type === "photo" ? (post.media_url ?? "") : ""); setEditing(true); }
   function cancelEditPost() { if (editPhotoPreview && editPhotoPreview !== post?.media_url) URL.revokeObjectURL(editPhotoPreview); setEditPhoto(null); setEditPhotoPreview(""); setEditing(false); }
   function handleEditPhoto(file: File | null) { if (!file) return; if (!["image/jpeg","image/png","image/webp"].includes(file.type)) { setError("Use a JPG, PNG, or WebP image."); return; } if (file.size > 10 * 1024 * 1024) { setError("Post photos must be 10MB or smaller."); return; } if (editPhotoPreview && editPhotoPreview !== post?.media_url) URL.revokeObjectURL(editPhotoPreview); setEditPhoto(file); setEditPhotoPreview(URL.createObjectURL(file)); setError(""); }
