@@ -15,7 +15,7 @@ import { FEED_CACHE_MAX_AGE_MS, browserStorage, clearFeedCache, feedCacheKey, re
 
 type Profile={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
 type FeedRow={id:string;body:string|null;content_type:string;media_url:string|null;category:string;status:string|null;created_at:string;author_id:string|null;voice_duration_seconds:number|null;display_name:string|null;username:string|null;avatar_url:string|null;likes:number|string;responses:number|string;shares:number|string;reposts:number|string;liked:boolean;reposted:boolean;is_anonymous?:boolean;anonymous_alias?:string|null;anonymous_avatar_color?:string|null};
-type Post=FeedRow&{profiles:Profile|null;likes:number;responses:number;shares:number;saves:number;participants:Profile[];participantCount:number};
+type Post=FeedRow&{profiles:Profile|null;likes:number;responses:number;shares:number;reposts:number;reposted:boolean;participants:Profile[];participantCount:number};
 
 function formatRelativeTime(value:string){const created=new Date(value),diff=Math.max(0,Date.now()-created.getTime());const minutes=Math.floor(diff/60000);if(minutes<1)return "Just now";if(minutes<60)return minutes+"m ago";const hours=Math.floor(diff/3600000);if(hours<24)return hours+"h ago";const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);if(created.toDateString()===yesterday.toDateString())return "Yesterday";return created.toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
 
@@ -161,7 +161,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   // Prepare the next feed off-screen while the user scrolls. This never changes
   // the visible feed; a hard browser reload can render this already-fetched selection
   // immediately instead of showing stale cards and replacing them after an RPC.
-  useEffect(()=>{if(!user||posts.length===0)return;let cancelled=false;let inFlight=false;const prepare=async()=>{if(cancelled||inFlight||document.visibilityState==="hidden")return;inFlight=true;try{const storage=browserStorage();const current=postsRef.current;const currentFirstId=current[0]?.id;const fetchSeed=()=>Date.now()+Math.floor(Math.random()*1_000_000_000);let result=await supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:fetchSeed()});for(let attempt=0;!result.error&&(result.data??[]).length>0&&currentFirstId&&(result.data??[])[0].id===currentFirstId&&attempt<2;attempt++){result=await supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:fetchSeed()+attempt+1})}if(cancelled||result.error||!(result.data??[]).length)return;const prepared=(result.data as FeedRow[]).map(r=>({...r,profiles:{id:r.author_id,display_name:r.display_name,username:r.username,avatar_url:r.avatar_url},likes:Number(r.likes)||0,responses:Number(r.responses)||0,shares:Number(r.shares)||0,saves:Number(r.saves)||0}));if(currentFirstId&&prepared[0]?.id===currentFirstId)return;writeFeedCache(storage,user.id,`pending:${tab}`,prepared)}catch{}finally{inFlight=false}};const first=window.setTimeout(()=>void prepare(),1500);const interval=window.setInterval(()=>void prepare(),90_000);return()=>{cancelled=true;window.clearTimeout(first);window.clearInterval(interval)}},[user,tab,supabase,posts.length]);
+  useEffect(()=>{if(!user||posts.length===0)return;let cancelled=false;let inFlight=false;const prepare=async()=>{if(cancelled||inFlight||document.visibilityState==="hidden")return;inFlight=true;try{const storage=browserStorage();const current=postsRef.current;const currentFirstId=current[0]?.id;const fetchSeed=()=>Date.now()+Math.floor(Math.random()*1_000_000_000);let result=await supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:fetchSeed()});for(let attempt=0;!result.error&&(result.data??[]).length>0&&currentFirstId&&(result.data??[])[0].id===currentFirstId&&attempt<2;attempt++){result=await supabase.rpc("get_fast_home_feed_refresh",{p_tab:tab,p_limit:tab==="Following"?20:50,p_offset:0,p_refresh_seed:fetchSeed()+attempt+1})}if(cancelled||result.error||!(result.data??[]).length)return;const prepared=(result.data as FeedRow[]).map(r=>({...r,profiles:{id:r.author_id,display_name:r.display_name,username:r.username,avatar_url:r.avatar_url},likes:Number(r.likes)||0,responses:Number(r.responses)||0,shares:Number(r.shares)||0,reposts:0,reposted:false}));if(currentFirstId&&prepared[0]?.id===currentFirstId)return;writeFeedCache(storage,user.id,`pending:${tab}`,prepared)}catch{}finally{inFlight=false}};const first=window.setTimeout(()=>void prepare(),1500);const interval=window.setInterval(()=>void prepare(),90_000);return()=>{cancelled=true;window.clearTimeout(first);window.clearInterval(interval)}},[user,tab,supabase,posts.length]);
   // Preserve the current feed during brief app switches, but refresh Discover
   // after the browser has been away for the configured long-away threshold.
   // Safari may terminate the browser without a final pagehide event, so record
@@ -189,7 +189,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
         if(error||!data)return;
         const approved=(data as FeedRow[]).find(item=>item.id===row.id);
         if(!approved)return;
-        const created:Post={...approved,profiles:null,likes:Number(approved.likes)||0,responses:Number(approved.responses)||0,shares:Number(approved.shares)||0,saves:Number(approved.saves)||0,participants:[],participantCount:0};
+        const created:Post={...approved,profiles:null,likes:Number(approved.likes)||0,responses:Number(approved.responses)||0,shares:Number(approved.shares)||0,reposts:0,reposted:false,participants:[],participantCount:0};
         const hydrated=await attachJoinedParticipants(supabase,[created]);
         setPosts(current=>{
           if(current.some(post=>post.id===created.id))return current;
@@ -216,7 +216,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
         const known=new Set(postsRef.current.map(post=>post.id));
         const unseen=(data as FeedRow[]).filter(row=>row.is_anonymous===true&&!known.has(row.id));
         if(!unseen.length)return;
-        const additions:Post[]=unseen.map(row=>({...row,profiles:null,likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,saves:Number(row.saves)||0,participants:[],participantCount:0}));
+        const additions:Post[]=unseen.map(row=>({...row,profiles:null,likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,reposts:0,reposted:false,participants:[],participantCount:0}));
         const hydrated=await attachJoinedParticipants(supabase,additions);
         setPosts(current=>{
           const currentIds=new Set(current.map(post=>post.id));
