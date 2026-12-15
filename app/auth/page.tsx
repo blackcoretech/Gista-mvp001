@@ -33,7 +33,7 @@ export default function AuthPage(){
     if(error==="verification_failed")setMessage("Email verification failed or the link has expired. Please request a new verification email.");
     else if(error==="missing_verification_token")setMessage("This verification link is incomplete. Please request a new verification email.");
   },[]);
-  function goBack(){router.replace(safeInternalPath(returnTo));}
+  function goBack(){const requested=new URLSearchParams(window.location.search).get("returnTo");router.replace(safeInternalPath(requested||returnTo));}
   async function submit(e:React.FormEvent){
     e.preventDefault();
     if(mode==="signup"&&!/^[a-z0-9_]{3,30}$/.test(username.trim().replace(/^@+/,"").toLowerCase())){setMessage("Username must be 3–30 characters using letters, numbers, or underscores.");return;}

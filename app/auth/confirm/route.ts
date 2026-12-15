@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
   const next = safeInternalPath(searchParams.get("next"));
 
   if (!tokenHash || !type) {
-    return NextResponse.redirect(new URL("/auth?error=missing_verification_token", request.url));
+    return NextResponse.redirect(new URL(`/auth?returnTo=${encodeURIComponent(next)}&error=missing_verification_token`, request.url));
   }
 
   const supabase = await createServerSupabaseClient();
@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
   });
 
   if (error) {
-    return NextResponse.redirect(new URL("/auth?error=verification_failed", request.url));
+    return NextResponse.redirect(new URL(`/auth?returnTo=${encodeURIComponent(next)}&error=verification_failed`, request.url));
   }
 
   return NextResponse.redirect(new URL(next, request.url));
