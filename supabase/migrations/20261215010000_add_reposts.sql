@@ -15,9 +15,24 @@ create index if not exists reposts_user_id_created_at_idx
 alter table public.reposts enable row level security;
 
 drop policy if exists "Reposts are visible to everyone" on public.reposts;
-create policy "Reposts are visible to everyone"
+drop policy if exists "Users can view permitted reposts" on public.reposts;
+create policy "Users can view permitted reposts"
   on public.reposts for select
-  using (true);
+  using (
+    auth.uid() = user_id
+    or exists (
+      select 1
+      from public.profiles p
+      where p.id = reposts.user_id
+        and coalesce(p.is_private, false) = false
+    )
+    or exists (
+      select 1
+      from public.follows f
+      where f.follower_id = auth.uid()
+        and f.following_id = reposts.user_id
+    )
+  );
 
 drop policy if exists "Users can create their own reposts" on public.reposts;
 create policy "Users can create their own reposts"
