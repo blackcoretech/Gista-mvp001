@@ -34,7 +34,7 @@ export default function PostPage() {
       supabase.from("posts").select("id,author_id,body,content_type,media_url,voice_duration_seconds,category,status,created_at,is_anonymous,anonymous_alias,anonymous_avatar_color").eq("id", id).single(),
       supabase.from("responses").select("id,body,content_type,media_url,voice_duration_seconds,created_at,author_id,replies(id,body,content_type,media_url,voice_duration_seconds,created_at,author_id)").eq("post_id", id).order("created_at", { ascending: true }),
       supabase.from("likes").select("post_id,user_id", { count: "exact" }).eq("post_id", id),
-      currentUserId ? supabase.from("reposts").select("post_id").eq("post_id", id).eq("user_id", currentUserId).maybeSingle() : Promise.resolve({ data: null, error: null }),
+      currentUserId ? supabase.from("reposts").select("post_id,user_id", { count: "exact" }).eq("post_id", id) : Promise.resolve({ data: null, error: null }),
     ]);
     if (sequence !== commentLoadSequence.current) return;
     let resolvedPost = postResult.data;
@@ -68,7 +68,7 @@ export default function PostPage() {
     const commentLikes: Record<string, number> = {}; const replyLikes: Record<string, number> = {}; const likedComments = new Set<string>(); const likedReplies = new Set<string>();
     (commentLikesResult.data ?? []).forEach((item) => { commentLikes[item.response_id] = (commentLikes[item.response_id] ?? 0) + 1; if (item.user_id === currentUserId) likedComments.add(item.response_id); });
     (replyLikesResult.data ?? []).forEach((item) => { replyLikes[item.reply_id] = (replyLikes[item.reply_id] ?? 0) + 1; if (item.user_id === currentUserId) likedReplies.add(item.reply_id); });
-    setPost({ ...rawPost, profiles: rawPost.is_anonymous ? null : profiles.get(rawPost.author_id) ?? null, isVerified: rawPost.is_anonymous ? false : Boolean(verificationResult.data) } as Post); setLikeCount(likeResult.count ?? 0); setLiked(Boolean(myLikeResult.data)); setReposted(Boolean(repostResult.data));
+    setPost({ ...rawPost, profiles: rawPost.is_anonymous ? null : profiles.get(rawPost.author_id) ?? null, isVerified: rawPost.is_anonymous ? false : Boolean(verificationResult.data) } as Post); setLikeCount(likeResult.count ?? 0); setLiked(Boolean(myLikeResult.data)); setReposted(Boolean(repostResult.data?.some((row) => row.user_id === currentUserId))); setRepostCount(repostResult.count ?? 0);
     setComments(rawComments.map((item) => ({ ...item, profiles: profiles.get(item.author_id) ?? null, isVerified: verifiedAuthorIds.has(item.author_id), likes: commentLikes[item.id] ?? 0, liked: likedComments.has(item.id), replies: (item.replies ?? []).map((reply) => ({ ...reply, profiles: profiles.get(reply.author_id) ?? null, isVerified: verifiedAuthorIds.has(reply.author_id), likes: replyLikes[reply.id] ?? 0, liked: likedReplies.has(reply.id) })) })));
     setLoading(false);
   }, [id, supabase]);
