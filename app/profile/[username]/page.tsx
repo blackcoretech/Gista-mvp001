@@ -155,7 +155,7 @@ export default function PublicProfile() {
     if (!me) { router.push(`/auth?returnTo=${encodeURIComponent(`/profile/${username}`)}`); return; }
     setBusy(post.id + "r");
     const result = post.reposted ? await supabase.from("reposts").delete().eq("post_id", post.id).eq("user_id", me.id) : await supabase.from("reposts").insert({ post_id: post.id, user_id: me.id });
-    if (!result.error) setPosts((current) => current.map((item) => item.id === post.id ? { ...item, reposted: !item.reposted, reposts: Math.max(0, item.reposts + (item.reposted ? -1 : 1)) } : item));
+    if (!result.error) { if (!post.reposted) { const { data: original } = await supabase.from("posts").select("author_id,is_anonymous").eq("id",post.id).maybeSingle(); if (original?.author_id && original.author_id !== me.id && !original.is_anonymous) await supabase.from("notifications").insert({ recipient_id: original.author_id, actor_id: me.id, type: "repost", post_id: post.id }); } setPosts((current) => current.map((item) => item.id === post.id ? { ...item, reposted: !item.reposted, reposts: Math.max(0, item.reposts + (item.reposted ? -1 : 1)) } : item)); }
     setBusy(null);
   }
 
@@ -184,7 +184,7 @@ export default function PublicProfile() {
         <div className="profile-identity-row">
           <div className="profile-photo-wrap">
             <div className="profile-photo">
-              {profile.username === "gista_official" ? <img src="/gista-logo%20.PNG" alt="Gista" /> : profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
+              {profile.avatar_url ? <img src={profile.avatar_url} alt="Profile" /> : <span>{profile.display_name?.[0]?.toUpperCase() ?? "G"}</span>}
             </div>
           </div>
         </div>
@@ -205,7 +205,7 @@ export default function PublicProfile() {
           {posts.map((post) => <article className="profile-gist" key={post.id}>
             <div className="post-head">
               <Link href={"/profile/" + profile.username} className="avatar" aria-label="Open profile">
-                {profile.username === "gista_official" ? <img src="/gista-logo%20.PNG" alt="Gista" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : profile.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} /> : (profile.display_name?.[0]?.toUpperCase() ?? "G")}
+                {profile.avatar_url ? <img src={profile.avatar_url} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "50%" }} /> : (profile.display_name?.[0]?.toUpperCase() ?? "G")}
               </Link>
               <div className="identity"><Link href={"/profile/" + profile.username} style={{ display: "inline-flex", flexDirection: "row", flexWrap: "nowrap", alignItems: "center", alignSelf: "flex-start", gap: 4, maxWidth: "100%", textDecoration: "none", lineHeight: 1.2 }}><strong style={{ display: "inline", minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{profile.display_name ?? "Gista User"}</strong><VerifiedBadge profileId={profile.id} /></Link><span>@{profile.username} · {formatRelativeTime(post.created_at)}</span></div>
               <span className="category">{post.category}</span>
