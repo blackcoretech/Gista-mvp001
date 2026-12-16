@@ -10,7 +10,7 @@ export default function AboutPage() {
       </header>
       <section className="create-card">
         <div className="brand">
-          <img src="/Gista-logo.PNG" alt="Gista" width="34" height="34" style={{ objectFit: "contain", borderRadius: 0 }} />
+          <img src="/gista-icon.PNG" alt="Gista icon" width="34" height="34" style={{ objectFit: "contain", borderRadius: 0 }} />
           <span>Gista</span>
         </div>
         <h1>Built For Our Everyday Conversation.</h1>
