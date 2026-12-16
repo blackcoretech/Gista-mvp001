@@ -1,6 +1,6 @@
 import { safeInternalPath } from "./safe-redirect";
 
-const PRODUCTION_APP_URL = "https://gista-mvp1.vercel.app";
+const PRODUCTION_APP_URL = "https://mygista.com";
 
 export const GISTA_APP_URL = process.env.NEXT_PUBLIC_APP_URL || PRODUCTION_APP_URL;
 
