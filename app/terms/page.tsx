@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function TermsPage() {
   return <main className="content">
-    <header className="simple-header"><Link href="/auth">‹ Back</Link><strong>Terms of Service</strong><span /></header>
+    <header className="simple-header"><Link href="/settings">‹ Back to Settings</Link><strong>Terms of Service</strong><span /></header>
     <section className="create-card" style={{lineHeight:1.7}}>
       <p style={{fontSize:12,fontWeight:800,color:"#176b3a",background:"#eaf7ef",padding:10,borderRadius:10}}>Effective from 16 December 2026 · Version 1.0</p>
       <h1>Gista Terms of Service</h1>
