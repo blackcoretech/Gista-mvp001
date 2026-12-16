@@ -7,8 +7,8 @@ import { Eye, EyeOff } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { safeInternalPath } from "@/lib/safe-redirect";
 
-const TERMS_VERSION = "0.1-draft";
-const PRIVACY_VERSION = "0.1-draft";
+const TERMS_VERSION = "1.0";
+const PRIVACY_VERSION = "1.0";
 export default function AuthPage(){
   const router=useRouter();
   const [mode,setMode]=useState<"login"|"signup">("login");
