@@ -32,7 +32,7 @@ export default function AuthPage(){
     const error=params.get("error");
     if(error==="verification_failed")setMessage("Email verification failed or the link has expired. Please request a new verification email.");
     else if(error==="missing_verification_token")setMessage("This verification link is incomplete. Please request a new verification email.");
-    else if(params.get("verified")==="1")setMessage("⭐ Welcome to Gista! Your email is verified. Log in to start talking.");
+    else if(params.get("verified")==="1")setMessage("Welcome to Gista! Your email is verified. Log in to start talking.");
   },[]);
   function goBack(){const requested=new URLSearchParams(window.location.search).get("returnTo");router.replace(safeInternalPath(requested||returnTo));}
   async function submit(e:React.FormEvent){
@@ -52,7 +52,7 @@ export default function AuthPage(){
       const acceptedAt=new Date().toISOString();
       const result=await supabase.auth.signUp({email,password,options:{emailRedirectTo,data:{username:cleanUsername,display_name:cleanUsername,gista_terms_accepted_at:acceptedAt,gista_terms_version:TERMS_VERSION,gista_privacy_acknowledged_at:acceptedAt,gista_privacy_version:PRIVACY_VERSION}}});
       if(result.error)setMessage(/USERNAME_TAKEN|duplicate key|already exists/i.test(result.error.message)?"That username is already taken. Try another one.":result.error.message);
-      else if(result.data.session){setMessage("Account created.");goBack();}else setMessage("⭐ Welcome to Gista! Check your email and confirm your address. After confirmation, you’ll be brought back here to log in.");
+      else if(result.data.session){setMessage("Account created.");goBack();}else setMessage("Welcome to Gista! Check your email and confirm your address. After confirmation, you’ll be brought back here to log in.");
     }
     setLoading(false);
   }
@@ -61,7 +61,7 @@ export default function AuthPage(){
     {hasReturnPost&&<button type="button" className="switch" onClick={()=>router.replace(returnTo)}>← Back to Post</button>}
     <div className="brand auth-brand"><img className="auth-brand-logo" src="/gista-logo%20.PNG" alt="Gista" width="72" height="72" /><span>Gista</span></div>
     <h1>{mode==="login"?"Welcome back":"Create your account"}</h1>
-    <p>{mode==="login"?"Come talk. Express yourself. Join the conversation.":"⭐ Welcome to Gista! Create your account and join the conversation."}</p>
+    <p>{mode==="login"?"Come talk. Express yourself. Join the conversation.":"Welcome to Gista! Create your account and join the conversation."}</p>
     <aside className="home-screen-install" aria-label="Add Gista to your Home Screen">
       <strong>Add Gista to your Home Screen</strong>
       <span>Keep the conversations close and open Gista with one tap.</span>
@@ -76,7 +76,7 @@ export default function AuthPage(){
       {mode==="signup"&&<label style={{display:"flex",alignItems:"flex-start",gap:10,fontSize:13,lineHeight:1.55,fontWeight:500,margin:"4px 0 14px"}}><input type="checkbox" required checked={acceptedLegal} onChange={e=>setAcceptedLegal(e.target.checked)} style={{width:18,height:18,marginTop:2,flex:"0 0 auto",accentColor:"#6d28d9"}}/><span>I agree to Gista&apos;s <Link href="/terms" target="_blank" style={{color:"#6d28d9",fontWeight:750,textDecoration:"underline"}}>Terms of Service</Link> and acknowledge that I have read the <Link href="/privacy" target="_blank" style={{color:"#6d28d9",fontWeight:750,textDecoration:"underline"}}>Privacy Policy</Link>.</span></label>}
       <button className="primary" disabled={loading}>{loading?"Please wait…":mode==="login"?"Log in":"Sign up"}</button>
     </form>
-    {message&&<div className="auth-message" role="status">{message}</div>}
+    {message&&<div className="auth-message" role="status">{message.includes("Welcome to Gista")&&<img src="/gista-icon.PNG" alt="Gista" width="28" height="28" style={{display:"inline-block",verticalAlign:"middle",marginRight:8,objectFit:"contain"}}/>}{message}</div>}
     <button className="switch" onClick={()=>{setMode(mode==="login"?"signup":"login");setAcceptedLegal(false);setMessage("");}}>{mode==="login"?"New to Gista? Create an account":"Already have an account? Log in"}</button>
     <Link className="forgot" href="/auth/forgot-password">Forgot password?</Link>
   </div></main>;
