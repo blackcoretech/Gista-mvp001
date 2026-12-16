@@ -1,0 +1,9 @@
+<!doctype html>
+<html>
+  <body>
+    <p><img src="https://mygista.com/gista-icon.PNG" alt="Gista" width="48" height="48"></p>
+    <p>Welcome to Gista!</p>
+    <p>Please verify your email address to complete your registration.</p>
+    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Verify Email</a></p>
+  </body>
+</html>
