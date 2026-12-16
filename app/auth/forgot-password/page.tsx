@@ -2,7 +2,6 @@
 import { useState } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
-import { authCallbackUrl } from "@/lib/auth-url";
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
@@ -14,7 +13,9 @@ export default function ForgotPassword() {
     setLoading(true);
     setMessage("");
     const { error } = await createClient().auth.resetPasswordForEmail(email.trim(), {
-      redirectTo: authCallbackUrl("/auth/reset-password"),
+      // Supabase returns the user directly to the password form. Its browser
+      // client exchanges the recovery code on that page before enabling submit.
+      redirectTo: `${window.location.origin}/auth/reset-password`,
     });
     setMessage(error?.message ?? "If an account exists for this email, a reset link has been sent.");
     setLoading(false);
