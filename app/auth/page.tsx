@@ -52,7 +52,7 @@ export default function AuthPage(){
       const acceptedAt=new Date().toISOString();
       const result=await supabase.auth.signUp({email,password,options:{emailRedirectTo,data:{username:cleanUsername,display_name:cleanUsername,gista_terms_accepted_at:acceptedAt,gista_terms_version:TERMS_VERSION,gista_privacy_acknowledged_at:acceptedAt,gista_privacy_version:PRIVACY_VERSION}}});
       if(result.error)setMessage(/USERNAME_TAKEN|duplicate key|already exists/i.test(result.error.message)?"That username is already taken. Try another one.":result.error.message);
-      else if(result.data.session){setMessage("Account created.");goBack();}else setMessage("Welcome to Gista! Check your email and confirm your address. After confirmation, you’ll be brought back here to log in.");
+      else if(result.data.session){setMessage("Account created.");goBack();}else setMessage("Check your email. We’ve sent you a verification link. Open your inbox and tap the link to verify your email address and continue to Gista. If you can’t find it, check your spam or promotions folder.");
     }
     setLoading(false);
   }
