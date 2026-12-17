@@ -1,9 +1,54 @@
 <!doctype html>
-<html>
-  <body>
-    <p><img src="https://mygista.com/gista-icon.PNG" alt="Gista" width="48" height="48"></p>
-    <p>Welcome to Gista!</p>
-    <p>Please verify your email address to complete your registration.</p>
-    <p><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}">Verify Email</a></p>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="x-apple-disable-message-reformatting">
+    <title>Verify your Gista email</title>
+  </head>
+  <body style="margin:0;padding:0;background-color:#f5efff;font-family:Arial,Helvetica,sans-serif;color:#21172d;">
+    <div style="display:none;font-size:1px;color:#f5efff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">
+      One quick step and you're ready to join the conversation on Gista.
+    </div>
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#f5efff;">
+      <tr>
+        <td align="center" style="padding:36px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:560px;background:#ffffff;border-radius:20px;overflow:hidden;">
+            <tr>
+              <td align="center" style="padding:34px 28px 18px;">
+                <img src="https://mygista.com/gista-icon.PNG" width="64" height="64" alt="Gista" style="display:block;width:64px;height:64px;border:0;">
+                <p style="margin:14px 0 0;color:#8e19f3;font-size:18px;font-weight:700;letter-spacing:.2px;">Gista</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:8px 32px 0;">
+                <h1 style="margin:0;color:#21172d;font-size:27px;line-height:1.25;font-weight:700;">You're one step away!</h1>
+                <p style="margin:14px 0 0;color:#655b70;font-size:16px;line-height:1.7;">Thanks for joining Gista — built for our everyday conversation. Confirm your email address to finish creating your account.</p>
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding:28px 28px 20px;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td align="center" bgcolor="#8e19f3" style="border-radius:10px;">
+                      <a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="display:inline-block;padding:16px 34px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:10px;">Verify my email</a>
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:22px 0 0;color:#81788a;font-size:13px;line-height:1.6;">If the button doesn't work, copy and paste this link into your browser:</p>
+                <p style="margin:8px 0 0;font-size:12px;line-height:1.6;word-break:break-all;"><a href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email&next={{ .RedirectTo }}" style="color:#8e19f3;">{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=email</a></p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:22px 32px 30px;border-top:1px solid #eee8f5;">
+                <p style="margin:0;color:#655b70;font-size:14px;line-height:1.7;">Didn't create a Gista account? You can safely ignore this email.</p>
+                <p style="margin:16px 0 0;color:#8b8294;font-size:12px;line-height:1.6;">The Gista Team<br><a href="https://mygista.com" style="color:#8e19f3;text-decoration:none;">mygista.com</a></p>
+              </td>
+            </tr>
+          </table>
+          <p style="margin:18px 0 0;color:#958ba0;font-size:11px;line-height:1.5;">Share · Talk · Discover · Talk again</p>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>
