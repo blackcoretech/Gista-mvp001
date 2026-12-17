@@ -6,7 +6,7 @@ import {signOut} from "@/lib/auth";
 import {useTheme} from "@/components/ThemeProvider";
 
 type ThemeOption="light"|"dark"|"system";
-type ProfileSettings={is_private?:boolean|null;following_private?:boolean|null};
+type ProfileSettings={is_private?:boolean|null;following_private?:boolean|null;email_notifications_enabled?:boolean|null;email_notify_likes?:boolean|null;email_notify_comments?:boolean|null;email_notify_replies?:boolean|null;email_notify_reposts?:boolean|null;email_notify_follows?:boolean|null};
 
 export default function SettingsPage(){
   const supabase=useMemo(()=>createClient(),[]);
@@ -14,6 +14,12 @@ export default function SettingsPage(){
   const[email,setEmail]=useState("");
   const[privateAccount,setPrivateAccount]=useState(false);
   const[followingPrivate,setFollowingPrivate]=useState(false);
+  const[emailNotifications,setEmailNotifications]=useState(true);
+  const[emailLikes,setEmailLikes]=useState(true);
+  const[emailComments,setEmailComments]=useState(true);
+  const[emailReplies,setEmailReplies]=useState(true);
+  const[emailReposts,setEmailReposts]=useState(true);
+  const[emailFollows,setEmailFollows]=useState(true);
   const[loading,setLoading]=useState(true);
   const[message,setMessage]=useState("");
   const[totalLikes,setTotalLikes]=useState(0);
@@ -33,13 +39,19 @@ export default function SettingsPage(){
 
       // Account/profile data can load together.
       const[{data:p},{count:likesCount,error:likesError}]=await Promise.all([
-        supabase.from("profiles").select("is_private,following_private").eq("id",user.id).maybeSingle(),
+        supabase.from("profiles").select("is_private,following_private,email_notifications_enabled,email_notify_likes,email_notify_comments,email_notify_replies,email_notify_reposts,email_notify_follows").eq("id",user.id).maybeSingle(),
         supabase.from("likes").select("post_id,posts!inner(author_id)",{count:"exact",head:true}).eq("posts.author_id",user.id)
       ]);
       if(!active)return;
       const settings=p as ProfileSettings|null;
       setPrivateAccount(Boolean(settings?.is_private));
       setFollowingPrivate(Boolean(settings?.following_private));
+      setEmailNotifications(settings?.email_notifications_enabled!==false);
+      setEmailLikes(settings?.email_notify_likes!==false);
+      setEmailComments(settings?.email_notify_comments!==false);
+      setEmailReplies(settings?.email_notify_replies!==false);
+      setEmailReposts(settings?.email_notify_reposts!==false);
+      setEmailFollows(settings?.email_notify_follows!==false);
       setLoading(false);
 
       // Total likes uses an exact database count.
@@ -52,6 +64,7 @@ export default function SettingsPage(){
 
   async function privacy(v:boolean){setPrivateAccount(v);const{data:{user}}=await supabase.auth.getUser();if(user){const{error}=await supabase.from("profiles").update({is_private:v}).eq("id",user.id);setMessage(error?error.message:"Privacy updated.");}}
   async function followingPrivacy(v:boolean){setFollowingPrivate(v);const{data:{user}}=await supabase.auth.getUser();if(user){const{error}=await supabase.from("profiles").update({following_private:v}).eq("id",user.id);setMessage(error?error.message:"Following privacy updated.");}}
+  async function updateEmailPreference(column:"email_notifications_enabled"|"email_notify_likes"|"email_notify_comments"|"email_notify_replies"|"email_notify_reposts"|"email_notify_follows",value:boolean){const setters={email_notifications_enabled:setEmailNotifications,email_notify_likes:setEmailLikes,email_notify_comments:setEmailComments,email_notify_replies:setEmailReplies,email_notify_reposts:setEmailReposts,email_notify_follows:setEmailFollows};setters[column](value);const{data:{user}}=await supabase.auth.getUser();if(!user)return;const{error}=await supabase.from("profiles").update({[column]:value}).eq("id",user.id);setMessage(error?error.message:"Email notification preferences saved.");}
   async function deleteAccount(){const{data:{user}}=await supabase.auth.getUser();if(!user)return;if(!confirm("Delete your Gista account permanently? This cannot be undone?"))return;setMessage("Deleting account…");const{data:{session}}=await supabase.auth.getSession();const base=process.env.NEXT_PUBLIC_SUPABASE_URL;if(!base||!session){setMessage("Unable to start account deletion.");return}const res=await fetch(base+"/functions/v1/delete-account",{method:"POST",headers:{Authorization:"Bearer "+session.access_token}});if(!res.ok){const body=await res.text();setMessage(body||"Account deletion failed.");return}try{window.sessionStorage.removeItem("gista:active-feed-user")}catch{}await supabase.auth.signOut();location.href="/auth";}
 
   return <main className="content settings-page"><header className="simple-header settings-header" style={{borderBottom:"0"}}><Link href="/profile">‹ Profile</Link><strong>Settings</strong></header>{loading?<div className="settings-loading" aria-label="Loading settings" aria-busy="true"><div className="settings-skeleton-card"><span/><span/><span/></div><div className="settings-skeleton-card"><span/><span/><span/><span/></div><div className="settings-skeleton-card"><span/><span/></div></div>:<div className="feed">
@@ -60,7 +73,7 @@ export default function SettingsPage(){
     
     <section className="create-card"><h2>Anonymous Posts</h2><p>View your anonymous posts and check whether any have been removed by moderation.</p><Link className="primary small" href="/settings/anonymous">My Anonymous Posts →</Link></section>
     <section className="create-card"><h2>Your Gista activity</h2><div><strong>{totalLikes}</strong><p>Total Likes</p></div></section>
-    <section className="create-card"><h2>Notifications</h2><Link href="/notifications">Open notifications</Link></section>
+    <section className="create-card"><h2>Notifications</h2><Link href="/notifications">Open notifications</Link><p>Choose which Gista activity updates you receive by email.</p><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailNotifications} onChange={e=>updateEmailPreference("email_notifications_enabled",e.target.checked)}/><span>Receive email notifications</span></label><div style={{display:"grid",gap:12,marginTop:12,opacity:emailNotifications?1:.55}}><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailLikes} disabled={!emailNotifications} onChange={e=>updateEmailPreference("email_notify_likes",e.target.checked)}/><span>Likes on my posts</span></label><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailComments} disabled={!emailNotifications} onChange={e=>updateEmailPreference("email_notify_comments",e.target.checked)}/><span>Comments on my posts</span></label><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailReplies} disabled={!emailNotifications} onChange={e=>updateEmailPreference("email_notify_replies",e.target.checked)}/><span>Replies to my comments</span></label><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailReposts} disabled={!emailNotifications} onChange={e=>updateEmailPreference("email_notify_reposts",e.target.checked)}/><span>Reposts of my posts</span></label><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={emailFollows} disabled={!emailNotifications} onChange={e=>updateEmailPreference("email_notify_follows",e.target.checked)}/><span>New followers</span></label></div></section>
     <section className="create-card privacy-card"><h2>Privacy</h2><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={privateAccount} onChange={e=>privacy(e.target.checked)}/><span>Private account</span></label><p>When enabled, your profile and Gists are visible only to you and people who follow you.</p><label className="privacy-toggle"><input className="privacy-checkbox" type="checkbox" checked={followingPrivate} onChange={e=>followingPrivacy(e.target.checked)}/><span>Private following</span></label><p>When enabled, only you can see the people you follow. Your following count remains visible.</p></section>
     <section className="create-card"><h2>Safety</h2><Link href="/settings/blocked">Blocked users</Link></section><section className="create-card"><h2>Security</h2><Link href="/auth/forgot-password">Change/reset password</Link></section><section className="create-card"><h2>Help & Support</h2><div style={{display:"grid",gap:10}}><Link href="/help">Help Center & Contact Support</Link><Link href="/how-to-use">How to use Gista</Link></div></section>{adminRole&&<section className="create-card"><h2>Founder & Administration</h2><p style={{color:"#77727f",fontSize:13}}>Review reports, handle complaints, and manage authorised administrators.</p><Link className="primary small" href="/admin">Open Admin Dashboard →</Link><p style={{color:"#8b8792",fontSize:11,marginBottom:0}}>{adminRole==="owner"?"Founder / Owner access":"Administrator access"}</p></section>}<section className="create-card"><h2>About & Privacy</h2><div style={{display:"grid",gap:10}}><Link href="/about">About Gista</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms of Service</Link></div></section><section className="create-card"><button className="primary small" onClick={signOut}>Log out</button><button className="danger small" onClick={deleteAccount}>Delete account</button></section>{message&&<div className="auth-message">{message}</div>}
   </div>}</main>
