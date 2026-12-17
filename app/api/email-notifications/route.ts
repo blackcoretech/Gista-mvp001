@@ -25,6 +25,7 @@ const copyFor = (type: NotificationPayload["type"], actor: string) => {
     case "reply": return { subject: "You have a new reply on Gista", line: `${actor} replied to your comment.` };
     case "repost": return { subject: "Your post was reposted on Gista", line: `${actor} reposted your post.` };
     case "follow": return { subject: "You have a new follower on Gista", line: `${actor} started following you.` };
+    default: return { subject: "New activity on Gista", line: `${actor} interacted with your Gista account.` };
   }
 };
 
