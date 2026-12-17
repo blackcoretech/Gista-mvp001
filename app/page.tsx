@@ -254,7 +254,59 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   function hydrateRepostState(items:Post[],userId:string,snapshotKey:string,requestId:number){const ids=items.map(post=>post.id);if(!ids.length)return;void supabase.from("reposts").select("post_id,user_id").in("post_id",ids).then(({data,error})=>{if(error||requestId!==feedRequestId.current)return;const counts=new Map<string,number>();const mine=new Set<string>();(data??[]).forEach((row:{post_id:string;user_id:string})=>{counts.set(row.post_id,(counts.get(row.post_id)??0)+1);if(row.user_id===userId)mine.add(row.post_id)});setPosts(current=>{const next=current.map(post=>({...post,reposts:counts.get(post.id)??0,reposted:mine.has(post.id)}));postsRef.current=next;inMemoryFeedSnapshots.set(snapshotKey,next);writeFeedCache(browserStorage(),userId,tab,next);return next});});}
   function cacheCurrentPosts(next:Post[],userId:string){writeFeedCache(browserStorage(),userId,tab,next)}
   async function toggleLike(p:Post){if(!user){router.push("/auth");return}if(busy===p.id+"l")return;setBusy(p.id+"l");const next=!p.liked;setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,liked:next,likes:Math.max(0,i.likes+(next?1:-1))}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});const r=next?await supabase.from("likes").insert({post_id:p.id,user_id:user.id}):await supabase.from("likes").delete().eq("post_id",p.id).eq("user_id",user.id);if(r.error)setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,liked:p.liked,likes:p.likes}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts});setBusy(null)}
-  async function toggleRepost(p:Post){if(!user){router.push(`/auth?returnTo=${encodeURIComponent(`/post/${p.id}`)}`);return}if(busy===p.id+"r")return;setBusy(p.id+"r");const next=!p.reposted;const targetPostId=p.repost_of_post_id??p.id;const result=next?await supabase.rpc("create_repost_activity",{p_post_id:targetPostId}):await supabase.rpc("undo_repost_activity",{p_post_id:targetPostId});if(result.error){setBusy(null);window.alert(result.error.message);return;}if(next){const{data:original}=await supabase.from("posts").select("author_id,is_anonymous").eq("id",targetPostId).maybeSingle();if(original?.author_id&&original.author_id!==user.id&&!original.is_anonymous){await supabase.from("notifications").insert({recipient_id:original.author_id,actor_id:user.id,type:"repost",post_id:targetPostId});}}setPosts(current=>{const updated=next?current.map(item=>item.id===p.id?{...item,reposted:true}:item):current.filter(item=>item.id!==p.id).map(item=>item.id===targetPostId?{...item,reposted:false,reposts:Math.max(0,Number(item.reposts)-1)}:item);cacheCurrentPosts(updated,user.id);postsRef.current=updated;inMemoryFeedSnapshots.set(`${user.id}:Discover`,updated);inMemoryFeedSnapshots.set(`${user.id}:Following`,updated);writeFeedCache(browserStorage(),user.id,"Discover",updated);writeFeedCache(browserStorage(),user.id,"Following",updated);return updated});if(next){try{const activity=await supabase.rpc("get_my_home_activity",{p_limit:100});if(!activity.error&&activity.data){const row=(activity.data as FeedRow[]).find(item=>item.repost_of_post_id===targetPostId);if(row){const created:Post={...row,profiles:row.is_anonymous?null:{id:row.author_id??user.id,display_name:row.display_name,username:row.username,avatar_url:row.avatar_url},likes:Number(row.likes)||0,responses:Number(row.responses)||0,shares:Number(row.shares)||0,reposts:Number(row.reposts)||0,reposted:false,participants:[],participantCount:0,original_author_label:p.original_author_label??(p.is_anonymous?"Anonymous":p.profiles?.display_name??p.profiles?.username??"Original author")};setPosts(current=>{const updated=[created,...current.filter(item=>item.id!==created.id)];postsRef.current=updated;for(const feedTab of ["Discover","Following"] as const){const snapshot=feedTab===tab?updated:(inMemoryFeedSnapshots.get(`${user.id}:${feedTab}`)??[]).filter(item=>item.id!==created.id);const nextSnapshot=feedTab===tab?snapshot:[created,...snapshot];inMemoryFeedSnapshots.set(`${user.id}:${feedTab}`,nextSnapshot);writeFeedCache(browserStorage(),user.id,feedTab,nextSnapshot)}return updated})}}}catch{}}try{window.sessionStorage.setItem("gista:personal-activity-dirty","1")}catch{}setBusy(null)}
+  async function toggleRepost(p:Post){
+    if(!user){router.push(`/auth?returnTo=${encodeURIComponent(`/post/${p.id}`)}`);return}
+    if(busy===p.id+"r")return;
+    setBusy(p.id+"r");
+    const next=!p.reposted;
+    const targetPostId=p.repost_of_post_id??p.id;
+    const result=next
+      ?await supabase.rpc("create_repost_activity",{p_post_id:targetPostId})
+      :await supabase.rpc("undo_repost_activity",{p_post_id:targetPostId});
+    if(result.error){setBusy(null);window.alert(result.error.message);return;}
+    if(next){
+      const{data:original}=await supabase.from("posts").select("author_id,is_anonymous").eq("id",targetPostId).maybeSingle();
+      if(original?.author_id&&original.author_id!==user.id&&!original.is_anonymous){
+        await supabase.from("notifications").insert({recipient_id:original.author_id,actor_id:user.id,type:"repost",post_id:targetPostId});
+      }
+    }
+    // Update the current card without copying one feed tab into the other.
+    setPosts(current=>{
+      const updated=next
+        ?current.map(item=>item.id===p.id?{...item,reposted:true}:item)
+        :current.filter(item=>item.id!==p.id).map(item=>item.id===targetPostId?{...item,reposted:false,reposts:Math.max(0,Number(item.reposts)-1)}:item);
+      postsRef.current=updated;
+      cacheCurrentPosts(updated,user.id);
+      inMemoryFeedSnapshots.set(`${user.id}:${tab}`,updated);
+      return updated;
+    });
+    // Repost activity belongs in Following, not Discover. Discover keeps its
+    // discovery results and the user's original posts; Following gets the user's
+    // own non-anonymous repost activity alongside followed accounts' posts.
+    try{
+      const activity=await supabase.rpc("get_my_home_activity",{p_limit:200});
+      const rows=(activity.error?[]:(activity.data??[]) as FeedRow[]);
+      const ownIds=rows.filter(row=>row.author_id===user.id&&!row.is_anonymous).map(row=>row.id);
+      const meta=ownIds.length?await supabase.from("posts").select("id,repost_of_post_id").in("id",ownIds):{data:[] as Array<{id:string;repost_of_post_id:string|null}>};
+      const repostById=new Map((meta.data??[]).map(row=>[row.id,row.repost_of_post_id]));
+      const ownRepost=rows.find(row=>row.author_id===user.id&&!row.is_anonymous&&repostById.get(row.id)===targetPostId);
+      const followingSnapshot=inMemoryFeedSnapshots.get(`${user.id}:Following`)??[];
+      let nextFollowing=followingSnapshot.filter(item=>item.repost_of_post_id!==targetPostId&&item.id!==p.id);
+      if(next&&ownRepost){
+        const created:Post={...ownRepost,repost_of_post_id:targetPostId,
+          profiles:{id:ownRepost.author_id??user.id,display_name:ownRepost.display_name,username:ownRepost.username,avatar_url:ownRepost.avatar_url},
+          likes:Number(ownRepost.likes)||0,responses:Number(ownRepost.responses)||0,shares:Number(ownRepost.shares)||0,
+          reposts:Number(ownRepost.reposts)||0,reposted:false,participants:[],participantCount:0,
+          original_author_label:p.original_author_label??(p.is_anonymous?"Anonymous":p.profiles?.display_name??p.profiles?.username??"Original author")};
+        nextFollowing=[created,...nextFollowing];
+      }
+      inMemoryFeedSnapshots.set(`${user.id}:Following`,nextFollowing);
+      writeFeedCache(browserStorage(),user.id,"Following",nextFollowing);
+      if(tab==="Following"){setPosts(nextFollowing);postsRef.current=nextFollowing;}
+    }catch{}
+    try{window.sessionStorage.setItem("gista:personal-activity-dirty","1")}catch{}
+    setBusy(null);
+  }
 
   async function sharePost(p:Post){if(!user){router.push("/auth");return}const url=location.origin+"/post/"+p.id;try{if(navigator.share)await navigator.share({title:"Gista",text:p.body??"Check out this Post on Gista",url});else await navigator.clipboard.writeText(url);const r=await supabase.from("shares").insert({post_id:p.id,user_id:user.id});if(!r.error)setPosts(x=>{const nextPosts=x.map(i=>i.id===p.id?{...i,shares:i.shares+1}:i);cacheCurrentPosts(nextPosts,user.id);return nextPosts})}catch{}}
   const feedTouchStart=useRef<{x:number;y:number}|null>(null);
