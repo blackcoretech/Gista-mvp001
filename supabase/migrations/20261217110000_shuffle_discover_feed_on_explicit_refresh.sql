@@ -31,8 +31,8 @@ LANGUAGE sql
 SET search_path TO 'public'
 AS $function$
   WITH feed_pool AS MATERIALIZED (
-    SELECT *
-    FROM public.get_fast_home_feed(p_tab, 50, 0)
+    SELECT f.*, f.ordinality
+    FROM public.get_fast_home_feed(p_tab, 50, 0) WITH ORDINALITY AS f
   ),
   arranged AS (
     SELECT
@@ -53,8 +53,7 @@ AS $function$
   FROM arranged a
   ORDER BY
     CASE WHEN p_tab = 'Discover' THEN a.refresh_order END,
-    CASE WHEN p_tab <> 'Discover' THEN a.created_at END DESC NULLS LAST,
-    CASE WHEN p_tab <> 'Discover' THEN a.id END DESC
+    CASE WHEN p_tab <> 'Discover' THEN a.ordinality END
   LIMIT greatest(1, least(coalesce(p_limit, 12), 50))
   OFFSET greatest(coalesce(p_offset, 0), 0);
 $function$;
