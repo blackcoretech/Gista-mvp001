@@ -11,33 +11,62 @@ async function sendWelcomeEmail(email: string | undefined) {
 
   const from = process.env.GISTA_WELCOME_EMAIL_FROM || "Gista <no-reply@mail.mygista.com>";
   const html = `
-    <div style="font-family:Arial,Helvetica,sans-serif;color:#24202b;line-height:1.6;max-width:560px;margin:0 auto;padding:24px">
-      <p style="margin:0 0 20px"><img src="https://mygista.com/gista-icon.PNG" alt="Gista" width="52" height="52" style="display:block" /></p>
-      <h1 style="font-size:24px;margin:0 0 16px">Welcome aboard Gista!</h1>
-      <p>Your email is verified, and we're glad to have you here.</p>
-      <p><strong>Gista is built for our everyday conversation.</strong> It's a place to express yourself, share what is on your mind, and take part in conversations.</p>
-      <p><strong>Share</strong> your thoughts, photos and voice posts.</p>
-      <p><strong>Talk</strong> through comments, replies and voice comments.</p>
-      <p><strong>Discover</strong> conversations, follow people and find new perspectives.</p>
-      <p>You can like, repost and save posts, stay up to date with notifications, and express yourself through anonymous posting where that feature is available.</p>
-      <p>Your journey starts with a conversation. Open Gista and join in.</p>
-      <p style="margin-top:28px"><a href="https://mygista.com" style="display:inline-block;background:#8e19f3;color:#fff;text-decoration:none;padding:12px 20px;border-radius:8px;font-weight:600">Open Gista</a></p>
-      <p style="margin-top:28px">Welcome to the conversation,<br />The Gista Team</p>
-    </div>
+    <!doctype html>
+    <html lang="en">
+      <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="x-apple-disable-message-reformatting"></head>
+      <body style="margin:0;padding:0;background:#f5efff;font-family:Arial,Helvetica,sans-serif;color:#21172d;">
+        <div style="display:none;font-size:1px;color:#f5efff;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;">Your email is verified. Welcome to the conversations happening on Gista.</div>
+        <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background:#f5efff;">
+          <tr><td align="center" style="padding:36px 16px;">
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width:580px;background:#ffffff;border-radius:20px;overflow:hidden;">
+              <tr><td align="center" style="padding:34px 28px 20px;">
+                <img src="https://mygista.com/gista-icon.PNG" width="68" height="68" alt="Gista" style="display:block;width:68px;height:68px;border:0;">
+                <p style="margin:14px 0 0;color:#8e19f3;font-size:18px;font-weight:700;">Gista</p>
+              </td></tr>
+              <tr><td align="center" style="padding:6px 32px 0;">
+                <h1 style="margin:0;color:#21172d;font-size:28px;line-height:1.25;">Welcome aboard!</h1>
+                <p style="margin:14px 0 0;color:#655b70;font-size:16px;line-height:1.7;">Your email is verified, and we're glad you're here.</p>
+                <p style="margin:12px 0 0;color:#655b70;font-size:15px;line-height:1.7;"><strong style="color:#21172d;">Gista is built for our everyday conversation.</strong> It's a place to express yourself, share what's on your mind, and take part in conversations.</p>
+              </td></tr>
+              <tr><td style="padding:26px 32px 8px;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr><td width="42" valign="top" style="padding:0 12px 18px 0;"><div style="width:34px;height:34px;line-height:34px;text-align:center;background:#f1e4ff;border-radius:10px;color:#8e19f3;font-size:17px;font-weight:700;">1</div></td><td valign="top" style="padding:0 0 18px;"><p style="margin:0;color:#21172d;font-size:15px;font-weight:700;">Share</p><p style="margin:4px 0 0;color:#655b70;font-size:14px;line-height:1.6;">Post your thoughts, photos and voice notes.</p></td></tr>
+                  <tr><td width="42" valign="top" style="padding:0 12px 18px 0;"><div style="width:34px;height:34px;line-height:34px;text-align:center;background:#f1e4ff;border-radius:10px;color:#8e19f3;font-size:17px;font-weight:700;">2</div></td><td valign="top" style="padding:0 0 18px;"><p style="margin:0;color:#21172d;font-size:15px;font-weight:700;">Talk</p><p style="margin:4px 0 0;color:#655b70;font-size:14px;line-height:1.6;">Join in through comments, replies and voice comments.</p></td></tr>
+                  <tr><td width="42" valign="top" style="padding:0 12px 4px 0;"><div style="width:34px;height:34px;line-height:34px;text-align:center;background:#f1e4ff;border-radius:10px;color:#8e19f3;font-size:17px;font-weight:700;">3</div></td><td valign="top" style="padding:0 0 4px;"><p style="margin:0;color:#21172d;font-size:15px;font-weight:700;">Discover</p><p style="margin:4px 0 0;color:#655b70;font-size:14px;line-height:1.6;">Find conversations, follow people and explore new perspectives.</p></td></tr>
+                </table>
+              </td></tr>
+              <tr><td align="center" style="padding:24px 32px 10px;">
+                <p style="margin:0;color:#655b70;font-size:14px;line-height:1.7;">You can also like, repost and save posts, receive notifications, and use anonymous posting where available.</p>
+                <p style="margin:18px 0 0;color:#21172d;font-size:15px;font-weight:700;">Your journey starts with a conversation.</p>
+              </td></tr>
+              <tr><td align="center" style="padding:24px 28px 28px;">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="#8e19f3" style="border-radius:10px;"><a href="https://mygista.com" style="display:inline-block;padding:15px 34px;color:#ffffff;text-decoration:none;font-size:16px;font-weight:700;border-radius:10px;">Open Gista</a></td></tr></table>
+              </td></tr>
+              <tr><td style="padding:22px 32px 30px;border-top:1px solid #eee8f5;">
+                <p style="margin:0;color:#655b70;font-size:14px;line-height:1.7;">Welcome to the conversation,<br><strong style="color:#21172d;">The Gista Team</strong></p>
+                <p style="margin:14px 0 0;color:#8b8294;font-size:12px;"><a href="https://mygista.com" style="color:#8e19f3;text-decoration:none;">mygista.com</a></p>
+              </td></tr>
+            </table>
+            <p style="margin:18px 0 0;color:#958ba0;font-size:11px;line-height:1.5;">Share · Talk · Discover · Talk again</p>
+          </td></tr>
+        </table>
+      </body>
+    </html>
   `;
   const text = [
     "Welcome aboard Gista!",
     "",
-    "Your email is verified, and we're glad to have you here.",
+    "Your email is verified, and we're glad you're here.",
     "",
-    "Gista is built for our everyday conversation. It's a place to express yourself, share what is on your mind, and take part in conversations.",
+    "Gista is built for our everyday conversation. It's a place to express yourself, share what's on your mind, and take part in conversations.",
     "",
-    "Share your thoughts, photos and voice posts.",
-    "Talk through comments, replies and voice comments.",
-    "Discover conversations, follow people and find new perspectives.",
-    "Like, repost and save posts, stay up to date with notifications, and express yourself through anonymous posting where that feature is available.",
+    "SHARE — Post your thoughts, photos and voice notes.",
+    "TALK — Join in through comments, replies and voice comments.",
+    "DISCOVER — Find conversations, follow people and explore new perspectives.",
     "",
-    "Your journey starts with a conversation. Open Gista and join in: https://mygista.com",
+    "You can also like, repost and save posts, receive notifications, and use anonymous posting where available.",
+    "",
+    "Your journey starts with a conversation. Open Gista: https://mygista.com",
     "",
     "Welcome to the conversation,",
     "The Gista Team",
@@ -71,7 +100,6 @@ export async function GET(request: NextRequest) {
   const type = searchParams.get("type") as EmailOtpType | null;
   const supabase = await createServerSupabaseClient();
 
-  // Support the recommended PKCE email template, which sends token_hash/type.
   if (tokenHash && type) {
     const { data, error } = await supabase.auth.verifyOtp({
       type,
@@ -84,18 +112,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // Send the onboarding email only after Supabase has verified the address.
     await sendWelcomeEmail(data.user?.email);
-    // End this temporary session so the person lands on the login screen,
-    // rather than being silently signed in.
     await supabase.auth.signOut({ scope: "local" });
     return NextResponse.redirect(
       new URL("/auth?mode=login&verified=1", request.url)
     );
   }
 
-  // Also support the existing Supabase ConfirmationURL flow. Supabase's
-  // /auth/v1/verify endpoint validates that link before redirecting here.
   if (code) {
     const { data, error } = await supabase.auth.exchangeCodeForSession(code);
     if (error) {
@@ -103,14 +126,10 @@ export async function GET(request: NextRequest) {
         new URL("/auth?mode=login&error=verification_failed", request.url)
       );
     }
-    // The code exchange succeeded, so the email address is now verified.
     await sendWelcomeEmail(data.session?.user?.email);
     await supabase.auth.signOut({ scope: "local" });
   }
 
-  // With the existing ConfirmationURL template, Supabase completes the
-  // verification before redirecting to this URL, so no token is forwarded.
-  // Login still enforces Supabase's email-confirmation requirement.
   return NextResponse.redirect(
     new URL("/auth?mode=login&verified=1", request.url)
   );
