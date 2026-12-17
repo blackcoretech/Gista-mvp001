@@ -13,7 +13,10 @@ export const FEED_CACHE_MAX_AGE_MS = Number.MAX_SAFE_INTEGER;
 export type FeedCacheStorage = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 
 export function feedCacheKey(userId: string, tab: string) {
-  return `${FEED_CACHE_PREFIX}${userId}:${tab}`;
+  // Discover must refresh after a deployment instead of reusing an indefinitely
+  // old session snapshot. Keep Following's existing cache key and behavior intact.
+  const cacheVersion = tab === "Discover" ? "v3" : "v2";
+  return `gista:feed:${cacheVersion}:${userId}:${tab}`;
 }
 
 export function browserStorage(): FeedCacheStorage | null {
