@@ -2,43 +2,39 @@ import Link from "next/link";
 
 const sections = [
   {
-    title: "1. Create your first Post",
-    body: "Tap Create in the bottom navigation. Choose Text to share a thought or story, Photo to add an image and optional caption, or Voice to record a voice Post. Voice Posts can be up to 2 minutes. Add an optional category, then tap Post.",
+    title: "1. Create a Post",
+    body: "Tap Create in the bottom navigation. Choose Text to share a thought, story or opinion; Photo to add an image and an optional caption; or Voice to record a voice Post. Voice Posts can be up to 2 minutes. Add an optional category, then tap Post.",
   },
   {
     title: "2. Post anonymously (optional)",
-    body: "When creating a Text or Photo Post, switch on Post Anonymously to publish under an anonymous alias. Voice Posts cannot currently be anonymous. Anonymous Posts go through moderation before appearing publicly and do not appear in your profile's Posts area. Your identity is not shown to other users, but Gista retains the account association for safety and moderation.",
+    body: "When creating a Text or Photo Post, turn on Post Anonymously to publish under an anonymous alias. Anonymous posting is not available for Voice Posts. Anonymous Posts are reviewed through Gista's moderation process before appearing publicly and do not appear in your profile's Posts area. Your account remains associated with the Post for authorised moderation and safety purposes; your identity is not displayed to other users.",
   },
   {
-    title: "3. Explore the feeds",
-    body: "Discover helps you find conversations from across Gista. Following shows Posts from people you follow. Trending highlights conversations gaining attention. Pull down on Discover to refresh its selection.",
+    title: "3. Explore Gista",
+    body: "Use Discover to explore Posts from across Gista. Use Following to see Posts from people you follow. You can move between these feeds using the feed navigation at the top of the Home screen.",
   },
   {
-    title: "4. Join a conversation",
-    body: "Open a Post to read the discussion. Tap Comment to add a text comment or record a voice comment. You can also reply to other comments. Voice responses can be up to 60 seconds.",
+    title: "4. Join the conversation",
+    body: "Open a Post to read it and join the discussion. Tap the comment or response action to write a text comment. Where voice commenting is available, you can record a voice response of up to 60 seconds. You can also reply to comments and take part in the discussion.",
   },
   {
-    title: "5. React, Repost and share",
-    body: "Like Posts you enjoy, Repost a Post to share it with your audience, or use Share to send it to others. Reposting creates a separate activity on your profile; it does not transfer the original Post's likes or other engagement metrics to you.",
+    title: "5. Like, Repost and share",
+    body: "Like a Post to show appreciation. Tap Repost to share someone else's Post with your audience, or use Share to pass it along to others. A Repost is recorded as your activity, but the original Post's engagement metrics remain with the original Post.",
   },
   {
     title: "6. Follow people and manage your profile",
-    body: "Visit someone's profile and tap Follow to see their Posts in your Following feed. Your profile shows your Followers, Following and Conversations. Use Edit Profile to update your profile information and photo.",
+    body: "Visit someone's profile and tap Follow to keep up with their Posts in your Following feed. Your profile displays your Followers, Following and Conversations. Use Edit Profile to update your profile information and photo.",
   },
   {
-    title: "7. Understand Post DNA",
-    body: "Open Post DNA on a conversation to see how it is performing, including its growth, activity and trending signals. These indicators help you understand how a conversation is developing.",
+    title: "7. Check your notifications",
+    body: "Open Notifications from the bottom navigation to see activity related to your account, such as likes, comments, replies, reposts and new followers. You can manage the available email notification preferences in Settings.",
   },
   {
-    title: "8. Manage notifications",
-    body: "Open Notifications from the bottom navigation to see activity such as likes, comments, replies, reposts and new followers. In Settings, you can manage the email notification preferences available for your account.",
+    title: "8. Manage privacy and safety",
+    body: "Open Settings to manage your account, appearance, privacy and security. You can make your account private, hide your Following list, review your anonymous Posts and view blocked users. Use the options on a Post to report content or select Not Interested. You can also block accounts you do not want interacting with you.",
   },
   {
-    title: "9. Control your privacy and safety",
-    body: "Open Settings to manage your account, appearance, privacy and security. You can make your account private, hide your Following list, review your anonymous Posts, and view blocked users. Use the Post menu to report content or choose Not Interested. You can block accounts you do not want interacting with you.",
-  },
-  {
-    title: "10. Get help",
+    title: "9. Get help",
     body: "Go to Settings → Help & Support → Help Center to contact the Gista team privately about an account problem, safety concern, bug or other issue.",
   },
 ];
