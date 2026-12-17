@@ -31,7 +31,7 @@ LANGUAGE sql
 SET search_path TO 'public'
 AS $function$
   WITH feed_pool AS MATERIALIZED (
-    SELECT f.*, f.ordinality
+    SELECT f.*
     FROM public.get_fast_home_feed(p_tab, 50, 0) WITH ORDINALITY AS f
   ),
   arranged AS (
