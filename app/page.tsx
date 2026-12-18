@@ -25,7 +25,30 @@ function FeedAvatar({ profile, index }: { profile: Profile | null; index: number
   if (src && !imageFailed) {
     return <img src={src} alt="" loading={index < 6 ? "eager" : "lazy"} fetchPriority={index < 3 ? "high" : "auto"} decoding="async" onError={() => setImageFailed(true)} style={{ width: "100%", height: "100%", objectFit: official ? "contain" : "cover", borderRadius: "50%" }} />;
   }
-  return <span aria-hidden="true">{profile?.display_name?.trim()?.[0]?.toUpperCase() || profile?.username?.trim()?.[0]?.toUpperCase() || "G"}</span>;
+  const initial = profile?.display_name?.trim()?.[0]?.toLocaleUpperCase() || profile?.username?.trim()?.[0]?.toLocaleUpperCase() || "G";
+  return (
+    <span
+      aria-hidden="true"
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        borderRadius: "50%",
+        lineHeight: 1,
+        fontSize: "18px",
+        fontWeight: 800,
+        textAlign: "center",
+        padding: 0,
+        margin: 0,
+        flex: "0 0 100%",
+        boxSizing: "border-box",
+      }}
+    >
+      {initial}
+    </span>
+  );
 }
 
 function formatRelativeTime(value:string){const created=new Date(value),diff=Math.max(0,Date.now()-created.getTime());const minutes=Math.floor(diff/60000);if(minutes<1)return "Just now";if(minutes<60)return minutes+"m ago";const hours=Math.floor(diff/3600000);if(hours<24)return hours+"h ago";const yesterday=new Date();yesterday.setDate(yesterday.getDate()-1);if(created.toDateString()===yesterday.toDateString())return "Yesterday";return created.toLocaleDateString("en-GB",{day:"numeric",month:"short"});}
