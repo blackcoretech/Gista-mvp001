@@ -203,9 +203,34 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
   // a manual "New posts" prompt so the reader's current feed never jumps.
   useEffect(()=>{if(!user)return;
     const updateResponseCount=(postId:string,delta:number)=>{setPosts(current=>{if(!current.some(post=>post.id===postId))return current;const next=current.map(post=>post.id===postId?{...post,responses:Math.max(0,post.responses+delta)}:post);writeFeedCache(browserStorage(),user.id,tab,next);postsRef.current=next;return next})};
+    // Realtime response events must also refresh the distinct people who joined.
+    // The response count alone is not enough: JoinedParticipants is hidden at zero.
+    const refreshJoinedParticipants=async(postId:string)=>{
+      const currentPost=postsRef.current.find(post=>post.id===postId);
+      if(!currentPost||currentPost.is_anonymous)return;
+      const {data:responseRows,error}=await supabase.from("responses").select("author_id").eq("post_id",postId);
+      if(error||!responseRows)return;
+      const participantIds=[...new Set(responseRows.map(row=>String(row.author_id)).filter(authorId=>authorId&&authorId!==currentPost.author_id))];
+      const {data:profiles}=participantIds.length
+        ?await supabase.from("profiles").select("id,display_name,username,avatar_url").in("id",participantIds)
+        :{data:[] as Profile[]};
+      const profileById=new Map((profiles??[]).map(profile=>[profile.id,profile as Profile]));
+      setPosts(current=>{
+        if(!current.some(post=>post.id===postId))return current;
+        const next=current.map(post=>post.id===postId?{
+          ...post,
+          participantCount:participantIds.length,
+          participants:participantIds.slice(0,3).map(id=>profileById.get(id)).filter((person):person is Profile=>Boolean(person)),
+        }:post);
+        postsRef.current=next;
+        inMemoryFeedSnapshots.set(`${user.id}:${tab}`,next);
+        writeFeedCache(browserStorage(),user.id,tab,next);
+        return next;
+      });
+    };
     const channel=supabase.channel("gista-feed-response-counts")
-      .on("postgres_changes",{event:"INSERT",schema:"public",table:"responses"},payload=>{const postId=String((payload.new as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,1)})
-      .on("postgres_changes",{event:"DELETE",schema:"public",table:"responses"},payload=>{const postId=String((payload.old as {post_id?:string}).post_id??"");if(postId)updateResponseCount(postId,-1)})
+      .on("postgres_changes",{event:"INSERT",schema:"public",table:"responses"},payload=>{const postId=String((payload.new as {post_id?:string}).post_id??"");if(postId){updateResponseCount(postId,1);void refreshJoinedParticipants(postId)}})
+      .on("postgres_changes",{event:"DELETE",schema:"public",table:"responses"},payload=>{const postId=String((payload.old as {post_id?:string}).post_id??"");if(postId){updateResponseCount(postId,-1);void refreshJoinedParticipants(postId)}})
       .subscribe();
 
     let poll:number|null=null;
