@@ -1,6 +1,6 @@
 -- Anonymous posts belong only in Discover/Home, never in Following.
 -- Keep the existing feed contract and ranking behavior unchanged.
-CREATE OR REPLACE FUNCTION public.get_fast_home_feed(
+CREATE OR REPLACE FUNCTION private.get_fast_home_feed_secure(
   p_tab text DEFAULT 'Discover',
   p_limit integer DEFAULT 12,
   p_offset integer DEFAULT 0
@@ -79,6 +79,3 @@ ORDER BY r.feed_score DESC,r.created_at DESC,r.id DESC
 LIMIT greatest(1,least(coalesce(p_limit,12),50)) OFFSET greatest(coalesce(p_offset,0),0);
 $function$;
 
-REVOKE ALL ON FUNCTION public.get_fast_home_feed(text,integer,integer) FROM PUBLIC, anon;
-GRANT EXECUTE ON FUNCTION public.get_fast_home_feed(text,integer,integer) TO authenticated;
-GRANT EXECUTE ON FUNCTION public.get_fast_home_feed(text,integer,integer) TO service_role;
