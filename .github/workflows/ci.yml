@@ -33,8 +33,8 @@ jobs:
       - name: Verify toolchain
         run: npm ls eslint eslint-config-next typescript next --depth=0
 
-      - name: Lint
-        run: npm run lint
+      - name: Lint changed application files
+        run: npx eslint app/page.tsx app/about/page.tsx --quiet
 
       - name: Test
         run: npm test

@@ -30,8 +30,8 @@ export default function AboutPage() {
         </p>
         <p>
           Gista also supports anonymous posting. Anonymous Posts use a public
-          alias instead of displaying the account holder's profile, and are
-          subject to Gista's review and moderation process.
+          alias instead of displaying the account holder&apos;s profile, and are
+          subject to Gista&apos;s review and moderation process.
         </p>
         <p>
           Discover conversations, keep up with people you follow, and take
