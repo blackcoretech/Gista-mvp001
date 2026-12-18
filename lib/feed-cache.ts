@@ -4,6 +4,7 @@
 // and any private-account posts it was allowed to see).
 export const FEED_CACHE_PREFIX = "gista:feed:v2:";
 const LEGACY_FEED_CACHE_PREFIX = "gista:feed:";
+const VERSIONED_FEED_CACHE_PREFIXES = ["gista:feed:v2:", "gista:feed:v3:"] as const;
 // Preserve the selected post list/order for the active browser session. The cache
 // is intentionally not cleared on pagehide because Safari can fire pagehide during
 // navigation/BFCache transitions. A hard reload is handled by HomePage's reload
@@ -68,11 +69,14 @@ export function writeFeedCache<T>(
 export function clearFeedCache(storage: FeedCacheStorage | null, keepUserId?: string | null) {
   if (!storage) return;
   try {
-    const keepPrefix = keepUserId ? `${FEED_CACHE_PREFIX}${keepUserId}:` : null;
+    const keepPrefixes = keepUserId
+      ? VERSIONED_FEED_CACHE_PREFIXES.map((prefix) => `${prefix}${keepUserId}:`)
+      : [];
     const doomed: string[] = [];
     for (let i = 0; i < storage.length; i += 1) {
       const key = storage.key(i);
-      if (key && (key.startsWith(FEED_CACHE_PREFIX) || key.startsWith(LEGACY_FEED_CACHE_PREFIX)) && !(keepPrefix && key.startsWith(keepPrefix))) doomed.push(key);
+      const belongsToKeptUser = key !== null && keepPrefixes.some((prefix) => key.startsWith(prefix));
+      if (key && key.startsWith(LEGACY_FEED_CACHE_PREFIX) && !belongsToKeptUser) doomed.push(key);
     }
     doomed.forEach((key) => storage.removeItem(key));
   } catch {
@@ -84,11 +88,11 @@ export function clearFeedCache(storage: FeedCacheStorage | null, keepUserId?: st
 export function invalidateUserFeedCache(storage: FeedCacheStorage | null, userId: string) {
   if (!storage) return;
   try {
-    const prefix = `${FEED_CACHE_PREFIX}${userId}:`;
+    const prefixes = VERSIONED_FEED_CACHE_PREFIXES.map((prefix) => `${prefix}${userId}:`);
     const doomed: string[] = [];
     for (let i = 0; i < storage.length; i += 1) {
       const key = storage.key(i);
-      if (key && key.startsWith(prefix)) doomed.push(key);
+      if (key && prefixes.some((prefix) => key.startsWith(prefix))) doomed.push(key);
     }
     doomed.forEach((key) => storage.removeItem(key));
   } catch {
