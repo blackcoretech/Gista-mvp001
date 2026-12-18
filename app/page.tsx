@@ -219,7 +219,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
           supabase.rpc("get_my_home_activity",{p_limit:100})
         ]);
         if(feedResult.error||!feedResult.data)return;
-        const rows=[...(activityResult.error?[]:(activityResult.data??[]) as FeedRow[]),...(feedResult.data??[]) as FeedRow[]].filter(row=>tab!=="Following"&&row.is_anonymous===true?true:tab!=="Following"||row.is_anonymous!==true);
+        const rows=[...(activityResult.error?[]:(activityResult.data??[]) as FeedRow[]),...(feedResult.data??[]) as FeedRow[]].filter(row=>tab!=="Following"||row.is_anonymous!==true);
         const known=new Set(postsRef.current.map(post=>post.id));
         const ownAnonymousIds=new Set(((activityResult.error?[]:activityResult.data??[]) as FeedRow[]).filter(row=>row.is_anonymous&&row.author_id===user.id).map(row=>row.id));const unseenIds=new Set(rows.filter(row=>row?.id&&row.author_id!==user.id&&!(row.is_anonymous&&ownAnonymousIds.has(row.id))&&!known.has(row.id)).map(row=>row.id));
         setPendingNewPosts(unseenIds.size);
