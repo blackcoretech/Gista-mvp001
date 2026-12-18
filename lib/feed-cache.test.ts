@@ -4,6 +4,7 @@ import {
   FEED_CACHE_MAX_AGE_MS,
   clearFeedCache,
   feedCacheKey,
+  invalidateUserFeedCache,
   readFeedCache,
   writeFeedCache,
   type FeedCacheStorage,
@@ -55,13 +56,15 @@ test("logout clears every cached feed", () => {
   assert.deepEqual(storage.keys(), ["unrelated:key"]);
 });
 
-test("account switch clears other users' entries but keeps the current user's", () => {
+test("account switch clears other users' entries but keeps the current user's entries across cache versions", () => {
   const storage = fakeStorage();
   writeFeedCache(storage, "user-a", "Discover", [postA]);
+  writeFeedCache(storage, "user-a", "Following", [postB]);
   writeFeedCache(storage, "user-b", "Discover", [postB]);
-  clearFeedCache(storage, "user-b");
-  assert.equal(readFeedCache(storage, "user-a", "Discover"), null);
-  assert.deepEqual(readFeedCache(storage, "user-b", "Discover"), [postB]);
+  clearFeedCache(storage, "user-a");
+  assert.deepEqual(readFeedCache(storage, "user-a", "Discover"), [postA]);
+  assert.deepEqual(readFeedCache(storage, "user-a", "Following"), [postB]);
+  assert.equal(readFeedCache(storage, "user-b", "Discover"), null);
 });
 
 test("old-format keys without a user id are never read and are removed on clear", () => {
@@ -80,6 +83,17 @@ test("a user id that is a prefix of another does not keep the other's entries", 
   assert.deepEqual(storage.keys(), [feedCacheKey("abc", "Discover")]);
 });
 
+test("profile cache invalidation clears every cache version for that user only", () => {
+  const storage = fakeStorage();
+  writeFeedCache(storage, "user-a", "Discover", [postA]);
+  writeFeedCache(storage, "user-a", "Following", [postB]);
+  writeFeedCache(storage, "user-b", "Discover", [postB]);
+  invalidateUserFeedCache(storage, "user-a");
+  assert.equal(readFeedCache(storage, "user-a", "Discover"), null);
+  assert.equal(readFeedCache(storage, "user-a", "Following"), null);
+  assert.deepEqual(readFeedCache(storage, "user-b", "Discover"), [postB]);
+});
+
 test("corrupt or missing storage never throws", () => {
   const storage = fakeStorage();
   storage.setItem(feedCacheKey("user-a", "Discover"), "{not json");
@@ -87,4 +101,5 @@ test("corrupt or missing storage never throws", () => {
   assert.equal(readFeedCache(null, "user-a", "Discover"), null);
   assert.doesNotThrow(() => writeFeedCache(null, "user-a", "Discover", [postA]));
   assert.doesNotThrow(() => clearFeedCache(null));
+  assert.doesNotThrow(() => invalidateUserFeedCache(null, "user-a"));
 });
