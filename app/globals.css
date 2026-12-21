@@ -2186,3 +2186,16 @@ html[data-theme="dark"] .new-posts-indicator {
   background: #9B36F5;
   color: #fff;
 }
+
+
+/* Scroll stability: keep the header's layout reservation constant.
+   The fixed chrome still slides away; the spacer scrolls naturally with the page. */
+.home-feed-chrome-spacer {
+  height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  transition: none !important;
+}
+.home-feed-chrome-spacer.is-collapsed {
+  height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+  min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
+}
