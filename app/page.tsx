@@ -151,13 +151,17 @@ export default function HomePage(){
   useEffect(()=>{
     if(!splashFinished||!authChecked||!user)return;
     const header=document.querySelector<HTMLElement>(".home-feed-chrome");
-    const spacer=document.querySelector<HTMLElement>(".home-feed-chrome-spacer");
-    if(!header||!spacer)return;
+    if(!header)return;
     let previousY=Math.max(0,window.scrollY);
     let accumulated=0;
+    let lastVisibility: boolean | null = null;
     const setHeaderVisible=(visible:boolean)=>{
+      // Only animate the fixed chrome. Never collapse its in-flow spacer:
+      // changing document height during a touch scroll can trigger Chrome's
+      // scroll anchoring and feed a false reverse-direction event back here.
+      if(lastVisibility===visible)return;
+      lastVisibility=visible;
       header.classList.toggle("is-hidden",!visible);
-      spacer.classList.toggle("is-collapsed",!visible);
     };
     setHeaderVisible(true);
     const onScroll=()=>{
