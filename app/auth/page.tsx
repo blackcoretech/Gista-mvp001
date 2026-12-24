@@ -49,7 +49,7 @@ export default function AuthPage(){
       const acceptedAt=new Date().toISOString();
       const result=await supabase.auth.signUp({email,password,options:{emailRedirectTo,data:{gista_terms_accepted_at:acceptedAt,gista_terms_version:TERMS_VERSION,gista_privacy_acknowledged_at:acceptedAt,gista_privacy_version:PRIVACY_VERSION}}});
       if(result.error)setMessage(result.error.message);
-      else if(result.data.session){router.replace(`/onboarding/profile?returnTo=${encodeURIComponent(safeInternalPath(returnTo))}`);}else setMessage("Check your email. We’ve sent you a verification link. Open your inbox and tap the link to verify your email address. Then log in to finish setting up your profile. If you can’t find it, check your spam or promotions folder.");
+      else if(result.data.session){router.replace(`/onboarding/profile?returnTo=${encodeURIComponent(safeInternalPath(returnTo))}`);}else if(result.data.user&&result.data.user.identities?.length===0){setMessage("This email is already registered. Please log in to your existing Gista account.");setMode("login");setAcceptedLegal(false);}else setMessage("Your account has been created. Please check your email for the verification link. After verifying your email, log in to finish setting up your profile. If you can’t find the email, check your spam or promotions folder.");
     }
     setLoading(false);
   }
