@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/post/${postId ?? ""}${request.nextUrl.search}`, request.url));
   }
 
-  const protectedPaths = ["/create", "/profile", "/settings", "/notifications", "/saved"];
+  const protectedPaths = ["/create", "/profile", "/settings", "/notifications", "/saved", "/onboarding/profile"];
   const needsAuthCheck =
     pathname === "/auth" ||
     protectedPaths.some((path) => pathname.startsWith(path)) ||
