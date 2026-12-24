@@ -12,11 +12,24 @@ export default function ProfileSetupPage() {
   const [displayName, setDisplayName] = useState("");
   const [username, setUsername] = useState("");
   const [bio, setBio] = useState("");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [returnTo, setReturnTo] = useState("/");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [userId, setUserId] = useState("");
+
+  useEffect(() => {
+    if (!avatarFile) {
+      setAvatarPreview("");
+      return;
+    }
+    const previewUrl = URL.createObjectURL(avatarFile);
+    setAvatarPreview(previewUrl);
+    return () => URL.revokeObjectURL(previewUrl);
+  }, [avatarFile]);
 
   useEffect(() => {
     let active = true;
@@ -35,7 +48,7 @@ export default function ProfileSetupPage() {
       const fallbackName = user.email?.split("@")[0] ?? "";
       const { data: profile, error: profileError } = await supabase
         .from("profiles")
-        .select("username,display_name,bio")
+        .select("username,display_name,bio,avatar_url")
         .eq("id", user.id)
         .maybeSingle();
       if (!active) return;
@@ -47,6 +60,7 @@ export default function ProfileSetupPage() {
       setDisplayName(profile?.display_name || fallbackName);
       setUsername(profile?.username ?? "");
       setBio(profile?.bio ?? "");
+      setAvatarUrl(profile?.avatar_url ?? null);
       setLoading(false);
     }
     void load();
@@ -71,11 +85,43 @@ export default function ProfileSetupPage() {
       setError("Your bio must be 160 characters or fewer.");
       return;
     }
+    if (avatarFile && !["image/jpeg", "image/png", "image/webp"].includes(avatarFile.type)) {
+      setError("Use a JPG, PNG, or WebP image for your profile photo.");
+      return;
+    }
+    if (avatarFile && avatarFile.size > 5 * 1024 * 1024) {
+      setError("Your profile photo must be 5MB or smaller.");
+      return;
+    }
+
     setSaving(true);
     const supabase = createClient();
+    let uploadedPath: string | null = null;
+    let nextAvatarUrl = avatarUrl;
+    if (avatarFile) {
+      const extension = avatarFile.type === "image/png" ? "png" : avatarFile.type === "image/webp" ? "webp" : "jpg";
+      uploadedPath = userId + "/avatar-" + crypto.randomUUID() + "." + extension;
+      const upload = await supabase.storage.from("profile-media").upload(uploadedPath, avatarFile, {
+        contentType: avatarFile.type,
+        cacheControl: "3600",
+      });
+      if (upload.error) {
+        setError("Your photo couldn't be uploaded. " + upload.error.message);
+        setSaving(false);
+        return;
+      }
+      nextAvatarUrl = supabase.storage.from("profile-media").getPublicUrl(uploadedPath).data.publicUrl;
+    }
+
+    const profileValues = {
+      display_name: cleanName,
+      username: cleanUsername,
+      bio: cleanBio,
+      ...(avatarFile ? { avatar_url: nextAvatarUrl } : {}),
+    };
     const { data: updated, error: updateError } = await supabase
       .from("profiles")
-      .update({ display_name: cleanName, username: cleanUsername, bio: cleanBio })
+      .update(profileValues)
       .eq("id", userId)
       .select("id")
       .maybeSingle();
@@ -83,12 +129,13 @@ export default function ProfileSetupPage() {
     if (!saveError && !updated) {
       const inserted = await supabase
         .from("profiles")
-        .insert({ id: userId, display_name: cleanName, username: cleanUsername, bio: cleanBio })
+        .insert({ id: userId, ...profileValues })
         .select("id")
         .maybeSingle();
       saveError = inserted.error;
     }
     if (saveError) {
+      if (uploadedPath) await supabase.storage.from("profile-media").remove([uploadedPath]);
       setError(saveError.code === "23505" || /USERNAME_TAKEN|duplicate key/i.test(saveError.message)
         ? "This username is already taken. Try another one."
         : "Your profile couldn't be saved. Please try again.");
@@ -123,9 +170,25 @@ export default function ProfileSetupPage() {
           <h1>Let's set up your profile</h1>
           <p>Give people a better sense of who you are when you join a conversation.</p>
         </div>
-        <div className="profile-setup-avatar" aria-label="Profile photo can be added later">
-          <div><UserRound size={32}/><span className="profile-setup-camera"><Camera size={14}/></span></div>
-          <small>You can add a profile photo later</small>
+        <div className="profile-setup-avatar">
+          <label className="profile-setup-avatar-picker" htmlFor="profile-setup-avatar-input" aria-label="Choose a profile photo">
+            {avatarPreview || avatarUrl
+              ? <img src={avatarPreview || avatarUrl || ""} alt="Profile photo preview" />
+              : <UserRound size={32}/>}
+            <span className="profile-setup-camera"><Camera size={14}/></span>
+          </label>
+          <input
+            id="profile-setup-avatar-input"
+            className="profile-setup-file-input"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={(event) => {
+              const file = event.target.files?.[0] ?? null;
+              if (file) setAvatarFile(file);
+              event.currentTarget.value = "";
+            }}
+          />
+          <small>{avatarFile ? "Photo selected — it will upload when you complete your profile" : avatarUrl ? "Tap to change your profile photo" : "Add a profile photo (optional)"}</small>
         </div>
         <form onSubmit={completeProfile}>
           <label>Display name
