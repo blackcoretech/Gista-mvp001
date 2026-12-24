@@ -41,3 +41,11 @@ html[data-theme="dark"] .profile-setup-intro p,html[data-theme="dark"] .profile-
 html[data-theme="dark"] .profile-setup-card input,html[data-theme="dark"] .profile-setup-card textarea{background:#17141d;border-color:#493d55;color:#f5f1fa}
 html[data-theme="dark"] .profile-setup-camera{border-color:#211d28}
 html[data-theme="dark"] .profile-setup-skip{color:#d0a6ff}
+
+.profile-setup-avatar-picker{position:relative;width:88px;height:88px;display:grid;place-items:center;overflow:visible;border:0;border-radius:50%;background:#f1e6ff;color:#8e19f3;cursor:pointer}
+.profile-setup-avatar-picker>img{width:88px;height:88px;object-fit:cover;border-radius:50%;border:3px solid #f1e6ff}
+.profile-setup-avatar-picker:focus-visible{outline:3px solid #8e19f3;outline-offset:4px}
+.profile-setup-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}
+.profile-setup-camera{pointer-events:none}
+html[data-theme="dark"] .profile-setup-avatar-picker{background:#34233f;color:#d0a6ff}
+html[data-theme="dark"] .profile-setup-avatar-picker>img{border-color:#34233f}
