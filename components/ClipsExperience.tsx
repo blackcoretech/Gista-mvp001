@@ -38,7 +38,7 @@ export default function ClipsExperience(){
   if(fetchError)throw fetchError;
   const rows=(data??[]) as Clip[];
   const ids=[...new Set(rows.map(x=>x.user_id))];
-  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
+  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[] as {id:string;username:string|null;display_name:string|null;avatar_url:string|null}[]};
   const byId=new Map((profiles??[]).map(p=>[p.id,p]));
   const clipIds=rows.map(c=>c.id);
   const {data:sessionResult}=await supabase.auth.getSession();
