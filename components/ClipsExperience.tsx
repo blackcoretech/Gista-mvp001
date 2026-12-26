@@ -103,8 +103,8 @@ export default function ClipsExperience(){
     <button type="button" className={s.commentHighlight} onClick={()=>setReplyTo(replyTo===clip.id?null:clip.id)}><MessageCircle size={19}/><span className={s.commentCopy}><strong>{clip.topResponder??"Start the conversation"}</strong><span>{clip.topResponse??"Be the first to respond to this clip."}</span></span><b>{clip.responses}</b></button>
     <div className={s.joined}><Users size={19}/><strong>{clip.joined} joined the conversation</strong></div>
     <div className={s.metrics}><button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"}><Heart size={19} fill={clip.liked?"#7022d9":"none"}/>{clip.likes}</button><button type="button" onClick={()=>setReplyTo(replyTo===clip.id?null:clip.id)}><MessageCircle size={19}/>{clip.responses}</button><button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"}><Repeat2 size={19}/>{clip.reposts}</button><button type="button" onClick={()=>void shareClip(clip)}><Share2 size={19}/>Share</button></div>
+    <div className={s.pagination} aria-label="Clip position">{clips.map((item,i)=><button key={item.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
    </article>)}
-   <div className={s.pagination} aria-label="Clip position">{clips.map((clip,i)=><button key={clip.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
   </section>}
   {error&&clips.length>0&&<p role="alert" className={s.error}>{error}</p>}
  </main>
