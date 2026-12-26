@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Heart, MessageCircle, Plus, Repeat2, Settings, Share2 } from "lucide-react";
+import { Bell, Heart, MessageCircle, Plus, Repeat2, Search, Share2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -329,7 +329,7 @@ try{window.sessionStorage.removeItem(LONG_AWAY_REFRESH_PENDING_KEY)}catch{}let u
 
   return <main className="app-shell home-app-shell">
     <div className="home-feed-chrome">
-      <header className="topbar"><div className="brand"><img className="brand-logo" src="/gista-logo%20.PNG" alt="" width="34" height="34" /><span>Gista</span></div><Link className="icon-btn" aria-label="Settings" href="/settings"><Settings size={20}/></Link></header>
+      <header className="topbar"><div className="brand"><img className="brand-logo" src="/gista-logo%20.PNG" alt="" width="34" height="34" /><span>Gista</span></div><div style={{display:"flex",gap:10}}><Link className="icon-btn" aria-label="Search" href="/search"><Search size={20}/></Link><Link className="icon-btn" aria-label="Notifications" href="/notifications"><Bell size={20}/></Link></div></header>
       <div className="feed-tabs" role="tablist" aria-label="Choose feed">{["Discover","Following"].map(x=><button key={x} type="button" role="tab" aria-selected={tab===x} className={tab===x?"tab active":"tab"} onClick={()=>switchFeedTab(x)}>{x}</button>)}</div>
     </div>
     <div className="home-feed-chrome-spacer" aria-hidden="true" />
