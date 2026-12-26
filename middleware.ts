@@ -45,6 +45,11 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
+  if (!user && pathname.startsWith("/clips")) {
+    // Shared Clips links should authenticate first, then land on Home.
+    return NextResponse.redirect(new URL("/auth", request.url));
+  }
+
   if (!user && protectedPaths.some((path) => pathname.startsWith(path))) {
     const authUrl = new URL("/auth", request.url);
     authUrl.searchParams.set("returnTo", `${pathname}${request.nextUrl.search}${request.nextUrl.hash}`);
