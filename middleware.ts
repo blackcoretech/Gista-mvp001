@@ -45,7 +45,8 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
-  if (!user && protectedPaths.some((path) => pathname.startsWith(path))) {\n    const authUrl = new URL("/auth", request.url);\n    authUrl.searchParams.set("returnTo", `${pathname}${request.nextUrl.search}${request.nextUrl.hash}`);\n    return NextResponse.redirect(authUrl);\n  }
+  if (!user && protectedPaths.some((path) => pathname.startsWith(path))) {
+    const authUrl = new URL("/auth", request.url);\n    authUrl.searchParams.set("returnTo", `${pathname}${request.nextUrl.search}${request.nextUrl.hash}`);\n    return NextResponse.redirect(authUrl);\n  }
   if (user && pathname === "/auth") {
     const returnTo = safeInternalPath(request.nextUrl.searchParams.get("returnTo"));
     return NextResponse.redirect(new URL(returnTo, request.url));
