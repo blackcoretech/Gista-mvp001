@@ -34,44 +34,56 @@ export default function ClipsExperience(){
 
  const loadClips=useCallback(async()=>{
   const supabase=createClient();
-  const {data,error:fetchError}=await supabase.from("clips").select("id,user_id,storage_path,caption,created_at").eq("status","published").order("created_at",{ascending:false}).limit(50);
-  if(fetchError)throw fetchError;
-  const rows=(data??[]) as Clip[];
-  const ids=[...new Set(rows.map(x=>x.user_id))];
-  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[] as {id:string;username:string|null;display_name:string|null;avatar_url:string|null}[]};
-  const byId=new Map((profiles??[]).map(p=>[p.id,p]));
-  const clipIds=rows.map(c=>c.id);
-  const {data:sessionResult}=await supabase.auth.getSession();
-  const viewerId=sessionResult.session?.user.id;
-  setViewerId(viewerId??null);
-  if(viewerId){const {data:followRows}=await supabase.from("follows").select("following_id").eq("follower_id",viewerId);setFollowingIds((followRows??[]).map(row=>row.following_id));}else{setFollowingIds([]);}
-  const {data:hiddenRows}=viewerId?await supabase.from("clip_hides").select("clip_id").eq("user_id",viewerId):{data:[] as {clip_id:string}[]};
-  const hiddenSet=new Set((hiddenRows??[]).map(x=>x.clip_id));
-  const visibleRows=rows.filter(x=>!hiddenSet.has(x.id));
-  if(!clipIds.length){setClips([]);return;}
-  const [{data:likes},{data:responses},{data:reposts},{data:shares},{data:sessionData}]=await Promise.all([
-   supabase.from("clip_likes").select("clip_id,user_id").in("clip_id",clipIds),
-   supabase.from("clip_responses").select("id,clip_id,author_id,body,created_at").in("clip_id",clipIds).order("created_at",{ascending:false}),
-   supabase.from("clip_reposts").select("clip_id,user_id").in("clip_id",clipIds),
-   supabase.from("clip_shares").select("clip_id,user_id").in("clip_id",clipIds),
+  // Fetch the feed and session together; don't make the first screen wait on engagement counts.
+  const [{data,error:fetchError},{data:sessionResult}]=await Promise.all([
+   supabase.from("clips").select("id,user_id,storage_path,caption,created_at").eq("status","published").order("created_at",{ascending:false}).limit(20),
    supabase.auth.getSession()
   ]);
-  const userId=sessionData?.session?.user?.id;
-  const responseRows=(responses??[]) as ResponseRow[];
-  const responseAuthorIds=[...new Set(responseRows.map(x=>x.author_id))];
-  const {data:responseProfiles}=responseAuthorIds.length?await supabase.from("profiles").select("id,username,display_name").in("id",responseAuthorIds):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
-  const responseById=new Map((responseProfiles??[]).map(p=>[p.id,p]));
-  setClips(visibleRows.map(c=>{
-   const clipLikes=(likes??[]).filter(x=>x.clip_id===c.id);
-   const clipResponses=responseRows.filter(x=>x.clip_id===c.id);
-   const clipReposts=(reposts??[]).filter(x=>x.clip_id===c.id);
-   const clipShares=(shares??[]).filter(x=>x.clip_id===c.id);
-   const participants=new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)]);
-   const top=clipResponses[0];
-   const topProfile=top?responseById.get(top.author_id):undefined;
+  if(fetchError)throw fetchError;
+  const rows=(data??[]) as Clip[];
+  const viewerId=sessionResult.session?.user.id??null;
+  setViewerId(viewerId);
+  const ids=[...new Set(rows.map(x=>x.user_id))];
+  const [{data:profiles},{data:hiddenRows},{data:followRows}]=await Promise.all([
+   ids.length?supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):Promise.resolve({data:[] as {id:string;username:string|null;display_name:string|null;avatar_url:string|null}[]}),
+   viewerId?supabase.from("clip_hides").select("clip_id").eq("user_id",viewerId):Promise.resolve({data:[] as {clip_id:string}[]}),
+   viewerId?supabase.from("follows").select("following_id").eq("follower_id",viewerId):Promise.resolve({data:[] as {following_id:string}[]})
+  ]);
+  setFollowingIds((followRows??[]).map(row=>row.following_id));
+  const hiddenSet=new Set((hiddenRows??[]).map(x=>x.clip_id));
+  const visibleRows=rows.filter(x=>!hiddenSet.has(x.id));
+  const byId=new Map((profiles??[]).map(p=>[p.id,p]));
+  const baseClips:ClipView[]=visibleRows.map(c=>{
    const p=byId.get(c.user_id);
-   return {...c,videoUrl:supabase.storage.from("gista-clips").getPublicUrl(c.storage_path).data.publicUrl,username:p?.username??"gista_user",displayName:p?.display_name??p?.username??"Gista user",avatarUrl:p?.avatar_url??null,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!userId&&clipLikes.some(x=>x.user_id===userId),reposted:!!userId&&clipReposts.some(x=>x.user_id===userId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
-  }));
+   return {...c,videoUrl:supabase.storage.from("gista-clips").getPublicUrl(c.storage_path).data.publicUrl,username:p?.username??"gista_user",displayName:p?.display_name??p?.username??"Gista user",avatarUrl:p?.avatar_url??null,likes:0,responses:0,reposts:0,shares:0,joined:0,liked:false,reposted:false};
+  });
+  setClips(baseClips);
+  if(!visibleRows.length)return;
+
+  // Load engagement in the background after the video cards are already visible.
+  const clipIds=visibleRows.map(c=>c.id);
+  void (async()=>{
+   const [{data:likes},{data:responses},{data:reposts},{data:shares}]=await Promise.all([
+    supabase.from("clip_likes").select("clip_id,user_id").in("clip_id",clipIds),
+    supabase.from("clip_responses").select("id,clip_id,author_id,body,created_at").in("clip_id",clipIds).order("created_at",{ascending:false}),
+    supabase.from("clip_reposts").select("clip_id,user_id").in("clip_id",clipIds),
+    supabase.from("clip_shares").select("clip_id,user_id").in("clip_id",clipIds)
+   ]);
+   const responseRows=(responses??[]) as ResponseRow[];
+   const responseAuthorIds=[...new Set(responseRows.map(x=>x.author_id))];
+   const {data:responseProfiles}=responseAuthorIds.length?await supabase.from("profiles").select("id,username,display_name").in("id",responseAuthorIds):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
+   const responseById=new Map((responseProfiles??[]).map(p=>[p.id,p]));
+   setClips(current=>current.map(c=>{
+    const clipLikes=(likes??[]).filter(x=>x.clip_id===c.id);
+    const clipResponses=responseRows.filter(x=>x.clip_id===c.id);
+    const clipReposts=(reposts??[]).filter(x=>x.clip_id===c.id);
+    const clipShares=(shares??[]).filter(x=>x.clip_id===c.id);
+    const participants=new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)]);
+    const top=clipResponses[0];
+    const topProfile=top?responseById.get(top.author_id):undefined;
+    return {...c,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!viewerId&&clipLikes.some(x=>x.user_id===viewerId),reposted:!!viewerId&&clipReposts.some(x=>x.user_id===viewerId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
+   }));
+  })().catch(()=>setError("Some Clips activity couldn't be loaded."));
  },[]);
 
  useEffect(()=>{let active=true;(async()=>{try{await loadClips()}catch{if(active)setError("Clips couldn't be loaded. Try again.")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[loadClips]);
