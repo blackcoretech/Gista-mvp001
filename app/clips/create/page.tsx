@@ -1,15 +1,46 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
+import {Upload as TusUpload} from "tus-js-client";
 import {ArrowLeft,Camera,ImagePlus,FolderOpen,Upload,Video,Trash2} from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import {createClient} from "@/lib/supabase/client";
 export default function CreateClipPage(){
- const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[caption,setCaption]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false),[uploadedPath,setUploadedPath]=useState("");
+ const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[caption,setCaption]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false),[progress,setProgress]=useState(0),[uploadedPath,setUploadedPath]=useState("");
  const cameraInput=useRef<HTMLInputElement>(null),photoInput=useRef<HTMLInputElement>(null),fileInput=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(!file){setUrl("");return}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u)},[file]);
- function choose(f:File|null){setError("");setUploadedPath("");if(!f)return;if(!f.type.startsWith("video/")){setError("Choose a video file.");return}if(f.size>50*1024*1024){setError("This video is larger than the 50 MB upload limit.");return}const video=document.createElement("video");const u=URL.createObjectURL(f);video.preload="metadata";video.onloadedmetadata=()=>{URL.revokeObjectURL(u);if(Number.isFinite(video.duration)&&video.duration>120){setError("Clips can be up to 2 minutes. Choose a shorter video.");setFile(null);return}setFile(f)};video.onerror=()=>{URL.revokeObjectURL(u);setFile(f)};video.src=u;}
- async function uploadClip(){if(!file)return;setError("");setUploading(true);try{const supabase=createClient();const {data:{user},error:authError}=await supabase.auth.getUser();if(authError)throw authError;if(!user){setError("Please sign in before uploading a clip.");return}const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";const path=user.id+"/"+crypto.randomUUID()+"."+ext;const {error:uploadError}=await supabase.storage.from("gista-clips").upload(path,file,{contentType:file.type,cacheControl:"3600",upsert:false});if(uploadError)throw uploadError;setUploadedPath(path)}catch(e){setError(e instanceof Error?e.message:"The video could not be uploaded. Please try again.")}finally{setUploading(false)}}
+ function choose(f:File|null){setError("");setUploadedPath("");setProgress(0);if(!f)return;if(!f.type.startsWith("video/")){setError("Choose a video file.");return}if(f.size>50*1024*1024){setError("This video is larger than the 50 MB upload limit.");return}const video=document.createElement("video");const u=URL.createObjectURL(f);video.preload="metadata";video.onloadedmetadata=()=>{URL.revokeObjectURL(u);if(Number.isFinite(video.duration)&&video.duration>120){setError("Clips can be up to 2 minutes. Choose a shorter video.");setFile(null);return}setFile(f)};video.onerror=()=>{URL.revokeObjectURL(u);setFile(f)};video.src=u;}
+ async function uploadClip(){
+  if(!file||uploading)return;
+  setError("");setUploading(true);setProgress(0);
+  try{
+   const supabase=createClient();
+   const {data:{session},error:authError}=await supabase.auth.getSession();
+   if(authError)throw authError;
+   if(!session?.user||!session.access_token){throw new Error("Your session has expired. Sign in again, then retry.");}
+   const ext=(file.name.split(".").pop()||"mp4").toLowerCase().replace(/[^a-z0-9]/g,"")||"mp4";
+   const path=session.user.id+"/"+crypto.randomUUID()+"."+ext;
+   await new Promise<void>((resolve,reject)=>{
+    const upload=new TusUpload(file,{
+     endpoint:"https://iybotqclrpclbyakesbr.storage.supabase.co/storage/v1/upload/resumable",
+     retryDelays:[0,3000,5000,10000,20000],
+     headers:{authorization:"Bearer "+session.access_token,apikey:process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY??""},
+     uploadDataDuringCreation:true,
+     removeFingerprintOnSuccess:true,
+     chunkSize:6*1024*1024,
+     metadata:{bucketName:"gista-clips",objectName:path,contentType:file.type||"video/mp4",cacheControl:"3600"},
+     onError:(e)=>reject(e),
+     onProgress:(sent,total)=>setProgress(Math.min(100,Math.round(sent/total*100))),
+     onSuccess:()=>resolve()
+    });
+    upload.start();
+   });
+   setProgress(100);setUploadedPath(path);
+  }catch(e){
+   const message=e instanceof Error?e.message:String(e);
+   setError("Upload failed: "+message+". Check your connection and try again.");
+  }finally{setUploading(false);}
+ }
  const optionStyle={width:"100%",minHeight:66,padding:"12px 14px",border:"1px solid #8b70ad33",borderRadius:15,background:"var(--background,#fff)",color:"inherit",display:"flex",alignItems:"center",gap:13,textAlign:"left" as const};
  const iconStyle={width:42,height:42,borderRadius:13,background:"#7022d91a",color:"#7022d9",display:"grid",placeItems:"center" as const,flex:"0 0 auto"};
  return <main style={{maxWidth:680,margin:"0 auto",minHeight:"100dvh",padding:"0 18px 110px",color:"var(--foreground,#171321)"}}>
@@ -18,13 +49,15 @@ export default function CreateClipPage(){
  <input ref={cameraInput} type="file" accept="video/*" capture="environment" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
  <input ref={photoInput} type="file" accept="video/*" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
  <input ref={fileInput} type="file" accept="video/*" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
- {url?<><video src={url} controls playsInline style={{width:"100%",maxHeight:440,background:"#171321",borderRadius:18}}/><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}}><span style={{fontSize:12,color:"#81778e",overflowWrap:"anywhere"}}>{file?.name}</span><button onClick={()=>{setFile(null);setError("")}} style={{border:0,background:"none",color:"#7022d9",display:"flex",alignItems:"center",gap:5}}><Trash2 size={16}/> Remove</button></div></>:<><div style={{marginBottom:14}}><b style={{fontSize:16}}>Add your video</b><p style={{fontSize:13,color:"#81778e",margin:"5px 0 0"}}>Record a new clip or choose a video you already have.</p></div><div style={{display:"grid",gap:10}}>
+ {url?<><video src={url} controls playsInline style={{width:"100%",maxHeight:440,background:"#171321",borderRadius:18}}/><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}}><span style={{fontSize:12,color:"#81778e",overflowWrap:"anywhere"}}>{file?.name}</span><button onClick={()=>{setFile(null);setError("");setProgress(0)}} disabled={uploading} style={{border:0,background:"none",color:"#7022d9",display:"flex",alignItems:"center",gap:5}}><Trash2 size={16}/> Remove</button></div></>:<><div style={{marginBottom:14}}><b style={{fontSize:16}}>Add your video</b><p style={{fontSize:13,color:"#81778e",margin:"5px 0 0"}}>Record a new clip or choose a video you already have.</p></div><div style={{display:"grid",gap:10}}>
  <button onClick={()=>cameraInput.current?.click()} style={optionStyle}><span style={iconStyle}><Camera size={22}/></span><span><b style={{display:"block",fontSize:14}}>Record with camera</b><small style={{color:"#81778e"}}>Capture a new video clip</small></span></button>
  <button onClick={()=>photoInput.current?.click()} style={optionStyle}><span style={iconStyle}><ImagePlus size={22}/></span><span><b style={{display:"block",fontSize:14}}>Upload from Photos</b><small style={{color:"#81778e"}}>Choose a video from your camera roll</small></span></button>
  <button onClick={()=>fileInput.current?.click()} style={optionStyle}><span style={iconStyle}><FolderOpen size={22}/></span><span><b style={{display:"block",fontSize:14}}>Browse files</b><small style={{color:"#81778e"}}>Select a video from your device files</small></span></button>
  </div></>}
  <label style={{display:"block",fontWeight:700,marginTop:22,marginBottom:8}}>Caption</label><textarea value={caption} onChange={e=>setCaption(e.target.value)} maxLength={500} placeholder="Say something about your clip…" style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:14,borderRadius:14,border:"1px solid #8b70ad44",background:"var(--background,#fff)",color:"inherit",font:"inherit",resize:"vertical"}}/>
- <p style={{fontSize:12,color:"#81778e",lineHeight:1.5}}>Videos can be up to 2 minutes. Clip publishing is not connected yet, so this preview will not upload or publish your video.</p>{error&&<p role="alert" style={{color:"#b42318"}}>{error}</p>}
- {uploadedPath?<p role="status" style={{padding:12,borderRadius:12,background:"#16803b18",color:"#16803b",fontSize:13}}>Video uploaded successfully to Gista Clips storage. Feed publishing will be enabled when the Clips post system is connected.</p>:<button onClick={uploadClip} disabled={!file||uploading} style={{width:"100%",padding:14,border:0,borderRadius:14,background:"#7022d9",color:"white",fontWeight:750,opacity:(!file||uploading)?0.55:1,display:"flex",justifyContent:"center",alignItems:"center",gap:8}}><Upload size={18}/>{uploading?"Uploading…":"Upload Clip"}</button>}
+ <p style={{fontSize:12,color:"#81778e",lineHeight:1.5}}>Videos can be up to 2 minutes. Uploading saves your video to Gista Clips storage. Publishing it into the Clips feed will be connected separately.</p>
+ {error&&<p role="alert" style={{color:"#b42318"}}>{error}</p>}
+ {uploading&&<div role="status" aria-live="polite" style={{margin:"12px 0",fontSize:13,color:"#81778e"}}><div style={{display:"flex",justifyContent:"space-between",marginBottom:6}}><span>Uploading video</span><b>{progress}%</b></div><div style={{height:7,background:"#8b70ad33",borderRadius:99,overflow:"hidden"}}><div style={{height:"100%",width:progress+"%",background:"#7022d9",transition:"width .2s"}}/></div></div>}
+ {uploadedPath?<p role="status" style={{padding:12,borderRadius:12,background:"#16803b18",color:"#16803b",fontSize:13}}>Video uploaded successfully to Gista Clips storage. Feed publishing will be enabled when the Clips post system is connected.</p>:<button onClick={uploadClip} disabled={!file||uploading} style={{width:"100%",padding:14,border:0,borderRadius:14,background:"#7022d9",color:"white",fontWeight:750,opacity:(!file||uploading)?0.55:1,display:"flex",justifyContent:"center",alignItems:"center",gap:8}}><Upload size={18}/>{uploading?"Uploading… "+progress+"%":"Upload Clip"}</button>}
  </section><BottomNav active="none"/></main>
 }
