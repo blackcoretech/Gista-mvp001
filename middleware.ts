@@ -14,7 +14,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL(`/post/${postId ?? ""}${request.nextUrl.search}`, request.url));
   }
 
-  const protectedPaths = ["/create", "/profile", "/settings", "/notifications", "/saved", "/onboarding/profile"];
+  const protectedPaths = ["/create", "/profile", "/settings", "/notifications", "/saved", "/onboarding/profile", "/clips"];
   const needsAuthCheck =
     pathname === "/auth" ||
     protectedPaths.some((path) => pathname.startsWith(path)) ||
@@ -45,7 +45,7 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(authUrl);
   }
 
-  if (!user && protectedPaths.some((path) => pathname.startsWith(path))) return NextResponse.redirect(new URL("/auth", request.url));
+  if (!user && protectedPaths.some((path) => pathname.startsWith(path))) {\n    const authUrl = new URL("/auth", request.url);\n    authUrl.searchParams.set("returnTo", `${pathname}${request.nextUrl.search}${request.nextUrl.hash}`);\n    return NextResponse.redirect(authUrl);\n  }
   if (user && pathname === "/auth") {
     const returnTo = safeInternalPath(request.nextUrl.searchParams.get("returnTo"));
     return NextResponse.redirect(new URL(returnTo, request.url));
