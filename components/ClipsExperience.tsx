@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal} from "lucide-react";
+import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal,Play,Pause,Volume2,VolumeX,Maximize,Rewind,FastForward,Trash2} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import s from "./ClipsExperience.module.css";
 
@@ -19,6 +19,9 @@ export default function ClipsExperience(){
  const [replyText,setReplyText]=useState("");
  const [busy,setBusy]=useState<string|null>(null);
  const [activeIndex,setActiveIndex]=useState(0);
+ const [viewerId,setViewerId]=useState<string|null>(null);
+ const [playback,setPlayback]=useState<Record<string,{playing:boolean,time:number,duration:number,show:boolean,muted:boolean}>>({});
+ const hideTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const [menuClip,setMenuClip]=useState<string|null>(null);
  const [reportClip,setReportClip]=useState<string|null>(null);
  const [reportReason,setReportReason]=useState("Inappropriate content");
@@ -88,6 +91,8 @@ export default function ClipsExperience(){
  async function toggleRepost(clip:ClipView){setBusy(clip.id+"repost");try{const {supabase,userId}=await requireUser();if(clip.reposted)await supabase.from("clip_reposts").delete().eq("clip_id",clip.id).eq("user_id",userId);else await supabase.from("clip_reposts").insert({clip_id:clip.id,user_id:userId});await loadClips()}catch(e){setError(e instanceof Error?e.message:"Couldn't update repost.")}finally{setBusy(null)}}
  async function submitResponse(clip:ClipView){if(!replyText.trim())return;setBusy(clip.id+"response");try{const {supabase,userId}=await requireUser();const {error:e}=await supabase.from("clip_responses").insert({clip_id:clip.id,author_id:userId,body:replyText.trim()});if(e)throw e;setReplyText("");setReplyTo(null);await loadClips()}catch(e){setError(e instanceof Error?e.message:"Couldn't send response.")}finally{setBusy(null)}}
  async function shareClip(clip:ClipView){const url=window.location.origin+"/clips";try{if(navigator.share)await navigator.share({title:"Gista Clip",text:clip.caption,url});else await navigator.clipboard.writeText(url);const {supabase,userId}=await requireUser();await supabase.from("clip_shares").insert({clip_id:clip.id,user_id:userId});await loadClips()}catch(e){if(e instanceof Error&&e.name==="AbortError")return;setError(e instanceof Error?e.message:"Couldn't share clip.")}}
+
+ function formatTime(value:number){if(!Number.isFinite(value))return "0:00";return Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0")}
 
  function formatTime(value:number){if(!Number.isFinite(value))return "0:00";return Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0")}
 
