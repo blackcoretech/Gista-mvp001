@@ -7,14 +7,14 @@ import s from "./ClipsExperience.module.css";
 
 type Clip={id:string;user_id:string;storage_path:string;caption:string;created_at:string};
 type ResponseRow={id:string;clip_id:string;author_id:string;body:string;created_at:string};
-type ClipView=Clip&{videoUrl:string;username:string;displayName:string;likes:number;responses:number;reposts:number;shares:number;joined:number;liked:boolean;reposted:boolean;topResponse?:string;topResponder?:string};
-const topics=[["▶","For You"],["⚽","Football"],["😌","Memes"],["⌂","Campus"],["✦","Lifestyle"]];
+type ClipView=Clip&{videoUrl:string;username:string;displayName:string;avatarUrl:string|null;likes:number;responses:number;reposts:number;shares:number;joined:number;liked:boolean;reposted:boolean;topResponse?:string;topResponder?:string};
+const tabs=["For You","Following","My Clips"] as const;
 
 export default function ClipsExperience(){
  const [clips,setClips]=useState<ClipView[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
- const [activeTopic,setActiveTopic]=useState("For You");
+ const [activeTab,setActiveTab]=useState<(typeof tabs)[number]>("For You");\n const [followingIds,setFollowingIds]=useState<string[]>([]);
  const [replyTo,setReplyTo]=useState<string|null>(null);
  const [replyText,setReplyText]=useState("");
  const [busy,setBusy]=useState<string|null>(null);
@@ -37,11 +37,11 @@ export default function ClipsExperience(){
   if(fetchError)throw fetchError;
   const rows=(data??[]) as Clip[];
   const ids=[...new Set(rows.map(x=>x.user_id))];
-  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name").in("id",ids):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
+  const {data:profiles}=ids.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",ids):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
   const byId=new Map((profiles??[]).map(p=>[p.id,p]));
   const clipIds=rows.map(c=>c.id);
   const {data:sessionResult}=await supabase.auth.getSession();
-  const viewerId=sessionResult.session?.user.id;
+  const viewerId=sessionResult.session?.user.id;\n  setViewerId(viewerId??null);\n  if(viewerId){const {data:followRows}=await supabase.from("follows").select("following_id").eq("follower_id",viewerId);setFollowingIds((followRows??[]).map(row=>row.following_id));}else{setFollowingIds([]);}
   const {data:hiddenRows}=viewerId?await supabase.from("clip_hides").select("clip_id").eq("user_id",viewerId):{data:[] as {clip_id:string}[]};
   const hiddenSet=new Set((hiddenRows??[]).map(x=>x.clip_id));
   const visibleRows=rows.filter(x=>!hiddenSet.has(x.id));
@@ -67,7 +67,7 @@ export default function ClipsExperience(){
    const top=clipResponses[0];
    const topProfile=top?responseById.get(top.author_id):undefined;
    const p=byId.get(c.user_id);
-   return {...c,videoUrl:supabase.storage.from("gista-clips").getPublicUrl(c.storage_path).data.publicUrl,username:p?.username??"gista_user",displayName:p?.display_name??p?.username??"Gista user",likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!userId&&clipLikes.some(x=>x.user_id===userId),reposted:!!userId&&clipReposts.some(x=>x.user_id===userId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
+   return {...c,videoUrl:supabase.storage.from("gista-clips").getPublicUrl(c.storage_path).data.publicUrl,username:p?.username??"gista_user",displayName:p?.display_name??p?.username??"Gista user",avatarUrl:p?.avatar_url??null,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!userId&&clipLikes.some(x=>x.user_id===userId),reposted:!!userId&&clipReposts.some(x=>x.user_id===userId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
   }));
  },[]);
 
@@ -96,12 +96,12 @@ export default function ClipsExperience(){
 
 
 
- return <main className={s.page}>
+ const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id):true);\n\n return <main className={s.page}>
   <header className={s.header}><b>Clips</b><div><Link href="/search" aria-label="Search"><Search/></Link><Link className={s.createClip} href="/clips/create"><Plus size={18}/><span>Create Clip</span></Link></div></header>
-  <nav className={s.topics} aria-label="Clip topics">{topics.map(([icon,label])=><button key={label} type="button" aria-pressed={activeTopic===label} className={activeTopic===label?s.topicActive:s.topic} onClick={()=>setActiveTopic(label)}><span>{icon}</span>{label}</button>)}</nav>
-  {loading?<section className={s.empty}><p>Loading clips…</p></section>:error&&clips.length===0?<section className={s.empty}><p>{error}</p><button onClick={()=>{setError("");setLoading(true);void loadClips().finally(()=>setLoading(false))}}><RefreshCw size={16}/> Try again</button></section>:clips.length===0?<section className={s.empty}><div className={s.emptyIcon}><Clapperboard size={34}/></div><h1>No clips yet</h1><p>Be the first to share a moment. Your clips will appear here once people start posting.</p><Link href="/clips/create" className={s.emptyButton}><Plus size={18}/> Create your first clip</Link></section>
+  <nav className={s.tabs} aria-label="Clips feed">{tabs.map(tab=><button key={tab} type="button" aria-pressed={activeTab===tab} className={activeTab===tab?s.tabActive:s.tab} onClick={()=>{setActiveTab(tab);setActiveIndex(0);feedRef.current?.scrollTo({left:0,behavior:"instant"});}}>{tab}</button>)}</nav>
+  {loading?<section className={s.empty}><p>Loading clips…</p></section>:error&&clips.length===0?<section className={s.empty}><p>{error}</p><button onClick={()=>{setError("");setLoading(true);void loadClips().finally(()=>setLoading(false))}}><RefreshCw size={16}/> Try again</button></section>:displayedClips.length===0?<section className={s.empty}><div className={s.emptyIcon}><Clapperboard size={34}/></div><h1>{activeTab==="My Clips"?"You haven’t posted any clips yet":activeTab==="Following"?"No clips from people you follow yet":"No clips yet"}</h1><p>{activeTab==="My Clips"?"Your published clips will appear here.":activeTab==="Following"?"Clips from accounts you follow will appear here.":"Be the first to share a moment. Your clips will appear here once people start posting."}</p><Link href="/clips/create" className={s.emptyButton}><Plus size={18}/> Create your first clip</Link></section>
   :<section ref={feedRef} className={s.horizontalFeed} aria-label="Clips. Swipe left or right to browse." onScroll={e=>{const el=e.currentTarget;const next=Math.round(el.scrollLeft/el.clientWidth);setActiveIndex(next);clips.forEach((clip,i)=>{if(i!==next){const video=videoRefs.current[clip.id];if(video&&!video.paused)video.pause()}})}}>
-   {clips.map((clip,index)=><article key={clip.id} className={s.clipSlide}>
+   {displayedClips.map((clip,index)=><article key={clip.id} className={s.clipSlide}>
     <div className={fullscreenClip===clip.id?s.videoFrame+" "+s.videoFrameFullscreen:s.videoFrame}>
      {activeIndex===index&&<video data-clip-id={clip.id} ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={activeIndex===index?clip.videoUrl:undefined} playsInline loop preload={activeIndex===index?"metadata":"none"} onError={()=>setError("This clip could not be played on this device. Try another clip or refresh.")} onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause();}} onPlay={e=>{const v=e.currentTarget;Object.entries(videoRefs.current).forEach(([id,other])=>{if(id!==clip.id&&other&&!other.paused)other.pause()});setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:v.duration||0,muted:v.muted}),playing:true,show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}} onPause={e=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:e.currentTarget.duration||0,muted:e.currentTarget.muted}),playing:false,show:true}}))} onTimeUpdate={e=>{const v=e.currentTarget;const nextSecond=Math.floor(v.currentTime);setPlayback(p=>{const current=p[clip.id];if(current&&Math.floor(current.time)===nextSecond&&current.duration===(v.duration||0))return p;return {...p,[clip.id]:{...(current??{playing:!v.paused,show:false,muted:v.muted}),time:v.currentTime,duration:v.duration||0}}})}}/>}
      <div className={s.duration}>UP TO 2:00</div>
@@ -110,14 +110,14 @@ export default function ClipsExperience(){
      {menuClip===clip.id&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
      {(!playback[clip.id]?.playing||playback[clip.id]?.show)&&<button type="button" className={s.centerPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>{const v=videoRefs.current[clip.id];if(!v)return;if(v.paused)void v.play();else v.pause();setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}}>{playback[clip.id]?.playing?<Pause size={32} fill="white"/>:<Play size={36} fill="white"/>}</button>}
      <div className={s.playerBar}><span>{formatTime(playback[clip.id]?.time??0)}</span><input aria-label="Seek clip" type="range" min="0" max={playback[clip.id]?.duration||100} step="0.1" value={Math.min(playback[clip.id]?.time??0,playback[clip.id]?.duration||100)} onChange={e=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Number(e.target.value)}}/><span>{formatTime(Math.max(0,(playback[clip.id]?.duration??0)-(playback[clip.id]?.time??0)))}</span><button type="button" aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={17}/></button><button type="button" aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={17}/></button><button type="button" aria-label={playback[clip.id]?.muted?"Unmute":"Mute"} onClick={()=>{const v=videoRefs.current[clip.id];if(v){v.muted=!v.muted;setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:!v.paused,time:v.currentTime,duration:v.duration||0,show:true}),muted:v.muted}}))}}}>{playback[clip.id]?.muted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><button type="button" aria-label={fullscreenClip===clip.id?"Exit full screen":"Full screen"} onClick={()=>setFullscreenClip(fullscreenClip===clip.id?null:clip.id)}><Maximize size={17}/></button></div>
-     <div className={s.videoText}><div className={s.creator}><span className={s.avatar}>{clip.displayName.trim().slice(0,1).toUpperCase()}</span><strong>{clip.displayName}</strong><span>@{clip.username}</span></div>{clip.caption&&<p>{clip.caption}</p>}</div>
+     <div className={s.videoText}><div className={s.creator}><span className={s.avatar}>{clip.avatarUrl?<img src={clip.avatarUrl} alt="" />:clip.displayName.trim().slice(0,1).toUpperCase()}</span><strong>{clip.displayName}</strong><span>@{clip.username}</span></div>{clip.caption&&<p>{clip.caption}</p>}</div>
     </div>
     {reportClip===clip.id&&<form className={s.reportForm} onSubmit={e=>{e.preventDefault();void reportThisClip(clip)}}><strong>Report this clip</strong><select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option>Inappropriate content</option><option>Harassment or bullying</option><option>Hate or discrimination</option><option>Violence or dangerous acts</option><option>Spam or misleading</option><option>Copyright concern</option><option>Other</option></select><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} maxLength={1000} placeholder="Add details (optional)"/><div><button type="button" onClick={()=>setReportClip(null)}>Cancel</button><button type="submit">Submit report</button></div></form>}
     {replyTo===clip.id&&<form className={s.replyForm} onSubmit={e=>{e.preventDefault();void submitResponse(clip)}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add your response…" aria-label="Your response"/><button type="submit" disabled={!replyText.trim()||busy===clip.id+"response"}><Send size={17}/></button></form>}
     <button type="button" className={s.commentHighlight} onClick={()=>setReplyTo(replyTo===clip.id?null:clip.id)}><MessageCircle size={19}/><span className={s.commentCopy}><strong>{clip.topResponder??"Start the conversation"}</strong><span>{clip.topResponse??"Be the first to respond to this clip."}</span></span><b>{clip.responses}</b></button>
     <div className={s.joined}><Users size={19}/><strong>{clip.joined} joined the conversation</strong></div>
     <div className={s.metrics}><button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"}><Heart size={19} fill={clip.liked?"#7022d9":"none"}/>{clip.likes}</button><button type="button" onClick={()=>setReplyTo(replyTo===clip.id?null:clip.id)}><MessageCircle size={19}/>{clip.responses}</button><button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"}><Repeat2 size={19}/>{clip.reposts}</button><button type="button" onClick={()=>void shareClip(clip)}><Share2 size={19}/>Share</button></div>
-    <div className={s.pagination} aria-label="Clip position">{clips.map((item,i)=><button key={item.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
+    <div className={s.pagination} aria-label="Clip position">{displayedClips.map((item,i)=><button key={item.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
    </article>)}
   </section>}
   {error&&clips.length>0&&<p role="alert" className={s.error}>{error}</p>}
