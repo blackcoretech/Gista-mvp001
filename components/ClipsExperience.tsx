@@ -94,7 +94,7 @@ export default function ClipsExperience(){
 
  function formatTime(value:number){if(!Number.isFinite(value))return "0:00";return Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0")}
 
- function formatTime(value:number){if(!Number.isFinite(value))return "0:00";return Math.floor(value/60)+":"+String(Math.floor(value%60)).padStart(2,"0")}
+
 
  return <main className={s.page}>
   <header className={s.header}><b>Clips</b><div><Link href="/search" aria-label="Search"><Search/></Link><Link className={s.createClip} href="/clips/create"><Plus size={18}/><span>Create Clip</span></Link></div></header>
