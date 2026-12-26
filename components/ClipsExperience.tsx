@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Play,Pause,Send} from "lucide-react";
+import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Play,Pause,Send,Volume2,VolumeX} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import s from "./ClipsExperience.module.css";
 
@@ -19,6 +19,9 @@ export default function ClipsExperience(){
  const [replyText,setReplyText]=useState("");
  const [busy,setBusy]=useState<string|null>(null);
  const [playing,setPlaying]=useState<Record<string,boolean>>({});
+ const [muted,setMuted]=useState<Record<string,boolean>>({});
+ const [activeIndex,setActiveIndex]=useState(0);
+ const feedRef=useRef<HTMLElement|null>(null);
  const videoRefs=useRef<Record<string,HTMLVideoElement|null>>({});
 
  const loadClips=useCallback(async()=>{
@@ -62,13 +65,13 @@ export default function ClipsExperience(){
   const observer=new IntersectionObserver(entries=>{
    entries.forEach(entry=>{
     const video=entry.target as HTMLVideoElement;
-    if(entry.isIntersecting&&entry.intersectionRatio>.65){video.muted=true;void video.play().catch(()=>{});}
+    if(entry.isIntersecting&&entry.intersectionRatio>.65){video.muted=muted[video.dataset.clipId??""]??true;void video.play().catch(()=>{});}
     else video.pause();
    });
   },{threshold:[.2,.65,.9]});
   Object.values(videoRefs.current).forEach(v=>{if(v)observer.observe(v)});
   return()=>observer.disconnect();
- },[clips]);
+ },[clips,muted]);
 
  async function requireUser(){const supabase=createClient();const {data:{session}}=await supabase.auth.getSession();if(!session?.user)throw new Error("Sign in to engage with Clips.");return {supabase,userId:session.user.id};}
  async function toggleLike(clip:ClipView){setBusy(clip.id+"like");try{const {supabase,userId}=await requireUser();if(clip.liked)await supabase.from("clip_likes").delete().eq("clip_id",clip.id).eq("user_id",userId);else await supabase.from("clip_likes").insert({clip_id:clip.id,user_id:userId});await loadClips()}catch(e){setError(e instanceof Error?e.message:"Couldn't update like.")}finally{setBusy(null)}}
@@ -80,12 +83,13 @@ export default function ClipsExperience(){
   <header className={s.header}><b>Clips</b><div><Link href="/search" aria-label="Search"><Search/></Link><Link className={s.createClip} href="/clips/create"><Plus size={18}/><span>Create Clip</span></Link></div></header>
   <nav className={s.topics} aria-label="Clip topics">{topics.map(([icon,label])=><button key={label} type="button" aria-pressed={activeTopic===label} className={activeTopic===label?s.topicActive:s.topic} onClick={()=>setActiveTopic(label)}><span>{icon}</span>{label}</button>)}</nav>
   {loading?<section className={s.empty}><p>Loading clips…</p></section>:error&&clips.length===0?<section className={s.empty}><p>{error}</p><button onClick={()=>{setError("");setLoading(true);void loadClips().finally(()=>setLoading(false))}}><RefreshCw size={16}/> Try again</button></section>:clips.length===0?<section className={s.empty}><div className={s.emptyIcon}><Clapperboard size={34}/></div><h1>No clips yet</h1><p>Be the first to share a moment. Your clips will appear here once people start posting.</p><Link href="/clips/create" className={s.emptyButton}><Plus size={18}/> Create your first clip</Link></section>
-  :<section className={s.horizontalFeed} aria-label="Clips. Swipe left or right to browse.">
+  :<section ref={feedRef} className={s.horizontalFeed} aria-label="Clips. Swipe left or right to browse." onScroll={e=>{const el=e.currentTarget;setActiveIndex(Math.round(el.scrollLeft/el.clientWidth))}}>
    {clips.map(clip=><article key={clip.id} className={s.clipSlide}>
     <div className={s.videoFrame}>
-     <video ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} muted playsInline loop preload="metadata" onPlay={()=>setPlaying(p=>({...p,[clip.id]:true}))} onPause={()=>setPlaying(p=>({...p,[clip.id]:false}))} onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause()}}/>
+     <video data-clip-id={clip.id} ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} muted={muted[clip.id]??true} playsInline loop preload="metadata" onPlay={()=>setPlaying(p=>({...p,[clip.id]:true}))} onPause={()=>setPlaying(p=>({...p,[clip.id]:false}))} onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause()}}/>
      <div className={s.videoShade}/>
      <div className={s.duration}>UP TO 2:00</div>
+     <button type="button" className={s.soundButton} aria-label={muted[clip.id]===false?"Mute clip":"Turn sound on"} onClick={()=>{const v=videoRefs.current[clip.id];if(v){const next=!(muted[clip.id]??true);v.muted=next;setMuted(p=>({...p,[clip.id]:next}));if(v.paused)void v.play().catch(()=>{});}}}>{muted[clip.id]===false?<Volume2 size={21}/>:<VolumeX size={21}/>}</button>
      <div className={s.videoActions}>
       <button type="button" aria-label={clip.liked?"Unlike clip":"Like clip"} disabled={busy===clip.id+"like"} onClick={()=>void toggleLike(clip)}><Heart fill={clip.liked?"#8b35ed":"none"}/><b>{clip.likes}</b></button>
       <button type="button" aria-label="Respond to clip" onClick={()=>setReplyTo(replyTo===clip.id?null:clip.id)}><MessageCircle/><b>{clip.responses}</b></button>
