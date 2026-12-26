@@ -76,9 +76,7 @@ export default function ClipsExperience(){
  useEffect(()=>{
   const observer=new IntersectionObserver(entries=>{
    entries.forEach(entry=>{
-    const video=entry.target as HTMLVideoElement;
-    if(entry.isIntersecting&&entry.intersectionRatio>.65){void video.play().catch(()=>{});}
-    else video.pause();
+    if(!entry.isIntersecting){(entry.target as HTMLVideoElement).pause();}
    });
   },{threshold:[.2,.65,.9]});
   Object.values(videoRefs.current).forEach(v=>{if(v)observer.observe(v)});
@@ -105,7 +103,7 @@ export default function ClipsExperience(){
   :<section ref={feedRef} className={s.horizontalFeed} aria-label="Clips. Swipe left or right to browse." onScroll={e=>{const el=e.currentTarget;setActiveIndex(Math.round(el.scrollLeft/el.clientWidth))}}>
    {clips.map(clip=><article key={clip.id} className={s.clipSlide}>
     <div className={fullscreenClip===clip.id?s.videoFrame+" "+s.videoFrameFullscreen:s.videoFrame}>
-     <video data-clip-id={clip.id} ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} playsInline loop preload="metadata" onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause();}} onPlay={e=>{const v=e.currentTarget;setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:v.duration||0,muted:v.muted}),playing:true,show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}} onPause={e=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:e.currentTarget.duration||0,muted:e.currentTarget.muted}),playing:false,show:true}}))} onTimeUpdate={e=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:!e.currentTarget.paused,show:false,muted:e.currentTarget.muted}),time:e.currentTarget.currentTime,duration:e.currentTarget.duration||0}}))}/>
+     <video data-clip-id={clip.id} ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} playsInline loop preload="none" onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause();}} onPlay={e=>{const v=e.currentTarget;setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:v.duration||0,muted:v.muted}),playing:true,show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}} onPause={e=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:0,duration:e.currentTarget.duration||0,muted:e.currentTarget.muted}),playing:false,show:true}}))} onTimeUpdate={e=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:!e.currentTarget.paused,show:false,muted:e.currentTarget.muted}),time:e.currentTarget.currentTime,duration:e.currentTarget.duration||0}}))}/>
      <div className={s.duration}>UP TO 2:00</div>
      {fullscreenClip===clip.id&&<button type="button" className={s.fullscreenClose} aria-label="Close full screen" onClick={()=>setFullscreenClip(null)}>×</button>}
      <button type="button" className={s.moreButton} aria-label="Clip options" onClick={()=>setMenuClip(menuClip===clip.id?null:clip.id)}><MoreHorizontal size={22}/></button>
