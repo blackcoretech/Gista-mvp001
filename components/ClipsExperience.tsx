@@ -17,7 +17,7 @@ export default function ClipsExperience(){
  const [activeTopic,setActiveTopic]=useState("For You");
  const [replyTo,setReplyTo]=useState<string|null>(null);
  const [replyText,setReplyText]=useState("");
- const [busy,setBusy]=useState<string|null>(null);
+ const [busy,setBusy]=useState<string|null>(null);\n const [playing,setPlaying]=useState<Record<string,boolean>>({});
  const videoRefs=useRef<Record<string,HTMLVideoElement|null>>({});
 
  const loadClips=useCallback(async()=>{
@@ -82,7 +82,7 @@ export default function ClipsExperience(){
   :<section className={s.horizontalFeed} aria-label="Clips. Swipe left or right to browse.">
    {clips.map(clip=><article key={clip.id} className={s.clipSlide}>
     <div className={s.videoFrame}>
-     <video ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} muted playsInline loop preload="metadata" onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause()}}/>
+     <video ref={el=>{videoRefs.current[clip.id]=el}} className={s.video} src={clip.videoUrl} muted playsInline loop preload="metadata" onPlay={()=>setPlaying(p=>({...p,[clip.id]:true}))} onPause={()=>setPlaying(p=>({...p,[clip.id]:false}))} onClick={e=>{const v=e.currentTarget;if(v.paused)void v.play();else v.pause()}}/>
      <div className={s.videoShade}/>
      <div className={s.duration}>UP TO 2:00</div>
      <div className={s.videoActions}>
@@ -91,7 +91,7 @@ export default function ClipsExperience(){
       <button type="button" aria-label="Share clip" onClick={()=>void shareClip(clip)}><Share2/><b>{clip.shares}</b></button>
       <button type="button" aria-label={clip.reposted?"Undo repost":"Repost clip"} disabled={busy===clip.id+"repost"} onClick={()=>void toggleRepost(clip)}><Repeat2/><b>{clip.reposts}</b></button>
      </div>
-     <button className={s.playHint} type="button" aria-label="Play or pause clip" onClick={()=>{const v=videoRefs.current[clip.id];if(v){if(v.paused)void v.play();else v.pause()}}}><Play size={25} fill="currentColor"/></button>
+     <button className={s.playHint} type="button" aria-label="Play or pause clip" onClick={()=>{const v=videoRefs.current[clip.id];if(v){if(v.paused)void v.play();else v.pause()}}}>{playing[clip.id]?<Pause size={25} fill="currentColor"/>:<Play size={25} fill="currentColor"/>}</button>
      <div className={s.videoText}><div className={s.creator}><span className={s.avatar}>{clip.displayName.trim().slice(0,1).toUpperCase()}</span><strong>{clip.displayName}</strong><span>@{clip.username}</span></div>{clip.caption&&<p>{clip.caption}</p>}</div>
     </div>
     {replyTo===clip.id&&<form className={s.replyForm} onSubmit={e=>{e.preventDefault();void submitResponse(clip)}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add your response…" aria-label="Your response"/><button type="submit" disabled={!replyText.trim()||busy===clip.id+"response"}><Send size={17}/></button></form>}
