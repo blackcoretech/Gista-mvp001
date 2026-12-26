@@ -1,0 +1,2 @@
+import BottomNav from "@/components/BottomNav";
+export default function ChatPage(){return <main className="app-shell"><section className="content" style={{minHeight:"75vh",display:"grid",placeItems:"center",textAlign:"center",padding:28}}><div><h1 style={{fontSize:24,marginBottom:8}}>Gista Chat</h1><p style={{color:"var(--muted-foreground,#81788b)",maxWidth:300,lineHeight:1.5}}>Private and group messaging is the next build. This space is ready while Clips comes first.</p></div></section><BottomNav active="chat"/></main>}
