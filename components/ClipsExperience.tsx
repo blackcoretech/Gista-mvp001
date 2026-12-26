@@ -3,7 +3,6 @@ import {useEffect,useState} from "react";
 import Link from "next/link";
 import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Play} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
-import BottomNav from "@/components/BottomNav";
 import s from "./ClipsExperience.module.css";
 
 type Clip={id:string;user_id:string;storage_path:string;caption:string;created_at:string};
@@ -63,6 +62,5 @@ export default function ClipsExperience(){
     </div>
    </article>)}
   </section>}
-  <BottomNav active="clips"/>
  </main>
 }
