@@ -14,7 +14,8 @@ export default function ClipsExperience(){
  const [clips,setClips]=useState<ClipView[]>([]);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
- const [activeTab,setActiveTab]=useState<(typeof tabs)[number]>("For You");\n const [followingIds,setFollowingIds]=useState<string[]>([]);
+ const [activeTab,setActiveTab]=useState<(typeof tabs)[number]>("For You");
+ const [followingIds,setFollowingIds]=useState<string[]>([]);
  const [replyTo,setReplyTo]=useState<string|null>(null);
  const [replyText,setReplyText]=useState("");
  const [busy,setBusy]=useState<string|null>(null);
@@ -41,7 +42,9 @@ export default function ClipsExperience(){
   const byId=new Map((profiles??[]).map(p=>[p.id,p]));
   const clipIds=rows.map(c=>c.id);
   const {data:sessionResult}=await supabase.auth.getSession();
-  const viewerId=sessionResult.session?.user.id;\n  setViewerId(viewerId??null);\n  if(viewerId){const {data:followRows}=await supabase.from("follows").select("following_id").eq("follower_id",viewerId);setFollowingIds((followRows??[]).map(row=>row.following_id));}else{setFollowingIds([]);}
+  const viewerId=sessionResult.session?.user.id;
+  setViewerId(viewerId??null);
+  if(viewerId){const {data:followRows}=await supabase.from("follows").select("following_id").eq("follower_id",viewerId);setFollowingIds((followRows??[]).map(row=>row.following_id));}else{setFollowingIds([]);}
   const {data:hiddenRows}=viewerId?await supabase.from("clip_hides").select("clip_id").eq("user_id",viewerId):{data:[] as {clip_id:string}[]};
   const hiddenSet=new Set((hiddenRows??[]).map(x=>x.clip_id));
   const visibleRows=rows.filter(x=>!hiddenSet.has(x.id));
@@ -96,7 +99,9 @@ export default function ClipsExperience(){
 
 
 
- const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id):true);\n\n return <main className={s.page}>
+ const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id):true);
+
+ return <main className={s.page}>
   <header className={s.header}><b>Clips</b><div><Link href="/search" aria-label="Search"><Search/></Link><Link className={s.createClip} href="/clips/create"><Plus size={18}/><span>Create Clip</span></Link></div></header>
   <nav className={s.tabs} aria-label="Clips feed">{tabs.map(tab=><button key={tab} type="button" aria-pressed={activeTab===tab} className={activeTab===tab?s.tabActive:s.tab} onClick={()=>{setActiveTab(tab);setActiveIndex(0);feedRef.current?.scrollTo({left:0,behavior:"auto"});}}>{tab}</button>)}</nav>
   {loading?<section className={s.empty}><p>Loading clips…</p></section>:error&&clips.length===0?<section className={s.empty}><p>{error}</p><button onClick={()=>{setError("");setLoading(true);void loadClips().finally(()=>setLoading(false))}}><RefreshCw size={16}/> Try again</button></section>:displayedClips.length===0?<section className={s.empty}><div className={s.emptyIcon}><Clapperboard size={34}/></div><h1>{activeTab==="My Clips"?"You haven’t posted any clips yet":activeTab==="Following"?"No clips from people you follow yet":"No clips yet"}</h1><p>{activeTab==="My Clips"?"Your published clips will appear here.":activeTab==="Following"?"Clips from accounts you follow will appear here.":"Be the first to share a moment. Your clips will appear here once people start posting."}</p><Link href="/clips/create" className={s.emptyButton}><Plus size={18}/> Create your first clip</Link></section>
