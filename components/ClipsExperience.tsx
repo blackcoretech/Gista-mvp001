@@ -17,7 +17,8 @@ export default function ClipsExperience(){
  const [activeTopic,setActiveTopic]=useState("For You");
  const [replyTo,setReplyTo]=useState<string|null>(null);
  const [replyText,setReplyText]=useState("");
- const [busy,setBusy]=useState<string|null>(null);\n const [playing,setPlaying]=useState<Record<string,boolean>>({});
+ const [busy,setBusy]=useState<string|null>(null);
+ const [playing,setPlaying]=useState<Record<string,boolean>>({});
  const videoRefs=useRef<Record<string,HTMLVideoElement|null>>({});
 
  const loadClips=useCallback(async()=>{
