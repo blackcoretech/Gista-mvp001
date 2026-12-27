@@ -2199,3 +2199,22 @@ html[data-theme="dark"] .new-posts-indicator {
   height: calc(102px + env(safe-area-inset-top, 0px)) !important;
   min-height: calc(102px + env(safe-area-inset-top, 0px)) !important;
 }
+
+/* Profile > Comments: keep comment cards readable in dark mode. */
+html[data-theme="dark"] .profile-page .profile-reply {
+  background: #211c29 !important;
+  border: 1px solid #393044 !important;
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .profile-page .profile-reply > p {
+  color: #f5f1fa !important;
+}
+html[data-theme="dark"] .profile-page .profile-reply > a {
+  color: #c58cff !important;
+}
+html[data-theme="dark"] .profile-page .profile-reply > small {
+  color: #aaa2b4 !important;
+}
+html[data-theme="dark"] .profile-page .profile-reply-label {
+  color: #c58cff !important;
+}
