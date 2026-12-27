@@ -161,7 +161,7 @@ export default function ProfilePage() {
     const { data: repostRows, error: repostError } = await supabase.from("reposts").select("post_id,activity_post_id,created_at").eq("user_id", user.id).order("created_at", { ascending: false });
     if (repostError) { setError(repostError.message); setRepostsLoading(false); return; }
     const activityIds = (repostRows ?? []).map((row) => row.activity_post_id).filter((value): value is string => Boolean(value));
-    if (!activityIds.length) { setRepostPosts([]); setRepostsLoaded(true); setRepostsLoading(false); return; }
+    if (!activityIds.length) { setRepostPosts([]); } else {
     const { data, error: postsError } = await supabase.from("posts").select("id,author_id,body,content_type,media_url,category,created_at,voice_duration_seconds").in("id", activityIds);
     if (postsError) { setError(postsError.message); setRepostsLoading(false); return; }
     const originalIds = [...new Set((repostRows ?? []).map((row) => row.post_id))];
@@ -180,6 +180,7 @@ export default function ProfilePage() {
       const originalProfile = original.is_anonymous ? null : profileById.get(original.author_id);
       return { ...activity, is_anonymous: original.is_anonymous, anonymous_alias: original.anonymous_alias, anonymous_avatar_color: original.anonymous_avatar_color, reposted_at: relation?.created_at ?? activity.created_at, profiles: originalProfile ?? null } as RepostProfilePost;
     }).filter((post): post is RepostProfilePost => Boolean(post)));
+    }
     const {data:clipReposts,error:clipRepostError}=await supabase.from("clip_reposts").select("clip_id,created_at").eq("user_id",user.id).order("created_at",{ascending:false});
     if(clipRepostError){setError(clipRepostError.message);setRepostsLoading(false);return;}
     const clipIds=(clipReposts??[]).map(row=>row.clip_id);
