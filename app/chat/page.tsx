@@ -2,6 +2,7 @@
 
 import {useCallback,useEffect,useMemo,useState} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {ArrowLeft,Search,Plus,MessageCircle,Users,Check, X,Clock3,Send,ChevronRight} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import BottomNav from "@/components/BottomNav";
@@ -14,6 +15,7 @@ type ChatItem={conversation:ConversationRow;other:Profile|null;lastMessage:strin
 
 export default function ChatPage(){
  const supabase=useMemo(()=>createClient(),[]);
+ const router=useRouter();
  const [userId,setUserId]=useState<string|null>(null);
  const [tab,setTab]=useState<"messages"|"requests">("messages");
  const [items,setItems]=useState<ChatItem[]>([]);
@@ -57,7 +59,7 @@ export default function ChatPage(){
  },[supabase]);
 
  useEffect(()=>{let active=true;let channel:ReturnType<typeof supabase.channel>|null=null;
-  supabase.auth.getUser().then(({data})=>{if(!active)return;const id=data.user?.id??null;setUserId(id);if(!id){setLoading(false);return}void load(id);channel=supabase.channel("gista-chat-home-"+id).on("postgres_changes",{event:"*",schema:"public",table:"chat_messages"},()=>void load(id)).on("postgres_changes",{event:"*",schema:"public",table:"chat_message_requests",filter:"recipient_id=eq."+id},()=>void load(id)).subscribe();});
+  supabase.auth.getUser().then(({data})=>{if(!active)return;const id=data.user?.id??null;setUserId(id);if(!id){setLoading(false);return}void load(id);channel=supabase.channel("gista-chat-home-"+id).on("postgres_changes",{event:"*",schema:"public",table:"chat_messages"},()=>void load(id)).on("postgres_changes",{event:"*",schema:"public",table:"chat_message_requests",filter:"recipient_id=eq."+id},()=>void load(id)).on("postgres_changes",{event:"*",schema:"public",table:"chat_message_requests",filter:"sender_id=eq."+id},()=>void load(id)).subscribe();});
   return()=>{active=false;if(channel)void supabase.removeChannel(channel)};
  },[load,supabase]);
 
@@ -72,7 +74,7 @@ export default function ChatPage(){
   const {error:memberError}=await supabase.from("chat_members").insert([{conversation_id:conversation.id,user_id:userId,role:"owner"},{conversation_id:conversation.id,user_id:req.sender_id,role:"member"}]);
   if(memberError){setNotice(memberError.message);setSending(null);return}
   if(req.message.trim())await supabase.from("chat_messages").insert({conversation_id:conversation.id,sender_id:req.sender_id,body:req.message});
-  await load(userId);setTab("messages");setSending(null);
+  await load(userId);setTab("messages");setSending(null);router.push("/chat/"+conversation.id);
  }
  const unreadRequests=requests.length;
  return <main className={styles.page}>
