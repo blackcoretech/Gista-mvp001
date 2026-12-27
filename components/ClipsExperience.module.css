@@ -16,3 +16,27 @@
 .commentsComposer{display:flex;gap:9px;padding:12px 14px;border-top:1px solid #8b70ad26;background:var(--background,#fff)}.commentsComposer input{flex:1;min-width:0;border:1px solid #8b70ad55;border-radius:24px;padding:12px 15px;background:var(--background,#fff);color:var(--foreground,#171321);font:inherit}.commentsComposer button{width:46px;border:0;border-radius:15px;background:#7022d9;color:#fff;display:grid;place-items:center}
 .commentHighlight{background:#f0eafa;color:#241a31}.commentHighlight>svg{color:#7022d9}.commentCopy span{color:#655b70}
 html[data-theme="dark"] .commentHighlight{background:#241d30;color:#f5f1fa}html[data-theme="dark"] .commentCopy span,html[data-theme="dark"] .postedAt,html[data-theme="dark"] .commentsState,html[data-theme="dark"] .commentBody small{color:#b8aec7}html[data-theme="dark"] .commentsSheet,html[data-theme="dark"] .commentsComposer{background:#17141d;color:#f5f1fa}html[data-theme="dark"] .commentsComposer input{background:#211c29;border-color:#493b5b;color:#f5f1fa}html[data-theme="dark"] .commentItem{border-color:#ffffff18}
+
+/* Explicit Clips surfaces: white in light mode, black in dark mode. */
+.page{background:#fff;color:#171321}
+.clipSlide{background:#fff;color:#171321}
+.commentHighlight{background:#fff;color:#171321;border:1px solid #eeeaf4}
+.clipMenu{background:#fff;color:#171321}
+.clipMenu button{color:#171321}
+.commentsSheet,.commentsComposer{background:#fff;color:#171321}
+.commentsComposer input{background:#fff;color:#171321}
+html[data-theme="dark"] .page{background:#000!important;color:#f5f1fa!important}
+html[data-theme="dark"] .header,html[data-theme="dark"] .tabs{background:#000!important;color:#f5f1fa!important;border-color:#29242f!important}
+html[data-theme="dark"] .clipSlide{background:#000!important;color:#f5f1fa!important;border-bottom-color:#29242f!important}
+html[data-theme="dark"] .creatorBelow{color:#f5f1fa!important}
+html[data-theme="dark"] .creatorBelow>span:last-child,html[data-theme="dark"] .postedAt{color:#b8aec7!important}
+html[data-theme="dark"] .commentHighlight{background:#000!important;color:#f5f1fa!important;border:1px solid #302a38!important}
+html[data-theme="dark"] .commentCopy span{color:#b8aec7!important}
+html[data-theme="dark"] .joined,html[data-theme="dark"] .metrics button{color:#f5f1fa!important}
+html[data-theme="dark"] .clipMenu{background:#17141d!important;color:#f5f1fa!important;border:1px solid #393044}
+html[data-theme="dark"] .clipMenu button{color:#f5f1fa!important}
+html[data-theme="dark"] .reportForm{background:#17141d!important;color:#f5f1fa!important;border-color:#393044!important}
+html[data-theme="dark"] .reportForm select,html[data-theme="dark"] .reportForm textarea{background:#211c29!important;color:#f5f1fa!important;border-color:#493b5b!important}
+html[data-theme="dark"] .reportForm>div button{background:#30283a!important;color:#f5f1fa!important}
+html[data-theme="dark"] .commentsSheet,html[data-theme="dark"] .commentsComposer{background:#000!important;color:#f5f1fa!important}
+html[data-theme="dark"] .commentsComposer input{background:#17141d!important;color:#f5f1fa!important}
