@@ -2218,3 +2218,14 @@ html[data-theme="dark"] .profile-page .profile-reply > small {
 html[data-theme="dark"] .profile-page .profile-reply-label {
   color: #c58cff !important;
 }
+
+/* Clips create picker follows the active app theme. */
+.clip-create-page{background:var(--background,#fff);color:var(--foreground,#171321)}
+.clip-picker-option{background:#fff!important;color:#171321!important;border-color:#e5deed!important}
+.clip-picker-option small{color:#81778e!important}
+html[data-theme="dark"] .clip-create-page{background:#0d0b11!important;color:#f5f1fa!important}
+html[data-theme="dark"] .clip-picker-option{background:#1b1722!important;color:#f5f1fa!important;border-color:#40364c!important}
+html[data-theme="dark"] .clip-picker-option small{color:#b8aec7!important}
+html[data-theme="dark"] .clip-create-page textarea{background:#17131d!important;color:#f5f1fa!important;border-color:#493b5b!important}
+html[data-theme="dark"] .clip-create-page header{border-color:#393044!important}
+html[data-theme="dark"] .clip-create-page header a{color:#c38cff!important}
