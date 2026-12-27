@@ -40,3 +40,8 @@ html[data-theme="dark"] .reportForm select,html[data-theme="dark"] .reportForm t
 html[data-theme="dark"] .reportForm>div button{background:#30283a!important;color:#f5f1fa!important}
 html[data-theme="dark"] .commentsSheet,html[data-theme="dark"] .commentsComposer{background:#000!important;color:#f5f1fa!important}
 html[data-theme="dark"] .commentsComposer input{background:#17141d!important;color:#f5f1fa!important}
+
+/* Keep inactive feed tabs readable against dark backgrounds. */
+html[data-theme="dark"] .tab{color:#e9e3f0!important;background:transparent!important}
+html[data-theme="dark"] .tabActive{color:#fff!important;background:#7022d9!important}
+html[data-theme="dark"] .tabs{color:#f5f1fa!important}
