@@ -3,13 +3,13 @@ import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {Upload as TusUpload} from "tus-js-client";
-import {ArrowLeft,Camera,ImagePlus,FolderOpen,Upload,Trash2} from "lucide-react";
+import {ArrowLeft,Camera,ImagePlus,Upload,Trash2} from "lucide-react";
 import BottomNav from "@/components/BottomNav";
 import {createClient} from "@/lib/supabase/client";
 export default function CreateClipPage(){
  const router=useRouter();
  const [file,setFile]=useState<File|null>(null),[url,setUrl]=useState(""),[caption,setCaption]=useState(""),[error,setError]=useState(""),[uploading,setUploading]=useState(false),[progress,setProgress]=useState(0);
- const cameraInput=useRef<HTMLInputElement>(null),photoInput=useRef<HTMLInputElement>(null),fileInput=useRef<HTMLInputElement>(null);
+ const cameraInput=useRef<HTMLInputElement>(null),videoInput=useRef<HTMLInputElement>(null);
  useEffect(()=>{if(!file){setUrl("");return}const u=URL.createObjectURL(file);setUrl(u);return()=>URL.revokeObjectURL(u)},[file]);
  function choose(f:File|null){setError("");setProgress(0);if(!f)return;if(!f.type.startsWith("video/")){setError("Choose a video file.");return}if(f.size>50*1024*1024){setError("This video is larger than the current 50 MB upload limit. Choose a smaller video.");return}const video=document.createElement("video");const u=URL.createObjectURL(f);video.preload="metadata";video.onloadedmetadata=()=>{URL.revokeObjectURL(u);if(Number.isFinite(video.duration)&&video.duration>120){setError("Clips can be up to 2 minutes. Choose a shorter video.");setFile(null);return}setFile(f)};video.onerror=()=>{URL.revokeObjectURL(u);setFile(f)};video.src=u;}
  async function uploadClip(){
@@ -45,12 +45,10 @@ export default function CreateClipPage(){
  <header style={{height:60,display:"flex",alignItems:"center",gap:14,borderBottom:"1px solid #8b70ad22"}}><Link href="/clips" aria-label="Back to Clips" style={{color:"inherit"}}><ArrowLeft/></Link><strong style={{fontSize:20}}>Create Clip</strong></header>
  <section style={{paddingTop:22}}>
  <input ref={cameraInput} type="file" accept="video/*" capture="environment" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
- <input ref={photoInput} type="file" accept="video/*" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
- <input ref={fileInput} type="file" accept="video/*" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
+ <input ref={videoInput} type="file" accept="video/*" hidden onChange={e=>{choose(e.target.files?.[0]??null);e.currentTarget.value="";}}/>
  {url?<><video src={url} controls playsInline style={{width:"100%",maxHeight:440,background:"#171321",borderRadius:18}}/><div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:10}}><span style={{fontSize:12,color:"#81778e",overflowWrap:"anywhere"}}>{file?.name}</span><button onClick={()=>{setFile(null);setError("");setProgress(0)}} disabled={uploading} style={{border:0,background:"none",color:"#7022d9",display:"flex",alignItems:"center",gap:5}}><Trash2 size={16}/> Remove</button></div></>:<><div style={{marginBottom:14}}><b style={{fontSize:16}}>Add your video</b><p style={{fontSize:13,color:"#81778e",margin:"5px 0 0"}}>Record a new clip or choose a video you already have.</p></div><div style={{display:"grid",gap:10}}>
  <button onClick={()=>cameraInput.current?.click()} style={optionStyle}><span style={iconStyle}><Camera size={22}/></span><span><b style={{display:"block",fontSize:14}}>Record with camera</b><small style={{color:"#81778e"}}>Capture a new video clip</small></span></button>
- <button onClick={()=>photoInput.current?.click()} style={optionStyle}><span style={iconStyle}><ImagePlus size={22}/></span><span><b style={{display:"block",fontSize:14}}>Upload from Photos</b><small style={{color:"#81778e"}}>Choose a video from your camera roll</small></span></button>
- <button onClick={()=>fileInput.current?.click()} style={optionStyle}><span style={iconStyle}><FolderOpen size={22}/></span><span><b style={{display:"block",fontSize:14}}>Browse files</b><small style={{color:"#81778e"}}>Select a video from your device files</small></span></button>
+ <button onClick={()=>videoInput.current?.click()} style={optionStyle}><span style={iconStyle}><ImagePlus size={22}/></span><span><b style={{display:"block",fontSize:14}}>Choose video</b><small style={{color:"#81778e"}}>Select a video from Photos or Files</small></span></button>
  </div></>}
  <label style={{display:"block",fontWeight:700,marginTop:22,marginBottom:8}}>Caption</label><textarea value={caption} onChange={e=>setCaption(e.target.value)} maxLength={500} placeholder="Say something about your clip…" style={{boxSizing:"border-box",width:"100%",minHeight:100,padding:14,borderRadius:14,border:"1px solid #8b70ad44",background:"var(--background,#fff)",color:"inherit",font:"inherit",resize:"vertical"}}/>
  <p style={{fontSize:12,color:"#81778e",lineHeight:1.5}}>Videos can be up to 2 minutes and 50 MB on the current storage plan. Once uploaded, your clip will be published and you’ll be taken to the Clips feed.</p>
