@@ -31,7 +31,8 @@ export default function ConversationPage(){
   if(otherId){const {data:profile}=await supabase.from("profiles").select("id,username,display_name,avatar_url").eq("id",otherId).maybeSingle();setOther(profile??null)}
   else setOther(null);
   setMessages((rows??[]) as Message[]);
-  await supabase.rpc("gista_chat_mark_delivered",{p_conversation_id:conversationId});\n  await supabase.rpc("gista_chat_mark_read",{p_conversation_id:conversationId});
+  await supabase.rpc("gista_chat_mark_delivered",{p_conversation_id:conversationId});
+  await supabase.rpc("gista_chat_mark_read",{p_conversation_id:conversationId});
   setLoading(false);
  },[conversationId,supabase]);
  useEffect(()=>{let alive=true;let channel:ReturnType<typeof supabase.channel>|null=null;
