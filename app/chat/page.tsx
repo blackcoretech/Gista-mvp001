@@ -34,6 +34,7 @@ export default function ChatPage(){
   const {data:members,error:memberError}=await supabase.from("chat_members").select("conversation_id,last_read_at").eq("user_id",id);
   if(memberError){setError(memberError.message);setLoading(false);return;}
   const ids=(members??[]).map(row=>row.conversation_id);
+  if(ids.length) await Promise.all(ids.map(conversationId=>supabase.rpc("gista_chat_mark_delivered",{p_conversation_id:conversationId})));
   if(ids.length){
    const [{data:conversations,error:conversationError},{data:allMembers},{data:messages}]=await Promise.all([
     supabase.from("chat_conversations").select("id,type,title,last_message_at,created_at").in("id",ids).order("last_message_at",{ascending:false}),
