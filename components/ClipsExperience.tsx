@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal,Play,Pause,Volume2,VolumeX,Maximize,Rewind,FastForward,Trash2} from "lucide-react";
+import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal,UserRound,Play,Pause,Volume2,VolumeX,Maximize,Rewind,FastForward,Trash2} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import s from "./ClipsExperience.module.css";
 
@@ -9,7 +9,7 @@ type Clip={id:string;user_id:string;storage_path:string;caption:string;created_a
 type ResponseRow={id:string;clip_id:string;author_id:string;body:string;created_at:string};
 type ClipComment=ResponseRow&{displayName:string;username:string;avatarUrl:string|null};
 type ClipParticipant={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
-type ClipView=Clip&{videoUrl:string;username:string;displayName:string;avatarUrl:string|null;likes:number;responses:number;reposts:number;shares:number;joined:number;liked:boolean;reposted:boolean;topResponse?:string;topResponder?:string;repostedByName?:string;repostedById?:string;feedCreatedAt?:string};
+type ClipView=Clip&{videoUrl:string;username:string;displayName:string;avatarUrl:string|null;likes:number;responses:number;reposts:number;shares:number;joined:number;liked:boolean;reposted:boolean;topResponse?:string;topResponder?:string;repostedByName?:string;repostedById?:string;joinedAvatars?:string[];feedCreatedAt?:string};
 const tabs=["For You","Following","My Clips"] as const;
 
 export default function ClipsExperience(){
@@ -90,8 +90,17 @@ export default function ClipsExperience(){
     supabase.from("clip_shares").select("clip_id,user_id").in("clip_id",clipIds)
    ]);
    const responseRows=(responses??[]) as ResponseRow[];
-   const responseAuthorIds=[...new Set(responseRows.map(x=>x.author_id))];
-   const {data:responseProfiles}=responseAuthorIds.length?await supabase.from("profiles").select("id,username,display_name").in("id",responseAuthorIds):{data:[] as {id:string;username:string|null;display_name:string|null}[]};
+   const participantIdsByClip=new Map<string,string[]>();
+   const allParticipantIds=new Set<string>();
+   for(const row of visibleRows){
+    const clipLikes=(likes??[]).filter(x=>x.clip_id===row.id);
+    const clipResponses=responseRows.filter(x=>x.clip_id===row.id);
+    const clipReposts=(reposts??[]).filter(x=>x.clip_id===row.id);
+    const ids=[...new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)].filter(id=>id!==row.user_id))];
+    participantIdsByClip.set(row.id,ids);ids.forEach(id=>allParticipantIds.add(id));
+   }
+   const profileIds=[...new Set([...responseRows.map(x=>x.author_id),...allParticipantIds])];
+   const {data:responseProfiles}=profileIds.length?await supabase.from("profiles").select("id,username,display_name,avatar_url").in("id",profileIds):{data:[] as {id:string;username:string|null;display_name:string|null;avatar_url:string|null}[]};
    const responseById=new Map((responseProfiles??[]).map(p=>[p.id,p]));
    setClips(current=>current.map(c=>{
     const clipLikes=(likes??[]).filter(x=>x.clip_id===c.id);
@@ -101,7 +110,7 @@ export default function ClipsExperience(){
     const participants=new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)].filter(id=>id!==c.user_id));
     const top=clipResponses[0];
     const topProfile=top?responseById.get(top.author_id):undefined;
-    return {...c,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!viewerId&&clipLikes.some(x=>x.user_id===viewerId),reposted:!!viewerId&&clipReposts.some(x=>x.user_id===viewerId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
+    return {...c,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,joinedAvatars:(participantIdsByClip.get(c.id)??[]).map(id=>responseById.get(id)?.avatar_url).filter((url):url is string=>Boolean(url)).slice(0,3),liked:!!viewerId&&clipLikes.some(x=>x.user_id===viewerId),reposted:!!viewerId&&clipReposts.some(x=>x.user_id===viewerId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
    }));
   })().catch(()=>setError("Some Clips activity couldn't be loaded."));
  },[]);
@@ -198,7 +207,7 @@ export default function ClipsExperience(){
     {reportClip===clip.id&&<form className={s.reportForm} onSubmit={e=>{e.preventDefault();void reportThisClip(clip)}}><strong>Report this clip</strong><select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option>Inappropriate content</option><option>Harassment or bullying</option><option>Hate or discrimination</option><option>Violence or dangerous acts</option><option>Spam or misleading</option><option>Copyright concern</option><option>Other</option></select><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} maxLength={1000} placeholder="Add details (optional)"/><div><button type="button" onClick={()=>setReportClip(null)}>Cancel</button><button type="submit">Submit report</button></div></form>}
     {replyTo===clip.id&&<form className={s.replyForm} onSubmit={e=>{e.preventDefault();void submitResponse(clip)}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add your response…" aria-label="Your response"/><button type="submit" disabled={!replyText.trim()||busy===clip.id+"response"}><Send size={17}/></button></form>}
     <button type="button" className={s.commentHighlight} onClick={()=>void openComments(clip)}><MessageCircle size={19}/><span className={s.commentCopy}><strong>{clip.topResponder??"Start the conversation"}</strong><span>{clip.topResponse??"Be the first to respond to this clip."}</span></span><b>{clip.responses}</b></button>
-    <button type="button" className={s.joined} onClick={()=>void openJoinedPeople(clip)} aria-label={"View "+clip.joined+" people who joined the conversation"}><Users size={19}/><strong>{clip.joined} joined the conversation</strong><span>View people</span></button>
+    <button type="button" className={s.joined} onClick={()=>void openJoinedPeople(clip)} aria-label={"View "+clip.joined+" people who joined the conversation"}><span className={s.joinedAvatars} aria-hidden="true">{(clip.joinedAvatars??[]).length?(clip.joinedAvatars??[]).map((url,i)=><img key={url+i} src={url} alt=""/>):<UserRound size={19}/>}</span><strong>{clip.joined} joined the conversation</strong><span>View people</span></button>
     <div className={s.metrics}><button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"}><Heart size={19} fill={clip.liked?"#7022d9":"none"}/>{clip.likes}</button><button type="button" onClick={()=>void openComments(clip)}><MessageCircle size={19}/>{clip.responses}</button><button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"}><Repeat2 size={19}/>{clip.reposts}</button><button type="button" onClick={()=>void shareClip(clip)}><Share2 size={19}/>Share</button></div>
     <div className={s.pagination} aria-label="Clip position">{displayedClips.map((item,i)=><button key={item.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
    </article>)}
