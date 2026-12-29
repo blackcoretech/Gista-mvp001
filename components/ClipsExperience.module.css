@@ -10,7 +10,7 @@
 /* Clips theme adaptation and full-height scrollable comments. */
 .postedAt{padding:0 2px 3px 47px;color:var(--muted-foreground,#77717f);font-size:11px}
 .commentsOverlay{position:fixed;inset:0;z-index:10000;background:rgba(10,8,14,.58);display:flex;align-items:flex-end;justify-content:center}
-.commentsSheet{width:min(100%,760px);height:min(84dvh,760px);display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;background:var(--background,#fff);color:var(--foreground,#171321);padding-bottom:env(safe-area-inset-bottom)}
+.commentsSheet{width:min(100%,760px);height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;background:var(--background,#fff);color:var(--foreground,#171321);padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 .commentsHeader{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid #8b70ad26}.commentsHeader strong{font-size:18px}.commentsHeader strong span{font-size:13px;color:var(--muted-foreground,#77717f)}.commentsHeader button{border:0;background:transparent;color:inherit;font-size:30px}
 .commentsList{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px 16px 18px}.commentsState{text-align:center;color:var(--muted-foreground,#77717f);padding:36px 12px}.commentItem{display:flex;gap:10px;padding:13px 0;border-bottom:1px solid #8b70ad20}.commentAvatar{width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:#7022d9;color:#fff;font-weight:750}.commentAvatar img{width:100%;height:100%;object-fit:cover}.commentBody{flex:1;min-width:0}.commentBody>div{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.commentBody strong{font-size:13px}.commentBody small{font-size:11px;color:var(--muted-foreground,#77717f)}.commentBody p{margin:5px 0 0;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
 .commentsComposer{display:flex;gap:9px;padding:12px 14px;border-top:1px solid #8b70ad26;background:var(--background,#fff)}.commentsComposer input{flex:1;min-width:0;border:1px solid #8b70ad55;border-radius:24px;padding:12px 15px;background:var(--background,#fff);color:var(--foreground,#171321);font:inherit}.commentsComposer button{width:46px;border:0;border-radius:15px;background:#7022d9;color:#fff;display:grid;place-items:center}
@@ -106,3 +106,12 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 /* iOS installed-PWA safe area: keep the Clips title/actions below the status bar. */
 .header{top:0;padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top));box-sizing:border-box}
 .page{padding-top:0}
+
+/* Full-screen conversation sheets replace the app navigation while open. */
+.commentsOverlay{z-index:100000;align-items:stretch}
+.commentsSheet{margin-top:0}
+.commentsComposer{flex:0 0 auto;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+.joinedAvatars{display:inline-flex;align-items:center;flex:0 0 auto;padding-left:1px}
+.joinedAvatars img{width:24px;height:24px;object-fit:cover;border-radius:50%;border:2px solid var(--background,#fff);margin-left:-5px}
+.joinedAvatars img:first-child{margin-left:0}
+.joinedAvatars svg{color:#7022d9}
