@@ -79,3 +79,10 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .video{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;background:#000}
 .videoActions{right:12px}
 @media(max-height:760px){.videoFrame{height:clamp(360px,62dvh,540px);max-height:540px}}
+
+/* Show the complete source video while using a soft blurred fill behind it. */
+.videoFrame{background:#08070b;isolation:isolate}
+.videoBackdrop{position:absolute;inset:-24px;width:calc(100% + 48px)!important;height:calc(100% + 48px)!important;object-fit:cover!important;filter:blur(24px) brightness(.48);transform:scale(1.08);z-index:0;pointer-events:none}
+.video{z-index:1;object-fit:contain!important;background:transparent!important}
+.videoFrameFullscreen .videoBackdrop{filter:blur(30px) brightness(.38)}
+.videoFrameFullscreen .video{object-fit:contain!important}
