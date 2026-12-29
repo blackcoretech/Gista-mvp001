@@ -1,2 +1,36 @@
 .page{height:100dvh;display:flex;flex-direction:column;background:var(--background,#17151c);color:var(--foreground,#f7f5fa);max-width:760px;margin:0 auto;border-left:1px solid #2b2732;border-right:1px solid #2b2732;padding-bottom:env(safe-area-inset-bottom)}.header{height:68px;flex:0 0 68px;display:flex;align-items:center;gap:12px;padding:0 16px;border-bottom:1px solid #302b36;background:#17151c}.header>button{width:38px;height:38px;display:grid;place-items:center;color:#a329ff}.avatar{width:40px;height:40px;flex:0 0 40px;border-radius:50%;overflow:hidden;background:#2b1d3b;color:#c28aff;display:grid;place-items:center;font-weight:800}.avatar img{width:100%;height:100%;object-fit:cover}.header>div{display:flex;flex-direction:column;gap:3px;min-width:0}.header strong{font-size:15px}.header small{font-size:11px;color:#a9a2b0}.thread{flex:1;overflow-y:auto;padding:18px 14px 24px;overscroll-behavior:contain}.status{min-height:55vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;color:#aaa3b0;font-size:14px}.status svg{color:#b56aff}.status strong{color:#f7f5fa;font-size:17px}.status p{margin:0;max-width:300px;line-height:1.5}.status a{margin-top:8px;color:#c28aff;text-decoration:none}.messageLine{display:flex;justify-content:flex-start;margin:8px 0}.messageLine.mine{justify-content:flex-end}.bubble{max-width:min(78%,520px);padding:10px 13px;border-radius:16px 16px 16px 4px;background:#292530;color:#f7f5fa;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.mine .bubble{background:#9626ed;border-radius:16px 16px 4px 16px}.bubble time{display:block;margin-top:5px;text-align:right;font-size:10px;color:#c7bdce}.mine .bubble time{color:#ead9ff}.composer{flex:0 0 auto;display:flex;align-items:flex-end;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #302b36;background:#17151c}.composer textarea{flex:1;min-height:42px;max-height:120px;resize:vertical;border:1px solid #393240;border-radius:20px;padding:11px 14px;background:#25212b;color:#fff;font:inherit;font-size:14px;outline:none}.composer textarea:focus{border-color:#a329ff}.composer button{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:#a329ff;color:white}.composer button:disabled{opacity:.4}.inlineError{color:#ff9d9d;font-size:12px;text-align:center}@media(min-width:761px){.page{height:calc(100dvh - 20px);margin:10px auto;border-radius:16px;overflow:hidden}}
 .bubble time{display:flex;align-items:center;justify-content:flex-end;gap:4px}.receipt{display:inline-flex;align-items:center;color:#c9c2d0}.receiptRead{display:inline-flex;align-items:center;color:#d28aff}
+
+/* Chat screen: respect the iPhone status bar and keep the composer above the home indicator. */
+.page{height:100dvh;min-height:100dvh;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;position:relative;overflow:hidden;background-size:cover;background-position:center;background-repeat:no-repeat}
+.header{position:relative;z-index:3;flex:0 0 64px;height:64px;background:rgba(19,16,25,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.header .moreButton{margin-left:auto;width:40px;height:40px;display:grid;place-items:center;color:#c28aff;border-radius:12px}
+.thread{min-height:0;background:transparent}
+.composer{background:rgba(20,17,26,.94);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+.purpleGradient{background:linear-gradient(155deg,#170b25 0%,#28103e 48%,#42105f 100%)}
+.deepBlue{background:linear-gradient(155deg,#061327 0%,#09274b 52%,#123d69 100%)}
+.customWallpaper{background-size:cover;background-position:center;background-repeat:no-repeat}
+.menuBackdrop{position:fixed;inset:0;z-index:20;background:transparent}
+.menu{position:absolute;z-index:21;right:12px;top:calc(env(safe-area-inset-top,0px) + 58px);width:min(250px,calc(100vw - 32px));padding:7px;border:1px solid #493b56;border-radius:15px;background:#211b2a;box-shadow:0 14px 38px #0008}
+.menu button{width:100%;display:flex;align-items:center;gap:10px;padding:12px;border-radius:10px;text-align:left;color:#f7f3fb;font-size:13px}
+.menu button:disabled{opacity:.5}
+.menu button.danger{color:#ff9999}
+.settingsBackdrop{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;justify-content:center;background:#0009}
+.settings{width:min(100%,560px);max-height:min(82dvh,720px);overflow:auto;padding:18px 18px calc(20px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0;background:#19151f;color:#f7f3fb;border:1px solid #40354d;box-shadow:0 -10px 36px #0006}
+.settings>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
+.settings>header h2{margin:0;font-size:19px}
+.settings>header button{width:36px;height:36px;display:grid;place-items:center;color:#c8b8d7}
+.settings h3{font-size:14px;margin:16px 0 10px}
+.themeChoices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.themeChoices>button{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:10px;border:1px solid #40354d;border-radius:14px;background:#211b2a;color:#f7f3fb;text-align:left}
+.themeChoices>button.selectedTheme{border:2px solid #a329ff;padding:9px}
+.themeChoices strong{font-size:13px}
+.themeChoices small,.settingsHint,.saving{font-size:11px;color:#b6aabe}
+.purpleSwatch,.blueSwatch{width:100%;height:58px;border-radius:9px;background:linear-gradient(135deg,#170b25,#42105f)}
+.blueSwatch{background:linear-gradient(135deg,#061327,#123d69)}
+.wallpaperButton{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;margin-top:13px;padding:13px;border:1px dashed #79569a;border-radius:12px;color:#d6aaff;background:#251a31;font-size:13px;font-weight:700}
+.timerHeading{display:flex;align-items:center;gap:7px;margin-top:23px!important}
+.settingsHint{margin:0 0 10px;line-height:1.45}
+.settings select{width:100%;padding:12px;border:1px solid #493b56;border-radius:11px;background:#211b2a;color:#f7f3fb;font:inherit;font-size:13px}
+.saving{display:block;margin-top:8px}
+@media(min-width:761px){.page{height:calc(100dvh - 20px);padding-top:0;padding-bottom:0}.menu{top:65px}.settingsBackdrop{align-items:center}.settings{border-radius:22px}}
