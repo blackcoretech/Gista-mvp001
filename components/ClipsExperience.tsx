@@ -147,6 +147,7 @@ export default function ClipsExperience(){
  function handleSheetTouchEnd(e:React.TouchEvent<HTMLElement>){const start=sheetTouchStart.current;sheetTouchStart.current=null;const t=e.changedTouches[0];if(!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(dy>85&&Math.abs(dy)>Math.abs(dx)*1.25){setCommentsClip(null);setJoinedClip(null)}}
 
  const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id):true);
+ useEffect(()=>{const requestedId=new URLSearchParams(window.location.search).get("clip");if(!requestedId||!clips.length)return;const index=clips.findIndex(clip=>clip.id===requestedId);if(index<0)return;setActiveTab("For You");setActiveIndex(index);const frame=window.requestAnimationFrame(()=>feedRef.current?.scrollTo({left:index*(feedRef.current?.clientWidth??0),behavior:"auto"}));return()=>window.cancelAnimationFrame(frame)},[clips]);
 
  return <main className={s.page}>
   <header className={s.header}><b>Clips</b><div><Link href="/search" aria-label="Search"><Search/></Link><Link className={s.createClip} href="/clips/create"><Plus size={18}/><span>Create Clip</span></Link></div></header>
