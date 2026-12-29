@@ -86,3 +86,19 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .video{z-index:1;object-fit:contain!important;background:transparent!important}
 .videoFrameFullscreen .videoBackdrop{filter:blur(30px) brightness(.38)}
 .videoFrameFullscreen .video{object-fit:contain!important}
+
+/* Fit the complete Clip card and its conversation details in the space above bottom navigation. */
+.clipSlide{height:calc(100dvh - 220px - env(safe-area-inset-bottom));min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden;padding-top:6px;padding-bottom:6px;gap:0}
+.videoFrame{flex:1 1 auto;width:100%;height:auto;min-height:160px;max-height:none;aspect-ratio:auto;overflow:hidden;background:#08070b;border-radius:20px}
+.video{width:100%!important;height:100%!important;object-fit:cover!important;background:#08070b!important}
+.videoBackdrop{display:none!important}
+.videoText{bottom:48px;left:14px;right:66px}
+.videoActions{right:10px;gap:clamp(8px,1.5vh,15px)}
+.creatorBelow{flex:0 0 auto;min-height:34px;padding:7px 2px 0;gap:7px}
+.creatorBelow .avatar{width:32px;height:32px;flex-basis:32px}
+.postedAt{flex:0 0 auto;margin:2px 0 5px 42px;font-size:11px}
+.commentHighlight{flex:0 0 auto;margin-top:5px;padding:8px 10px;min-height:43px}
+.joined{flex:0 0 auto;padding:7px 4px 4px;font-size:12px}
+.pagination{flex:0 0 auto;padding:4px 0 2px}
+.metrics{display:none}
+@media(max-height:700px){.clipSlide{height:calc(100dvh - 205px - env(safe-area-inset-bottom))}.videoActions{gap:7px}.commentHighlight{padding:6px 9px}.joined{padding:5px 3px}}
