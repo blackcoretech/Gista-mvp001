@@ -48,6 +48,7 @@ export default function ConversationPage(){
   return()=>{alive=false;if(channel)void supabase.removeChannel(channel)};
  },[conversationId,load,supabase]);
  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth",block:"end"})},[messages]);
+ useEffect(()=>{const timer=window.setInterval(()=>setMessages(current=>current.filter(message=>!message.expires_at||new Date(message.expires_at).getTime()>Date.now())),1000);return()=>window.clearInterval(timer)},[]);
  async function send(e:React.FormEvent){e.preventDefault();const value=body.trim();if(!value||!userId||sending)return;setSending(true);setError("");
   const {data,error:sendError}=await supabase.from("chat_messages").insert({conversation_id:conversationId,sender_id:userId,body:value}).select("id,conversation_id,sender_id,body,created_at,edited_at,deleted_at,delivered_at,read_at,expires_at").single();
   if(sendError)setError(sendError.message);else{setMessages(prev=>prev.some(m=>m.id===data.id)?prev:[...prev,data as Message]);setBody("");await supabase.rpc("gista_chat_mark_read",{p_conversation_id:conversationId})}
