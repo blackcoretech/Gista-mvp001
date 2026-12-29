@@ -8,6 +8,7 @@ import s from "./ClipsExperience.module.css";
 type Clip={id:string;user_id:string;storage_path:string;caption:string;created_at:string};
 type ResponseRow={id:string;clip_id:string;author_id:string;body:string;created_at:string};
 type ClipComment=ResponseRow&{displayName:string;username:string;avatarUrl:string|null};
+type ClipParticipant={id:string;display_name:string|null;username:string|null;avatar_url:string|null};
 type ClipView=Clip&{videoUrl:string;username:string;displayName:string;avatarUrl:string|null;likes:number;responses:number;reposts:number;shares:number;joined:number;liked:boolean;reposted:boolean;topResponse?:string;topResponder?:string};
 const tabs=["For You","Following","My Clips"] as const;
 
@@ -23,6 +24,10 @@ export default function ClipsExperience(){
  const [clipComments,setClipComments]=useState<ClipComment[]>([]);
  const [commentsLoading,setCommentsLoading]=useState(false);
  const [commentsError,setCommentsError]=useState("");
+ const [joinedClip,setJoinedClip]=useState<ClipView|null>(null);
+ const [joinedPeople,setJoinedPeople]=useState<ClipParticipant[]>([]);
+ const [joinedLoading,setJoinedLoading]=useState(false);
+ const sheetTouchStart=useRef<{x:number;y:number}|null>(null);
  const [busy,setBusy]=useState<string|null>(null);
  const [activeIndex,setActiveIndex]=useState(0);
  const [fullscreenClip,setFullscreenClip]=useState<string|null>(null);
@@ -83,7 +88,7 @@ export default function ClipsExperience(){
     const clipResponses=responseRows.filter(x=>x.clip_id===c.id);
     const clipReposts=(reposts??[]).filter(x=>x.clip_id===c.id);
     const clipShares=(shares??[]).filter(x=>x.clip_id===c.id);
-    const participants=new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)]);
+    const participants=new Set([...clipLikes.map(x=>x.user_id),...clipResponses.map(x=>x.author_id),...clipReposts.map(x=>x.user_id)].filter(id=>id!==c.user_id));
     const top=clipResponses[0];
     const topProfile=top?responseById.get(top.author_id):undefined;
     return {...c,likes:clipLikes.length,responses:clipResponses.length,reposts:clipReposts.length,shares:clipShares.length,joined:participants.size,liked:!!viewerId&&clipLikes.some(x=>x.user_id===viewerId),reposted:!!viewerId&&clipReposts.some(x=>x.user_id===viewerId),topResponse:top?.body,topResponder:topProfile?.display_name??topProfile?.username??"Gista user"};
@@ -118,6 +123,29 @@ export default function ClipsExperience(){
 
 
 
+
+ async function openJoinedPeople(clip:ClipView){
+  setJoinedClip(clip);setJoinedPeople([]);setJoinedLoading(true);
+  try{
+   const supabase=createClient();
+   const [{data:likes,error:likeError},{data:responses,error:responseError},{data:reposts,error:repostError}]=await Promise.all([
+    supabase.from("clip_likes").select("user_id").eq("clip_id",clip.id),
+    supabase.from("clip_responses").select("author_id").eq("clip_id",clip.id),
+    supabase.from("clip_reposts").select("user_id").eq("clip_id",clip.id)
+   ]);
+   if(likeError||responseError||repostError)throw likeError??responseError??repostError;
+   const ids=[...new Set([...(likes??[]).map(x=>x.user_id),...(responses??[]).map(x=>x.author_id),...(reposts??[]).map(x=>x.user_id)].filter(id=>id!==clip.user_id))];
+   if(!ids.length){setJoinedPeople([]);return;}
+   const {data:profiles,error:profileError}=await supabase.from("profiles").select("id,display_name,username,avatar_url").in("id",ids);
+   if(profileError)throw profileError;
+   const byId=new Map((profiles??[]).map(p=>[p.id,p as ClipParticipant]));
+   setJoinedPeople(ids.map(id=>byId.get(id)).filter((p):p is ClipParticipant=>Boolean(p)));
+  }catch(e){setError(e instanceof Error?e.message:"Could not load participants.");setJoinedClip(null)}
+  finally{setJoinedLoading(false)}
+ }
+ function handleSheetTouchStart(e:React.TouchEvent<HTMLElement>){const t=e.touches[0];if(t)sheetTouchStart.current={x:t.clientX,y:t.clientY}}
+ function handleSheetTouchEnd(e:React.TouchEvent<HTMLElement>){const start=sheetTouchStart.current;sheetTouchStart.current=null;const t=e.changedTouches[0];if(!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(dy>85&&Math.abs(dy)>Math.abs(dx)*1.25){setCommentsClip(null);setJoinedClip(null)}}
+
  const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id):true);
 
  return <main className={s.page}>
@@ -140,12 +168,13 @@ export default function ClipsExperience(){
     {reportClip===clip.id&&<form className={s.reportForm} onSubmit={e=>{e.preventDefault();void reportThisClip(clip)}}><strong>Report this clip</strong><select value={reportReason} onChange={e=>setReportReason(e.target.value)}><option>Inappropriate content</option><option>Harassment or bullying</option><option>Hate or discrimination</option><option>Violence or dangerous acts</option><option>Spam or misleading</option><option>Copyright concern</option><option>Other</option></select><textarea value={reportDetails} onChange={e=>setReportDetails(e.target.value)} maxLength={1000} placeholder="Add details (optional)"/><div><button type="button" onClick={()=>setReportClip(null)}>Cancel</button><button type="submit">Submit report</button></div></form>}
     {replyTo===clip.id&&<form className={s.replyForm} onSubmit={e=>{e.preventDefault();void submitResponse(clip)}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add your response…" aria-label="Your response"/><button type="submit" disabled={!replyText.trim()||busy===clip.id+"response"}><Send size={17}/></button></form>}
     <button type="button" className={s.commentHighlight} onClick={()=>void openComments(clip)}><MessageCircle size={19}/><span className={s.commentCopy}><strong>{clip.topResponder??"Start the conversation"}</strong><span>{clip.topResponse??"Be the first to respond to this clip."}</span></span><b>{clip.responses}</b></button>
-    <div className={s.joined}><Users size={19}/><strong>{clip.joined} joined the conversation</strong></div>
+    <button type="button" className={s.joined} onClick={()=>void openJoinedPeople(clip)} aria-label={"View "+clip.joined+" people who joined the conversation"}><Users size={19}/><strong>{clip.joined} joined the conversation</strong><span>View people</span></button>
     <div className={s.metrics}><button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"}><Heart size={19} fill={clip.liked?"#7022d9":"none"}/>{clip.likes}</button><button type="button" onClick={()=>void openComments(clip)}><MessageCircle size={19}/>{clip.responses}</button><button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"}><Repeat2 size={19}/>{clip.reposts}</button><button type="button" onClick={()=>void shareClip(clip)}><Share2 size={19}/>Share</button></div>
     <div className={s.pagination} aria-label="Clip position">{displayedClips.map((item,i)=><button key={item.id} type="button" aria-label={"Go to clip "+(i+1)} aria-current={activeIndex===i?"true":undefined} className={activeIndex===i?s.dotActive:s.dot} onClick={()=>feedRef.current?.scrollTo({left:i*(feedRef.current.clientWidth),behavior:"smooth"})}/>)}</div>
    </article>)}
   </section>}
   {error&&clips.length>0&&<p role="alert" className={s.error}>{error}</p>}
-  {commentsClip&&<div className={s.commentsOverlay} onClick={e=>{if(e.target===e.currentTarget)setCommentsClip(null)}}><section className={s.commentsSheet} role="dialog" aria-modal="true" aria-label="Clip comments"><header className={s.commentsHeader}><strong>Comments <span>{clipComments.length}</span></strong><button type="button" onClick={()=>setCommentsClip(null)} aria-label="Close comments">×</button></header><div className={s.commentsList}>{commentsLoading?<p className={s.commentsState}>Loading comments…</p>:commentsError?<p className={s.commentsState}>{commentsError}</p>:clipComments.length===0?<p className={s.commentsState}>No comments yet. Be the first to respond.</p>:clipComments.map(comment=><article className={s.commentItem} key={comment.id}><span className={s.commentAvatar}>{comment.avatarUrl?<img src={comment.avatarUrl} alt=""/>:comment.displayName.slice(0,1).toUpperCase()}</span><div className={s.commentBody}><div><strong>{comment.displayName}</strong><small>@{comment.username} · {formatPostedAt(comment.created_at).replace("Posted ","")}</small></div><p>{comment.body}</p></div></article>)}</div><form className={s.commentsComposer} onSubmit={async e=>{e.preventDefault();if(!replyText.trim())return;try{const {supabase,userId}=await requireUser();const body=replyText.trim();const {error:e}=await supabase.from("clip_responses").insert({clip_id:commentsClip.id,author_id:userId,body});if(e)throw e;setReplyText("");setClipComments(current=>[...current,{id:crypto.randomUUID(),clip_id:commentsClip.id,author_id:userId,body,created_at:new Date().toISOString(),displayName:"You",username:"you",avatarUrl:null}]);setClips(current=>current.map(item=>item.id===commentsClip.id?{...item,responses:item.responses+1}:item));}catch(err){setCommentsError(err instanceof Error?err.message:"Could not post comment.")}}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add a comment…" aria-label="Add a comment"/><button type="submit" disabled={!replyText.trim()}><Send size={18}/></button></form></section></div>}
+  {commentsClip&&<div className={s.commentsOverlay} onClick={e=>{if(e.target===e.currentTarget)setCommentsClip(null)}}><section className={s.commentsSheet} role="dialog" aria-modal="true" aria-label="Clip comments" onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}><div className={s.sheetHandle} aria-hidden="true"/><header className={s.commentsHeader}><strong>Comments <span>{clipComments.length}</span></strong><button type="button" onClick={()=>setCommentsClip(null)} aria-label="Close comments">×</button></header><div className={s.commentsList}>{commentsLoading?<p className={s.commentsState}>Loading comments…</p>:commentsError?<p className={s.commentsState}>{commentsError}</p>:clipComments.length===0?<p className={s.commentsState}>No comments yet. Be the first to respond.</p>:clipComments.map(comment=><article className={s.commentItem} key={comment.id}><span className={s.commentAvatar}>{comment.avatarUrl?<img src={comment.avatarUrl} alt=""/>:comment.displayName.slice(0,1).toUpperCase()}</span><div className={s.commentBody}><div><strong>{comment.displayName}</strong><small>@{comment.username} · {formatPostedAt(comment.created_at).replace("Posted ","")}</small></div><p>{comment.body}</p></div></article>)}</div><form className={s.commentsComposer} onSubmit={async e=>{e.preventDefault();if(!replyText.trim())return;try{const {supabase,userId}=await requireUser();const body=replyText.trim();const {error:e}=await supabase.from("clip_responses").insert({clip_id:commentsClip.id,author_id:userId,body});if(e)throw e;setReplyText("");setClipComments(current=>[...current,{id:crypto.randomUUID(),clip_id:commentsClip.id,author_id:userId,body,created_at:new Date().toISOString(),displayName:"You",username:"you",avatarUrl:null}]);setClips(current=>current.map(item=>item.id===commentsClip.id?{...item,responses:item.responses+1}:item));}catch(err){setCommentsError(err instanceof Error?err.message:"Could not post comment.")}}}><input value={replyText} onChange={e=>setReplyText(e.target.value)} maxLength={1000} placeholder="Add a comment…" aria-label="Add a comment"/><button type="submit" disabled={!replyText.trim()}><Send size={18}/></button></form></section></div>}
+  {joinedClip&&<div className={s.commentsOverlay} onClick={e=>{if(e.target===e.currentTarget)setJoinedClip(null)}}><section className={s.commentsSheet} role="dialog" aria-modal="true" aria-label="People who joined" onTouchStart={handleSheetTouchStart} onTouchEnd={handleSheetTouchEnd}><div className={s.sheetHandle} aria-hidden="true"/><header className={s.commentsHeader}><strong>People who joined <span>{joinedPeople.length}</span></strong><button type="button" onClick={()=>setJoinedClip(null)} aria-label="Close people list">×</button></header><div className={s.commentsList}>{joinedLoading?<p className={s.commentsState}>Loading people…</p>:joinedPeople.length===0?<p className={s.commentsState}>No one has joined yet.</p>:joinedPeople.map(person=><Link className={s.joinedPerson} href={person.username?"/profile/"+person.username:"/profile"} key={person.id} onClick={()=>setJoinedClip(null)}><span className={s.commentAvatar}>{person.avatar_url?<img src={person.avatar_url} alt=""/>:(person.display_name??person.username??"G").slice(0,1).toUpperCase()}</span><span><strong>{person.display_name??person.username??"Gista user"}</strong><small>@{person.username??"user"}</small></span></Link>)}</div></section></div>}
  </main>
 }
