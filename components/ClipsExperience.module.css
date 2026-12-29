@@ -73,3 +73,9 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .metrics{display:none}
 @media(max-height:760px){.videoFrame{height:clamp(340px,55dvh,470px);max-height:470px}.videoActions{gap:13px}.videoActions svg{width:22px;height:22px}}
 @media(min-width:700px){.videoFrame{height:min(68dvh,650px);max-height:650px}}
+
+/* Fill the complete Clips player with portrait video; remove side gutters. */
+.videoFrame{width:100%;height:clamp(420px,68dvh,680px);max-height:680px;aspect-ratio:9/16;overflow:hidden;background:#000}
+.video{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center center!important;background:#000}
+.videoActions{right:12px}
+@media(max-height:760px){.videoFrame{height:clamp(360px,62dvh,540px);max-height:540px}}
