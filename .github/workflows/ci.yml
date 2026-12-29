@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - gista-rebuild
+      - feature/gista-clips-preview
   pull_request:
     branches:
       - main
@@ -34,7 +35,7 @@ jobs:
         run: npm ls eslint eslint-config-next typescript next --depth=0
 
       - name: Lint changed application files
-        run: npx eslint app/page.tsx app/about/page.tsx --quiet
+        run: npx eslint app/page.tsx app/about/page.tsx app/clips/page.tsx app/clips/create/page.tsx components/ClipsExperience.tsx --quiet
 
       - name: Test
         run: npm test
