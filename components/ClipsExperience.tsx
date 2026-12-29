@@ -109,19 +109,6 @@ export default function ClipsExperience(){
  useEffect(()=>{let active=true;(async()=>{try{await loadClips()}catch{if(active)setError("Clips couldn't be loaded. Try again.")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[loadClips]);
 
  useEffect(()=>{
-  const clip=displayedClips[activeIndex];
-  if(!clip)return;
-  const video=videoRefs.current[clip.id];
-  if(!video)return;
-  if(userPausedClips.current.has(clip.id))return;
-  const saved=playback[clip.id];
-  if(saved&&Number.isFinite(saved.time)&&Math.abs(video.currentTime-saved.time)>1.25){
-   try{video.currentTime=saved.time}catch{}
-  }
-  void video.play().catch(()=>setError("Tap play to start this clip. Your browser may require a gesture for video with sound."));
- },[activeIndex,activeTab,displayedClips,playback[displayedClips[activeIndex]?.id]?.time]);
-
- useEffect(()=>{
   const observer=new IntersectionObserver(entries=>{
    entries.forEach(entry=>{
     if(!entry.isIntersecting){(entry.target as HTMLVideoElement).pause();}
@@ -170,6 +157,19 @@ export default function ClipsExperience(){
  function handleSheetTouchEnd(e:React.TouchEvent<HTMLElement>){const start=sheetTouchStart.current;sheetTouchStart.current=null;const t=e.changedTouches[0];if(!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(dy>85&&Math.abs(dy)>Math.abs(dx)*1.25){setCommentsClip(null);setJoinedClip(null)}}
 
  const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id)||followingIds.includes(clip.repostedById??""):true);
+ useEffect(()=>{
+  const clip=displayedClips[activeIndex];
+  if(!clip)return;
+  const video=videoRefs.current[clip.id];
+  if(!video)return;
+  if(userPausedClips.current.has(clip.id))return;
+  const saved=playback[clip.id];
+  if(saved&&Number.isFinite(saved.time)&&Math.abs(video.currentTime-saved.time)>1.25){
+   try{video.currentTime=saved.time}catch{}
+  }
+  void video.play().catch(()=>setError("Tap play to start this clip. Your browser may require a gesture for video with sound."));
+ },[activeIndex,activeTab,displayedClips,playback[displayedClips[activeIndex]?.id]?.time]);
+
  useEffect(()=>{const requestedId=new URLSearchParams(window.location.search).get("clip");if(!requestedId||!clips.length)return;const index=clips.findIndex(clip=>clip.id===requestedId);if(index<0)return;setActiveTab("For You");setActiveIndex(index);const frame=window.requestAnimationFrame(()=>feedRef.current?.scrollTo({left:index*(feedRef.current?.clientWidth??0),behavior:"auto"}));return()=>window.cancelAnimationFrame(frame)},[clips]);
 
  return <main className={s.page}>
