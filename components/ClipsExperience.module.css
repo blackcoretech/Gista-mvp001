@@ -102,3 +102,7 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .pagination{flex:0 0 auto;padding:4px 0 2px}
 .metrics{display:none}
 @media(max-height:700px){.clipSlide{height:calc(100dvh - 205px - env(safe-area-inset-bottom))}.videoActions{gap:7px}.commentHighlight{padding:6px 9px}.joined{padding:5px 3px}}
+
+/* iOS installed-PWA safe area: keep the Clips title/actions below the status bar. */
+.header{top:0;padding-top:env(safe-area-inset-top);height:calc(64px + env(safe-area-inset-top));box-sizing:border-box}
+.page{padding-top:0}
