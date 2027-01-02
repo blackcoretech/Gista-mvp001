@@ -123,3 +123,6 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .videoFrameFullscreen .centerPlay{z-index:12}
 .videoFrameFullscreen .videoActions,.videoFrameFullscreen .videoText,.videoFrameFullscreen .moreButton{display:none!important}
 .videoFrameFullscreen .fullscreenClose{top:calc(16px + env(safe-area-inset-top));right:16px}
+
+/* Keep the centre play/pause control available while a clip is fullscreen. */
+.videoFrameFullscreen .centerPlay{display:grid!important;z-index:12;width:58px;height:58px;background:#17132170}
