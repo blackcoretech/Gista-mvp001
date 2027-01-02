@@ -231,30 +231,13 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .videoFrameFullscreen .pausedFullscreen{display:none!important}
 
 
-/* Final approved control positions: options top-left; fullscreen after share. */
-.videoActions{top:50%;bottom:auto;transform:translateY(-50%);right:12px;gap:12px;z-index:9}
-.videoActions .pausedFullscreen{position:static;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;width:32px;height:32px;min-width:32px;min-height:32px;padding:0!important;margin-top:1px;background:transparent!important;border:0;border-radius:0;color:#fff}
-.videoActions .pausedFullscreen svg{width:23px;height:23px}
+/* Keep the established feed size and spacing; reserve a separate slot for fullscreen. */
+.videoActions{top:auto;bottom:76px;transform:none;right:12px;gap:10px;z-index:9}
+.videoActions .pausedFullscreen{position:static;display:flex;align-items:center;justify-content:center;width:34px;height:34px;min-width:34px;min-height:34px;padding:0!important;margin:0;background:transparent!important;border:0;color:#fff}
 .moreButton{top:12px;left:12px;right:auto;bottom:auto;width:40px;height:40px;background:rgba(20,18,24,.52);border-radius:50%;z-index:13}
 .clipMenu{top:58px;left:12px;right:auto;bottom:auto;z-index:14}
 .audioToggle{top:12px;right:12px;left:auto;bottom:auto;z-index:13}
-.tapControls{z-index:8}
-.tapControlsCenter{width:100%;gap:clamp(34px,9vw,62px);justify-content:center}
-.tapControls .skipControl{flex:0 0 48px;width:48px;height:48px}
-.tapControls .tapPlay{flex:0 0 66px;width:66px;height:66px}
+.pausedTimeline{right:58px}
 .videoFrameFullscreen .moreButton{display:none!important}
 .videoFrameFullscreen .audioToggle{top:calc(14px + env(safe-area-inset-top));right:14px;left:auto}
-.videoFrameFullscreen .videoActions{display:none!important}
-
-
-/* Clean final feed geometry: no duplicate dots, no control collisions. */
-.videoActions{top:43%;bottom:auto;transform:translateY(-50%);right:12px;gap:10px;z-index:9}
-.videoActions .pausedFullscreen{margin-top:2px;width:30px;height:30px;min-width:30px;min-height:30px}
-.audioToggle{top:12px;right:12px;left:auto;bottom:auto;width:38px;height:38px;z-index:12;background:rgba(20,18,24,.62)}
-.moreButton{top:12px;left:12px;right:auto;bottom:auto;width:38px;height:38px;z-index:13;background:rgba(20,18,24,.62)}
-.clipMenu{top:58px;left:12px;right:auto;bottom:auto;z-index:14}
-.pausedTimeline{left:12px;right:58px;bottom:12px;padding:7px 8px;gap:7px}
-.videoFrameFullscreen .pausedTimeline{right:58px}
-.videoFrameFullscreen .audioToggle{top:calc(12px + env(safe-area-inset-top));right:12px}
-.videoFrameFullscreen .moreButton{display:none!important}
 .videoFrameFullscreen .videoActions{display:none!important}
