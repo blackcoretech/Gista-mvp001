@@ -265,9 +265,9 @@ export default function ClipsExperience(){
       <button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"} aria-label={clip.reposted?"Undo repost":"Repost clip"}><Repeat2 size={25} color={clip.reposted?"#b985ff":"currentColor"}/><b>{clip.reposts}</b></button>
       <button type="button" onClick={()=>void shareClip(clip)} aria-label="Share clip"><Share2 size={25}/><b>{clip.shares}</b></button>
       {!playback[clip.id]?.playing&&<button type="button" className={s.pausedFullscreen} aria-label="Open full screen" onClick={()=>setFullscreenClip(clip.id)}><Maximize size={21}/></button>}
-      <button type="button" className={s.moreButton} aria-label="Clip options" onClick={()=>setMenuClip(menuClip===clip.id?null:clip.id)}><MoreHorizontal size={22}/></button>
+
      </div>
-     {menuClip===clip.id&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
+
     </div>
     
     <div className={s.creatorBelow}><span className={s.avatar}>{clip.avatarUrl?<img src={clip.avatarUrl} alt="" />:clip.displayName.trim().slice(0,1).toUpperCase()}</span><div className={s.creatorIdentity}><div className={s.creatorNameLine}><strong>{clip.displayName}</strong><span>@{clip.username}</span></div><div className={s.creatorMetaLine}><span>{formatPostedAt(clip.created_at)}</span>{clip.reposted&&<span className={s.repostTag}><Repeat2 size={13}/> Reposted by you</span>}{clip.repostedByName&&<span className={s.repostTag}><Repeat2 size={13}/> Reposted by {clip.repostedByName}</span>}</div></div></div>
