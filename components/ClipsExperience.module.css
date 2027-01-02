@@ -245,3 +245,16 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .videoFrameFullscreen .moreButton{display:none!important}
 .videoFrameFullscreen .audioToggle{top:calc(14px + env(safe-area-inset-top));right:14px;left:auto}
 .videoFrameFullscreen .videoActions{display:none!important}
+
+
+/* Clean final feed geometry: no duplicate dots, no control collisions. */
+.videoActions{top:43%;bottom:auto;transform:translateY(-50%);right:12px;gap:10px;z-index:9}
+.videoActions .pausedFullscreen{margin-top:2px;width:30px;height:30px;min-width:30px;min-height:30px}
+.audioToggle{top:12px;right:12px;left:auto;bottom:auto;width:38px;height:38px;z-index:12;background:rgba(20,18,24,.62)}
+.moreButton{top:12px;left:12px;right:auto;bottom:auto;width:38px;height:38px;z-index:13;background:rgba(20,18,24,.62)}
+.clipMenu{top:58px;left:12px;right:auto;bottom:auto;z-index:14}
+.pausedTimeline{left:12px;right:58px;bottom:12px;padding:7px 8px;gap:7px}
+.videoFrameFullscreen .pausedTimeline{right:58px}
+.videoFrameFullscreen .audioToggle{top:calc(12px + env(safe-area-inset-top));right:12px}
+.videoFrameFullscreen .moreButton{display:none!important}
+.videoFrameFullscreen .videoActions{display:none!important}
