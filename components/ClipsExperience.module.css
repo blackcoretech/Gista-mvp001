@@ -126,3 +126,14 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 
 /* Keep the centre play/pause control available while a clip is fullscreen. */
 .videoFrameFullscreen .centerPlay{display:grid!important;z-index:12;width:58px;height:58px;background:#17132170}
+
+/* Immersive Clips: feed video stays clean; playback controls appear only in full-screen mode. */
+.videoFrame:not(.videoFrameFullscreen) .playerBar{display:none!important}
+.fullscreenLaunch{position:absolute;right:12px;top:12px;z-index:4;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:#171321a8;color:#fff}
+.videoFrameFullscreen{position:fixed!important;inset:0!important;z-index:9999!important;width:100vw!important;height:100dvh!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0!important;background:#000!important}
+.videoFrameFullscreen .video{object-fit:contain!important;background:#000!important}
+.videoFrameFullscreen .fullscreenLaunch,.videoFrameFullscreen .videoActions,.videoFrameFullscreen .videoText,.videoFrameFullscreen .moreButton,.videoFrameFullscreen .duration{display:none!important}
+.videoFrameFullscreen .playerBarFullscreen{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:clamp(28px,10vw,64px);padding:12px;background:linear-gradient(transparent,#0005);border-radius:0}
+.videoFrameFullscreen .playerBarFullscreen button{width:54px;height:54px;border:0;border-radius:50%;display:grid;place-items:center;background:#171321b8;color:#fff}
+.videoFrameFullscreen .playerBarFullscreen .fullscreenPlay{width:66px;height:66px;background:#7022d9}
+.videoFrameFullscreen .fullscreenClose{top:calc(16px + env(safe-area-inset-top));right:16px}
