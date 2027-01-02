@@ -193,3 +193,19 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .audioToggle{position:absolute;left:12px;bottom:12px;z-index:9;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(20,18,24,.58);color:#fff;backdrop-filter:blur(5px)}
 .audioToggle span{display:grid;place-items:center}
 .videoFrameFullscreen .audioToggle{bottom:calc(14px + env(safe-area-inset-bottom))}
+
+
+/* Reference-matched Clips controls: clean engagement icons, visible paused timeline. */
+.videoActions button{background:transparent!important;border-radius:0!important;backdrop-filter:none!important;box-shadow:none!important;padding:2px 0!important;text-shadow:0 1px 4px #000}
+.videoActions svg{filter:drop-shadow(0 1px 3px #000)}
+.tapControls{background:transparent;pointer-events:none}
+.tapControlsCenter{gap:clamp(30px,9vw,62px)}
+.tapControls button{background:transparent!important;backdrop-filter:none!important;box-shadow:none!important}
+.tapControls .tapPlay{background:rgba(0,0,0,.48)!important;border:0;width:66px;height:66px}
+.tapControls .skipControl{position:relative;width:48px;height:48px}
+.skipControl small{position:absolute;font-size:9px;font-weight:800;line-height:1;top:18px;left:0;right:0;text-align:center}
+.pausedTimeline{position:absolute;z-index:10;left:12px;right:12px;bottom:12px;display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:8px;background:linear-gradient(90deg,rgba(0,0,0,.72),rgba(0,0,0,.4));color:#fff;font-size:12px;font-variant-numeric:tabular-nums}
+.pausedTimeline input{flex:1;min-width:30px;height:3px;margin:0;accent-color:#fff}
+.audioToggle{bottom:12px;left:auto;right:58px;width:38px;height:38px;background:rgba(0,0,0,.42)}
+.videoFrameFullscreen .pausedTimeline{bottom:calc(14px + env(safe-area-inset-bottom))}
+.videoFrameFullscreen .audioToggle{bottom:calc(14px + env(safe-area-inset-bottom));right:62px}
