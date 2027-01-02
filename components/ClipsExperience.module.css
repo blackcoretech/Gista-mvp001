@@ -115,3 +115,11 @@ html[data-theme="dark"] .joined span{color:#c28aff}
 .joinedAvatars img{width:24px;height:24px;object-fit:cover;border-radius:50%;border:2px solid var(--background,#fff);margin-left:-5px}
 .joinedAvatars img:first-child{margin-left:0}
 .joinedAvatars svg{color:#7022d9}
+
+/* Fullscreen clip mode: retain transport buttons, hide timeline, timestamps and audio controls. */
+.videoFrameFullscreen .playerBarFullscreen{left:0;right:0;bottom:calc(18px + env(safe-area-inset-bottom));justify-content:center;gap:34px;padding:12px;background:transparent}
+.videoFrameFullscreen .playerBarFullscreen button{width:52px;height:52px;border-radius:50%;background:#171321b8;display:grid;place-items:center}
+.videoFrameFullscreen .playerBarFullscreen button[aria-label="Unmute"],.videoFrameFullscreen .playerBarFullscreen button[aria-label="Mute"]{display:none}
+.videoFrameFullscreen .centerPlay{z-index:12}
+.videoFrameFullscreen .videoActions,.videoFrameFullscreen .videoText,.videoFrameFullscreen .moreButton{display:none!important}
+.videoFrameFullscreen .fullscreenClose{top:calc(16px + env(safe-area-inset-top));right:16px}
