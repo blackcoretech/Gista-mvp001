@@ -42,12 +42,16 @@ export default function ClipsExperience(){
  const videoRefs=useRef<Record<string,HTMLVideoElement|null>>({});
  const userPausedClips=useRef<Set<string>>(new Set());
  useEffect(()=>{if(!fullscreenClip)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setFullscreenClip(null)};window.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{window.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[fullscreenClip]);
+ const playbackRef=useRef(playback);
+ const activeClipIdRef=useRef<string|null>(null);
+ playbackRef.current=playback;
+ activeClipIdRef.current=displayedClips[activeIndex]?.id??null;
  useEffect(()=>{
   const persist=()=>{
    const snapshot:Record<string,{playing:boolean,time:number,duration:number,show:boolean,muted:boolean}>={};
    Object.entries(videoRefs.current).forEach(([id,video])=>{
     if(!video)return;
-    const previous=playback[id];
+    const previous=playbackRef.current[id];
     snapshot[id]={playing:false,time:Number.isFinite(video.currentTime)?video.currentTime:(previous?.time??0),duration:Number.isFinite(video.duration)?video.duration:(previous?.duration??0),show:previous?.show??false,muted:video.muted};
    });
    setPlayback(current=>{const merged={...current,...snapshot};try{window.sessionStorage.setItem("gista:clips-playback",JSON.stringify(merged))}catch{}return merged});
@@ -57,10 +61,10 @@ export default function ClipsExperience(){
     persist();
     Object.values(videoRefs.current).forEach(video=>{if(video&&!video.paused)video.pause()});
    }else{
-    const clip=displayedClips[activeIndex];
-    const video=clip?videoRefs.current[clip.id]:null;
-    if(video&&!userPausedClips.current.has(clip.id)){
-     const saved=playback[clip.id];
+    const id=activeClipIdRef.current;
+    const video=id?videoRefs.current[id]:null;
+    if(video&&!userPausedClips.current.has(id!)){
+     const saved=playbackRef.current[id!];
      if(saved&&Math.abs(video.currentTime-saved.time)>1.25){try{video.currentTime=saved.time}catch{}}
      void video.play().catch(()=>setError("Tap play to resume this clip."));
     }
@@ -68,7 +72,7 @@ export default function ClipsExperience(){
   };
   document.addEventListener("visibilitychange",onVisibility);
   return()=>{persist();Object.values(videoRefs.current).forEach(video=>{if(video&&!video.paused)video.pause()});document.removeEventListener("visibilitychange",onVisibility)};
- },[activeIndex,displayedClips,playback]);
+ },[]);
 
  const loadClips=useCallback(async()=>{
   const supabase=createClient();
@@ -224,8 +228,8 @@ export default function ClipsExperience(){
      {fullscreenClip===clip.id&&<button type="button" className={s.fullscreenClose} aria-label="Close full screen" onClick={()=>setFullscreenClip(null)}>×</button>}
      <button type="button" className={s.moreButton} aria-label="Clip options" onClick={()=>setMenuClip(menuClip===clip.id?null:clip.id)}><MoreHorizontal size={22}/></button>
      {menuClip===clip.id&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
-     {(!playback[clip.id]?.playing||playback[clip.id]?.show)&&<button type="button" className={s.centerPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>{const v=videoRefs.current[clip.id];if(!v)return;if(v.paused){userPausedClips.current.delete(clip.id);const saved=playback[clip.id]?.time??v.currentTime;if(Number.isFinite(saved)&&saved>0&&Math.abs(v.currentTime-saved)>1.25){try{v.currentTime=Math.min(saved,Math.max(0,(v.duration||saved)-0.1))}catch{}}const attempt=()=>{void v.play().catch(()=>setError("Tap the play button again to resume this clip."));};if(v.readyState>=2)attempt();else{v.load();const retry=()=>{v.removeEventListener("canplay",retry);attempt();};v.addEventListener("canplay",retry,{once:true});}}else{userPausedClips.current.add(clip.id);v.pause();}setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}}>{playback[clip.id]?.playing?<Pause size={32} fill="white"/>:<Play size={36} fill="white"/>}</button>}
-     <div className={fullscreenClip===clip.id?s.playerBar+" "+s.playerBarFullscreen:s.playerBar}>{fullscreenClip!==clip.id&&<><span>{formatTime(playback[clip.id]?.time??0)}</span><input aria-label="Seek clip" type="range" min="0" max={playback[clip.id]?.duration||100} step="0.1" value={Math.min(playback[clip.id]?.time??0,playback[clip.id]?.duration||100)} onChange={e=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Number(e.target.value)}}/><span>{formatTime(Math.max(0,(playback[clip.id]?.duration??0)-(playback[clip.id]?.time??0)))}</span></>}<button type="button" aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={17}/></button><button type="button" aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={17}/></button><button type="button" aria-label={playback[clip.id]?.muted?"Unmute":"Mute"} onClick={()=>{const v=videoRefs.current[clip.id];if(v){v.muted=!v.muted;setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:!v.paused,time:v.currentTime,duration:v.duration||0,show:true}),muted:v.muted}}))}}}>{playback[clip.id]?.muted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button><button type="button" aria-label={fullscreenClip===clip.id?"Exit full screen":"Full screen"} onClick={()=>setFullscreenClip(fullscreenClip===clip.id?null:clip.id)}><Maximize size={17}/></button></div>
+     {(fullscreenClip===clip.id||!playback[clip.id]?.playing||playback[clip.id]?.show)&&<button type="button" className={s.centerPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>{const v=videoRefs.current[clip.id];if(!v)return;if(v.paused){userPausedClips.current.delete(clip.id);const saved=playback[clip.id]?.time??v.currentTime;if(Number.isFinite(saved)&&saved>0&&Math.abs(v.currentTime-saved)>1.25){try{v.currentTime=Math.min(saved,Math.max(0,(v.duration||saved)-0.1))}catch{}}const attempt=()=>{void v.play().catch(()=>setError("Tap the play button again to resume this clip."));};if(v.readyState>=2)attempt();else{v.load();const retry=()=>{v.removeEventListener("canplay",retry);attempt();};v.addEventListener("canplay",retry,{once:true});}}else{userPausedClips.current.add(clip.id);v.pause();}setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:true}}));if(hideTimer.current)clearTimeout(hideTimer.current);hideTimer.current=setTimeout(()=>setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{time:v.currentTime,duration:v.duration||0,muted:v.muted}),show:false}})),1200)}}>{playback[clip.id]?.playing?<Pause size={32} fill="white"/>:<Play size={36} fill="white"/>}</button>}
+     <div className={fullscreenClip===clip.id?s.playerBar+" "+s.playerBarFullscreen:s.playerBar}>{fullscreenClip!==clip.id&&<><span>{formatTime(playback[clip.id]?.time??0)}</span><input aria-label="Seek clip" type="range" min="0" max={playback[clip.id]?.duration||100} step="0.1" value={Math.min(playback[clip.id]?.time??0,playback[clip.id]?.duration||100)} onChange={e=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Number(e.target.value)}}/><span>{formatTime(Math.max(0,(playback[clip.id]?.duration??0)-(playback[clip.id]?.time??0)))}</span></>}<button type="button" aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={17}/></button><button type="button" aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={17}/></button>{fullscreenClip!==clip.id&&<button type="button" aria-label={playback[clip.id]?.muted?"Unmute":"Mute"} onClick={()=>{const v=videoRefs.current[clip.id];if(v){v.muted=!v.muted;setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:!v.paused,time:v.currentTime,duration:v.duration||0,show:true}),muted:v.muted}}))}}}>{playback[clip.id]?.muted?<VolumeX size={17}/>:<Volume2 size={17}/>}</button>}{fullscreenClip!==clip.id&&<button type="button" aria-label="Full screen" onClick={()=>setFullscreenClip(clip.id)}><Maximize size={17}/></button>}</div>
      <div className={s.videoText}>{clip.caption&&<p>{clip.caption}</p>}</div>
      <div className={s.videoActions}>
       <button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"} aria-label={clip.liked?"Unlike clip":"Like clip"}><Heart size={25} fill={clip.liked?"#a56be8":"none"}/><b>{clip.likes}</b></button>
