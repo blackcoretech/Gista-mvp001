@@ -1,7 +1,7 @@
 "use client";
 import {useCallback,useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal,UserRound,Play,Pause,Volume2,VolumeX,Maximize,Rewind,FastForward,Trash2} from "lucide-react";
+import {Clapperboard,Plus,Search,RefreshCw,Heart,MessageCircle,Repeat2,Share2,Users,Send,Flag,EyeOff,MoreHorizontal,UserRound,Play,Pause,Volume2,VolumeX,Maximize,RotateCcw,RotateCw,Trash2} from "lucide-react";
 import {createClient} from "@/lib/supabase/client";
 import s from "./ClipsExperience.module.css";
 
@@ -246,9 +246,9 @@ export default function ClipsExperience(){
      {menuClip===clip.id&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
       {playback[clip.id]?.show&&<div className={s.tapControls} onClick={e=>e.stopPropagation()}>
        <div className={s.tapControlsCenter}>
-        <button type="button" className={s.skipControl} aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={25}/><small>10</small></button>
+        <button type="button" className={s.skipControl} aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><RotateCcw size={25}/><small>10</small></button>
         <button type="button" className={s.tapPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>toggleClipPlayback(clip.id)}>{playback[clip.id]?.playing?<Pause size={31} fill="white"/>:<Play size={31} fill="white"/>}</button>
-        <button type="button" className={s.skipControl} aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={25}/><small>10</small></button>
+        <button type="button" className={s.skipControl} aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><RotateCw size={25}/><small>10</small></button>
        </div>
       </div>}
      {!playback[clip.id]?.playing&&<div className={s.pausedTimeline} onClick={e=>e.stopPropagation()}>
