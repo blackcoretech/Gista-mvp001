@@ -246,11 +246,16 @@ export default function ClipsExperience(){
      {menuClip===clip.id&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
       {playback[clip.id]?.show&&<div className={s.tapControls} onClick={e=>e.stopPropagation()}>
        <div className={s.tapControlsCenter}>
-        <button type="button" aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={23}/></button>
-        <button type="button" className={s.tapPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>toggleClipPlayback(clip.id)}>{playback[clip.id]?.playing?<Pause size={29} fill="white"/>:<Play size={29} fill="white"/>}</button>
-        <button type="button" aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={23}/></button>
+        <button type="button" className={s.skipControl} aria-label="Rewind 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.max(0,v.currentTime-10)}}><Rewind size={25}/><small>10</small></button>
+        <button type="button" className={s.tapPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>toggleClipPlayback(clip.id)}>{playback[clip.id]?.playing?<Pause size={31} fill="white"/>:<Play size={31} fill="white"/>}</button>
+        <button type="button" className={s.skipControl} aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={25}/><small>10</small></button>
        </div>
       </div>}
+     {!playback[clip.id]?.playing&&<div className={s.pausedTimeline} onClick={e=>e.stopPropagation()}>
+      <span>{formatTime(playback[clip.id]?.time??0)}</span>
+      <input aria-label="Video position" type="range" min="0" max={Math.max(1,playback[clip.id]?.duration??0)} step="0.1" value={Math.min(playback[clip.id]?.time??0,playback[clip.id]?.duration??0)} onChange={e=>{const v=videoRefs.current[clip.id];if(v){v.currentTime=Number(e.target.value);setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:false,muted:v.muted,show:true,duration:v.duration||0}),time:v.currentTime,show:true}}));}}}/>
+      <span>{formatTime(playback[clip.id]?.duration??0)}</span>
+     </div>}
      <button type="button" className={s.audioToggle} aria-label={playback[clip.id]?.muted?"Unmute clip":"Mute clip"} onClick={()=>toggleClipMute(clip.id)}><span>{playback[clip.id]?.muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</span></button>
      <div className={s.videoText}>{clip.caption&&<p>{clip.caption}</p>}</div>
      <div className={s.videoActions}>
