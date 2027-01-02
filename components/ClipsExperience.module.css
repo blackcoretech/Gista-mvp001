@@ -147,3 +147,26 @@ html[data-theme="dark"] .feedTransport button{background:#ffffff18;color:#f5f1fa
 html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;color:#fff}
 .videoFrameFullscreen+.feedTransport{display:none!important}
 .videoFrame:not(.videoFrameFullscreen) .playerBar{display:none!important}
+
+
+/* Final requested player layout: no scrub timeline; transport centered, utilities retained. */
+.feedTransport{position:relative;min-height:48px;padding:3px 5px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.feedTransportCenter{display:flex;align-items:center;justify-content:center;gap:clamp(18px,7vw,42px);flex:1}
+.feedTransportUtility{display:flex;align-items:center;gap:8px}
+.feedTransport button,.playerBar button{width:38px;height:38px;border:0;border-radius:50%;display:grid;place-items:center;background:#17132112;color:inherit}
+.feedTransport .feedTransportPlay{width:42px;height:42px;background:#7022d9;color:#fff}
+.feedTransportUtility button{width:34px;height:34px}
+.playerBar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.playerBarCenter{display:flex;align-items:center;justify-content:center;gap:clamp(20px,8vw,48px);flex:1}
+.playerBarUtility{display:flex;align-items:center;gap:8px}
+.playerBar .fullscreenPlay{width:44px;height:44px;background:#7022d9;color:#fff}
+.creatorBelow{gap:8px;padding:7px 2px 2px;min-height:32px}
+.creatorBelow .avatar{flex:0 0 28px;width:28px;height:28px;border-width:1.5px}
+.creatorIdentity{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.creatorNameLine,.creatorMetaLine{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap}
+.creatorNameLine strong{font-size:13px}
+.creatorNameLine>span,.creatorMetaLine>span:first-child{font-size:11px;color:var(--muted-foreground,#77717f)}
+.creatorMetaLine{line-height:1.15}
+.postedAt{display:none}
+.videoFrame{height:clamp(340px,52dvh,480px);max-height:480px}
+@media (max-height:760px){.videoFrame{height:clamp(300px,48dvh,390px);max-height:390px}.creatorBelow{padding-top:5px}}
