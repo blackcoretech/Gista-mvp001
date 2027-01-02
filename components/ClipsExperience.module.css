@@ -170,3 +170,20 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .postedAt{display:none}
 .videoFrame{height:clamp(340px,52dvh,480px);max-height:480px}
 @media (max-height:760px){.videoFrame{height:clamp(300px,48dvh,390px);max-height:390px}.creatorBelow{padding-top:5px}}
+
+
+/* Native-style controls overlay the clip; no purple transport row or timeline. */
+.tapControls{position:absolute;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;background:linear-gradient(180deg,transparent 68%,rgba(0,0,0,.18))}
+.tapControlsCenter{display:flex;align-items:center;justify-content:center;gap:clamp(26px,8vw,54px);pointer-events:auto}
+.tapControls button{border:0;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(20,18,24,.48);width:46px;height:46px;backdrop-filter:blur(5px)}
+.tapControls .tapPlay{width:64px;height:64px;background:rgba(20,18,24,.38);border:1px solid rgba(255,255,255,.55)}
+.tapUtilities{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;pointer-events:auto}
+.tapUtilities button{width:38px;height:38px}
+.videoActions{top:auto;bottom:18px;transform:none;gap:14px}
+.videoActions button{background:rgba(15,13,18,.28);border-radius:22px;padding:5px 4px;backdrop-filter:blur(4px)}
+.videoActions svg{width:26px;height:26px}
+.videoFrameFullscreen .videoActions{bottom:calc(24px + env(safe-area-inset-bottom))}
+.videoFrameFullscreen .tapUtilities{bottom:calc(14px + env(safe-area-inset-bottom))}
+.feedTransport{display:none!important}
+.creatorBelow .avatar{flex:0 0 36px;width:36px;height:36px}
+@media (max-height:760px){.videoActions{bottom:14px}.creatorBelow .avatar{flex:0 0 36px;width:36px;height:36px}}
