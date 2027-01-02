@@ -187,3 +187,9 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .feedTransport{display:none!important}
 .creatorBelow .avatar{flex:0 0 36px;width:36px;height:36px}
 @media (max-height:760px){.videoActions{bottom:14px}.creatorBelow .avatar{flex:0 0 36px;width:36px;height:36px}}
+
+
+/* Keep mute/unmute available at all times; fullscreen has one launcher only. */
+.audioToggle{position:absolute;left:12px;bottom:12px;z-index:9;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:rgba(20,18,24,.58);color:#fff;backdrop-filter:blur(5px)}
+.audioToggle span{display:grid;place-items:center}
+.videoFrameFullscreen .audioToggle{bottom:calc(14px + env(safe-area-inset-bottom))}
