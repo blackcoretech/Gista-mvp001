@@ -250,11 +250,8 @@ export default function ClipsExperience(){
         <button type="button" className={s.tapPlay} aria-label={playback[clip.id]?.playing?"Pause clip":"Play clip"} onClick={()=>toggleClipPlayback(clip.id)}>{playback[clip.id]?.playing?<Pause size={29} fill="white"/>:<Play size={29} fill="white"/>}</button>
         <button type="button" aria-label="Forward 10 seconds" onClick={()=>{const v=videoRefs.current[clip.id];if(v)v.currentTime=Math.min(v.duration||0,v.currentTime+10)}}><FastForward size={23}/></button>
        </div>
-       <div className={s.tapUtilities}>
-        <button type="button" aria-label={playback[clip.id]?.muted?"Unmute clip":"Mute clip"} onClick={()=>toggleClipMute(clip.id)}>{playback[clip.id]?.muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</button>
-        <button type="button" aria-label={fullscreenClip===clip.id?"Exit full screen":"Open full screen"} onClick={()=>setFullscreenClip(fullscreenClip===clip.id?null:clip.id)}><Maximize size={20}/></button>
-       </div>
       </div>}
+     <button type="button" className={s.audioToggle} aria-label={playback[clip.id]?.muted?"Unmute clip":"Mute clip"} onClick={()=>toggleClipMute(clip.id)}><span>{playback[clip.id]?.muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</span></button>
      <div className={s.videoText}>{clip.caption&&<p>{clip.caption}</p>}</div>
      <div className={s.videoActions}>
       <button type="button" onClick={()=>void toggleLike(clip)} disabled={busy===clip.id+"like"} aria-label={clip.liked?"Unlike clip":"Like clip"}><Heart size={25} fill={clip.liked?"#a56be8":"none"}/><b>{clip.likes}</b></button>
