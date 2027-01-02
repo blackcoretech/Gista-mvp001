@@ -255,6 +255,7 @@ export default function ClipsExperience(){
       <input aria-label="Video position" type="range" min="0" max={Math.max(1,playback[clip.id]?.duration??0)} step="0.1" value={Math.min(playback[clip.id]?.time??0,playback[clip.id]?.duration??0)} onChange={e=>{const v=videoRefs.current[clip.id];if(v){v.currentTime=Number(e.target.value);setPlayback(p=>({...p,[clip.id]:{...(p[clip.id]??{playing:false,muted:v.muted,show:true,duration:v.duration||0}),time:v.currentTime,show:true}}));}}}/>
       <span>{formatTime(playback[clip.id]?.duration??0)}</span>
      </div>}
+     {!playback[clip.id]?.playing&&<button type="button" className={s.pausedFullscreen} aria-label="Open full screen" onClick={()=>setFullscreenClip(clip.id)}><Maximize size={21}/></button>}
      {!playback[clip.id]?.playing&&<button type="button" className={s.moreButton} aria-label="Clip options" onClick={()=>setMenuClip(menuClip===clip.id?null:clip.id)}><MoreHorizontal size={22}/></button>}
      {menuClip===clip.id&&!playback[clip.id]?.playing&&<div className={s.clipMenu}><button type="button" onClick={()=>void hideClip(clip)}><EyeOff size={17}/> Hide this clip</button><button type="button" onClick={()=>setReportClip(clip.id)}><Flag size={17}/> Report clip</button>{clip.user_id===viewerId&&<button type="button" className={s.deleteClip} onClick={()=>void deleteClip(clip)}><Trash2 size={17}/> Delete my clip</button>}</div>}
      <button type="button" className={s.audioToggle} aria-label={playback[clip.id]?.muted?"Unmute clip":"Mute clip"} onClick={()=>toggleClipMute(clip.id)}><span>{playback[clip.id]?.muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</span></button>
@@ -264,8 +265,6 @@ export default function ClipsExperience(){
       <button type="button" onClick={()=>void openComments(clip)} aria-label="Open responses"><MessageCircle size={25}/><b>{clip.responses}</b></button>
       <button type="button" onClick={()=>void toggleRepost(clip)} disabled={busy===clip.id+"repost"} aria-label={clip.reposted?"Undo repost":"Repost clip"}><Repeat2 size={25} color={clip.reposted?"#b985ff":"currentColor"}/><b>{clip.reposts}</b></button>
       <button type="button" onClick={()=>void shareClip(clip)} aria-label="Share clip"><Share2 size={25}/><b>{clip.shares}</b></button>
-      {!playback[clip.id]?.playing&&<button type="button" className={s.pausedFullscreen} aria-label="Open full screen" onClick={()=>setFullscreenClip(clip.id)}><Maximize size={21}/></button>}
-
      </div>
 
     </div>
