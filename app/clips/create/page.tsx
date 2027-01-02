@@ -41,8 +41,8 @@ export default function CreateClipPage(){
  }
  const optionStyle={width:"100%",minHeight:66,padding:"12px 14px",border:"1px solid #8b70ad33",borderRadius:15,background:"var(--background,#fff)",color:"inherit",display:"flex",alignItems:"center",gap:13,textAlign:"left" as const};
  const iconStyle={width:42,height:42,borderRadius:13,background:"#7022d91a",color:"#7022d9",display:"grid",placeItems:"center" as const,flex:"0 0 auto"};
- return <main className="clip-create-page" style={{maxWidth:680,margin:"0 auto",minHeight:"100dvh",padding:"0 18px 110px",color:"var(--foreground,#171321)"}}>
- <header style={{height:60,display:"flex",alignItems:"center",gap:14,borderBottom:"1px solid #8b70ad22"}}><Link href="/clips" aria-label="Back to Clips" style={{color:"inherit"}}><ArrowLeft/></Link><strong style={{fontSize:20}}>Create Clip</strong></header>
+ return <main className="clip-create-page" style={{maxWidth:680,margin:"0 auto",minHeight:"100dvh",padding:"env(safe-area-inset-top) 18px 110px",color:"var(--foreground,#171321)"}}>
+ <header style={{height:"calc(60px + env(safe-area-inset-top))",display:"flex",alignItems:"center",gap:14,borderBottom:"1px solid #8b70ad22"}}><Link href="/clips" aria-label="Back to Clips" style={{color:"inherit"}}><ArrowLeft/></Link><strong style={{fontSize:20}}>Create Clip</strong></header>
  <section style={{paddingTop:22}}>
  <input ref={cameraInput} type="file" accept="video/*" capture="environment" hidden onChange={e=>choose(e.target.files?.[0]??null)}/>
  <input ref={videoInput} type="file" accept="video/*" hidden onChange={e=>{choose(e.target.files?.[0]??null);e.currentTarget.value="";}}/>
