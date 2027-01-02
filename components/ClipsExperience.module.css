@@ -247,3 +247,13 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .clipSlide{height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;padding-top:6px!important;padding-bottom:8px!important;gap:0!important}
 .videoFrame{flex:none!important;height:clamp(420px,52dvh,480px)!important;min-height:420px!important;max-height:480px!important;aspect-ratio:auto!important}
 @media(max-height:760px){.clipSlide{height:auto!important}.videoFrame{height:clamp(420px,52dvh,480px)!important;min-height:420px!important;max-height:480px!important}}
+
+
+/* Final small spacing adjustment: reclaim the separate posted-date row for video height. */
+.creatorBelow{padding-top:7px!important;padding-bottom:2px!important;min-height:36px!important}
+.creatorBelow .avatar{flex:0 0 36px!important;width:36px!important;height:36px!important}
+.creatorIdentity{min-width:0;display:flex;flex-direction:column;gap:0}
+.creatorNameLine{display:flex;align-items:center;gap:7px;min-width:0;flex-wrap:wrap;line-height:1.25}
+.creatorPostedAt{font-size:11px;color:var(--muted-foreground,#77717f);white-space:nowrap}
+.videoFrame{height:clamp(440px,54dvh,500px)!important;min-height:440px!important;max-height:500px!important}
+@media(max-height:760px){.videoFrame{height:clamp(440px,54dvh,500px)!important;min-height:440px!important;max-height:500px!important}}
