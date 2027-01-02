@@ -268,3 +268,16 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .videoFrame>.pausedFullscreen{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;z-index:12!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.5)!important;color:#fff!important;padding:0!important}
 .videoFrameFullscreen>.pausedFullscreen{display:none!important}
 @media(max-height:760px){.videoFrame{height:clamp(400px,47dvh,460px)!important;min-height:400px!important;max-height:460px!important}.videoActions{bottom:68px!important;gap:8px!important}}
+
+
+/* Mobile browser viewport: keep the Clips tabs available and prevent the player from pushing the feed controls below the visible app area. */
+.tabs{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:6;background:var(--background,#fff)}
+html[data-theme="dark"] .tabs{background:#000!important}
+@media(max-height:760px){
+ .videoFrame{height:clamp(300px,46dvh,420px)!important;min-height:300px!important;max-height:420px!important}
+ .clipSlide{padding-bottom:6px!important}
+ .creatorBelow{padding-top:5px!important;min-height:34px!important}
+ .commentHighlight{margin-top:4px!important;padding:7px 9px!important;min-height:40px!important}
+ .joined{padding:5px 3px 3px!important}
+ .pagination{padding:3px 0 1px!important}
+}
