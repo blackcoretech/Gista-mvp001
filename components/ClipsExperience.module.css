@@ -257,3 +257,14 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .creatorPostedAt{font-size:11px;color:var(--muted-foreground,#77717f);white-space:nowrap}
 .videoFrame{height:clamp(440px,54dvh,500px)!important;min-height:440px!important;max-height:500px!important}
 @media(max-height:760px){.videoFrame{height:clamp(440px,54dvh,500px)!important;min-height:440px!important;max-height:500px!important}}
+
+
+/* Exact requested placement: metrics lower-right; fullscreen beside the paused timeline. */
+.videoFrame{height:clamp(420px,49dvh,480px)!important;min-height:420px!important;max-height:480px!important}
+.videoActions{top:auto!important;bottom:76px!important;right:12px!important;transform:none!important;display:flex!important;flex-direction:column!important;gap:10px!important;z-index:9!important}
+.audioToggle{top:12px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:13!important}
+.moreButton{top:12px!important;left:12px!important;right:auto!important;bottom:auto!important;z-index:13!important}
+.pausedTimeline{left:12px!important;right:60px!important;bottom:12px!important;min-height:38px;box-sizing:border-box}
+.videoFrame>.pausedFullscreen{position:absolute!important;right:12px!important;bottom:12px!important;top:auto!important;left:auto!important;z-index:12!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;display:grid!important;place-items:center!important;border:0!important;border-radius:50%!important;background:rgba(0,0,0,.5)!important;color:#fff!important;padding:0!important}
+.videoFrameFullscreen>.pausedFullscreen{display:none!important}
+@media(max-height:760px){.videoFrame{height:clamp(400px,47dvh,460px)!important;min-height:400px!important;max-height:460px!important}.videoActions{bottom:68px!important;gap:8px!important}}
