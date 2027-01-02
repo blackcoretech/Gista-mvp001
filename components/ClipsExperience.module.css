@@ -209,3 +209,10 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .audioToggle{bottom:12px;left:auto;right:58px;width:38px;height:38px;background:rgba(0,0,0,.42)}
 .videoFrameFullscreen .pausedTimeline{bottom:calc(14px + env(safe-area-inset-bottom))}
 .videoFrameFullscreen .audioToggle{bottom:calc(14px + env(safe-area-inset-bottom));right:62px}
+
+
+/* Keep mute control clear of the paused timeline and playback controls. */
+.audioToggle{left:12px;right:auto;top:64px;bottom:auto;width:40px;height:40px;z-index:11;background:rgba(0,0,0,.48)}
+.videoFrameFullscreen .audioToggle{left:16px;right:auto;top:calc(16px + env(safe-area-inset-top));bottom:auto}
+.skipControl{position:relative}
+.skipControl small{top:17px;left:0;right:0;font-size:9px;line-height:1;text-align:center}
