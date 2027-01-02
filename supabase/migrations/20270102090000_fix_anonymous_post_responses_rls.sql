@@ -17,7 +17,8 @@ AS $$
         WHERE p.id = p_post_id
           AND p.moderation_status = 'visible'
           AND (
-            p.author_id = (SELECT auth.uid())
+            p.is_anonymous = true
+            OR p.author_id = (SELECT auth.uid())
             OR pr.is_private = false
             OR EXISTS (
               SELECT 1
@@ -25,6 +26,16 @@ AS $$
               WHERE f.follower_id = (SELECT auth.uid())
                 AND f.following_id = p.author_id
             )
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.blocks b
+            WHERE b.blocker_id = (SELECT auth.uid())
+              AND b.blocked_id = p.author_id
+          )
+          AND NOT EXISTS (
+            SELECT 1 FROM public.not_interested ni
+            WHERE ni.user_id = (SELECT auth.uid())
+              AND ni.post_id = p.id
           )
       )
       OR (SELECT private.is_gista_admin())
