@@ -41,6 +41,7 @@ export default function ClipsExperience(){
  const feedRef=useRef<HTMLElement|null>(null);
  const videoRefs=useRef<Record<string,HTMLVideoElement|null>>({});
  const userPausedClips=useRef<Set<string>>(new Set());
+ const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id)||followingIds.includes(clip.repostedById??""):true);
  useEffect(()=>{if(!fullscreenClip)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setFullscreenClip(null)};window.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{window.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[fullscreenClip]);
  const playbackRef=useRef(playback);
  const activeClipIdRef=useRef<string|null>(null);
@@ -221,7 +222,6 @@ export default function ClipsExperience(){
  function handleSheetTouchStart(e:React.TouchEvent<HTMLElement>){const t=e.touches[0];if(t)sheetTouchStart.current={x:t.clientX,y:t.clientY}}
  function handleSheetTouchEnd(e:React.TouchEvent<HTMLElement>){const start=sheetTouchStart.current;sheetTouchStart.current=null;const t=e.changedTouches[0];if(!start||!t)return;const dx=t.clientX-start.x,dy=t.clientY-start.y;if(dy>85&&Math.abs(dy)>Math.abs(dx)*1.25){setCommentsClip(null);setJoinedClip(null)}}
 
- const displayedClips=clips.filter(clip=>activeTab==="My Clips"?clip.user_id===viewerId:activeTab==="Following"?followingIds.includes(clip.user_id)||followingIds.includes(clip.repostedById??""):true);
  useEffect(()=>{
   const clip=displayedClips[activeIndex];
   if(!clip)return;
