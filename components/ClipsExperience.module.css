@@ -216,3 +216,16 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .videoFrameFullscreen .audioToggle{left:16px;right:auto;top:calc(16px + env(safe-area-inset-top));bottom:auto}
 .skipControl{position:relative}
 .skipControl small{top:17px;left:0;right:0;font-size:9px;line-height:1;text-align:center}
+
+
+/* Final player arrangement: sound replaces the permanent expand control. */
+.audioToggle{top:12px;left:auto;right:12px;bottom:auto;width:40px;height:40px;z-index:12;background:rgba(20,18,24,.52)}
+.videoFrameFullscreen .audioToggle{top:calc(14px + env(safe-area-inset-top));right:62px;left:auto}
+.fullscreenLaunch{display:none!important}
+.pausedFullscreen{width:42px!important;height:42px!important;background:rgba(0,0,0,.5)!important;border:0!important;color:#fff}
+.videoActions{gap:9px}
+.videoActions button{min-width:34px}
+.videoActions .moreButton{width:32px;height:32px;min-height:32px;display:grid;place-items:center;background:transparent!important;color:#fff}
+.clipMenu{position:absolute;right:12px;bottom:14px;z-index:20;min-width:170px;padding:6px;border-radius:12px;background:#fff;color:#171321;box-shadow:0 8px 30px #0005}
+.clipMenu button{width:100%;display:flex;align-items:center;gap:9px;padding:10px;border:0;background:transparent;color:inherit;text-align:left;font:inherit;font-size:13px}
+.videoFrameFullscreen .pausedFullscreen{display:none!important}
