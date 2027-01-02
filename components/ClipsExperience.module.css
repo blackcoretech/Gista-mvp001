@@ -241,3 +241,9 @@ html[data-theme="dark"] .feedTransport .feedTransportPlay{background:#7022d9;col
 .videoFrameFullscreen .moreButton{display:none!important}
 .videoFrameFullscreen .audioToggle{top:calc(14px + env(safe-area-inset-top));right:14px;left:auto}
 .videoFrameFullscreen .videoActions{display:none!important}
+
+
+/* Restore the original full-height clip card; do not compress the video to fit a fixed slide. */
+.clipSlide{height:auto!important;min-height:0!important;display:block!important;overflow:visible!important;padding-top:6px!important;padding-bottom:8px!important;gap:0!important}
+.videoFrame{flex:none!important;height:clamp(420px,52dvh,480px)!important;min-height:420px!important;max-height:480px!important;aspect-ratio:auto!important}
+@media(max-height:760px){.clipSlide{height:auto!important}.videoFrame{height:clamp(420px,52dvh,480px)!important;min-height:420px!important;max-height:480px!important}}
